@@ -79,6 +79,18 @@
   --t-accent-soft: rgba(13, 13, 13, 0.06);
   --t-text: var(--text);
   --t-text-muted: var(--text-muted);
+
+  /* Compatibility aliases for transitions.css */
+  --surface: var(--card-bg);
+  --surface-elevated: var(--card-bg);
+  --surface-sunken: var(--stage-bg);
+  --border: var(--card-border);
+  --border-strong: var(--card-border-strong);
+  --accent: var(--ink-primary);
+  --accent-soft: rgba(13, 13, 13, 0.08);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.10);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.14);
 }
 
 html[data-theme="dark"] {
@@ -139,6 +151,18 @@ html[data-theme="dark"] {
   --neutral-border: rgba(161, 161, 170, 0.18);
 
   --t-accent-soft: rgba(255, 255, 255, 0.08);
+
+  /* Compatibility aliases for transitions.css */
+  --surface: var(--card-bg);
+  --surface-elevated: #1f1f1f;
+  --surface-sunken: var(--stage-bg);
+  --border: var(--card-border);
+  --border-strong: var(--card-border-strong);
+  --accent: var(--ink-primary);
+  --accent-soft: rgba(255, 255, 255, 0.10);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.60);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -228,19 +252,6 @@ html, body {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.control-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 11px;
-  border-radius: var(--radius-pill);
-  background: var(--chip-bg);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-muted);
 }
 
 /* Signature transitions.dev "Animate" pill button */
@@ -426,30 +437,6 @@ html, body {
   border-color: transparent;
 }
 
-/* Demo Preview Banner */
-.demo-banner {
-  margin-bottom: 18px;
-  padding: 11px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-border);
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 13px;
-}
-.demo-banner[hidden] { display: none; }
-.demo-banner code {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--chip-bg);
-}
-
 /* ============================================================
    Toolbar & Sliding Pill Tabs
    ============================================================ */
@@ -477,6 +464,7 @@ html, body {
   top: 4px;
   left: 0;
   height: calc(100% - 8px);
+  border: none;
   border-radius: var(--radius-pill);
   background: var(--card-bg);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--card-border);
@@ -539,7 +527,6 @@ html, body {
   flex-shrink: 0;
 }
 .status-dot.is-empty { background: var(--text-faint); }
-.status-dot.is-demo { background: var(--warn); }
 
 /* ============================================================
    Filters Bar
@@ -1239,6 +1226,10 @@ html, body {
   flex-shrink: 0;
   transition: transform 220ms var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
+.accordion-item.is-open .t-accordion-chevron {
+  transform: rotate(180deg);
+  color: var(--text);
+}
 
 /* Empty State */
 .empty-state {
@@ -1400,6 +1391,14 @@ html, body {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
+}
+
+/* Ensure [hidden] always hides grid / flex containers */
+[hidden],
+.filters-wrap[hidden],
+.kpi-grid[hidden],
+.accordion-body[hidden] {
+  display: none !important;
 }
 
 /* ============================================================
