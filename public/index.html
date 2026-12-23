@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oracle Free Tracker · 甲骨文免费套餐通过案例看板</title>
+  <link rel="stylesheet" href="./styles/transitions.css" />
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">OCI</div>
+        <div>
+          <h1>Oracle Free 通过案例看板</h1>
+          <p class="brand-sub">每日监控 Reddit / NodeSeek / V2EX / Linux.do / LowEndTalk 公开真实案例 · 动效基于 transitions.dev 免费库</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="control-pill" title="仅用于界面预览，不会写入或污染 data/cases.json">
+          <span>演示预览</span>
+          <button id="demoToggle" class="t-toggle" type="button" role="switch" aria-checked="false" aria-label="切换演示预览数据"></button>
+        </div>
+        <button id="themeToggle" class="btn-ghost" type="button" aria-label="切换深浅主题">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">浅色</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="demoBanner" class="demo-banner" hidden>
+      <span>当前正在查看<strong>虚构演示预览数据</strong>（仅用于体验筛选、图表与详情抽屉，不会污染真实的 <code>data/cases.json</code>）。</span>
+      <button id="exitDemoBtn" class="btn-ghost" type="button">返回真实数据</button>
+    </div>
+
+    <div class="toolbar">
+      <nav class="t-tabs" role="tablist" aria-label="看板视图">
+        <div id="tabIndicator" class="t-tab-indicator"></div>
+        <button class="t-tab" role="tab" type="button" data-tab="overview" aria-selected="true">总览</button>
+        <button class="t-tab" role="tab" type="button" data-tab="cases" aria-selected="false">案例列表</button>
+        <button class="t-tab" role="tab" type="button" data-tab="charts" aria-selected="false">分布图表</button>
+        <button class="t-tab" role="tab" type="button" data-tab="insights" aria-selected="false">策略洞察</button>
+      </nav>
+
+      <div class="meta-status">
+        <span id="statusDot" class="status-dot is-empty"></span>
+        <span id="statusText">正在读取 data/cases.json…</span>
+      </div>
+    </div>
+
+    <section class="filters-card" aria-label="筛选条件">
+      <div class="filter-field">
+        <label for="fOutcome">结果状态</label>
+        <select id="fOutcome">
+          <option value="all">全部结果</option>
+          <option value="approved">过审通过</option>
+          <option value="upgraded_payg">升级 PAYG</option>
+          <option value="rejected">拒审 / ABC</option>
+          <option value="unknown">未明确</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="fRegion">主区域</label>
+        <select id="fRegion">
+          <option value="all">全部区域</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="fCard">卡类型</label>
+        <select id="fCard">
+          <option value="all">全部卡种</option>
+          <option value="credit">信用卡 (Credit)</option>
+          <option value="debit">借记卡 (Debit)</option>
+          <option value="prepaid">预付卡 (Prepaid)</option>
+          <option value="virtual">虚拟卡 (Virtual)</option>
+          <option value="unknown">未提及</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="fNetwork">网络 / IP 类型</label>
+        <select id="fNetwork">
+          <option value="all">全部网络</option>
+          <option value="direct">直连 (Direct)</option>
+          <option value="residential">家宽/住宅 (Residential)</option>
+          <option value="mobile">移动流量 (Mobile)</option>
+          <option value="datacenter">机房代理 (Datacenter)</option>
+          <option value="unknown">未提及</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="fWindow">时间范围</label>
+        <select id="fWindow">
+          <option value="all">全部时间</option>
+          <option value="7">近 7 天</option>
+          <option value="30">近 30 天</option>
+          <option value="90">近 90 天</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="fSearch">关键词</label>
+        <input id="fSearch" type="search" placeholder="ABC / 东京 / Visa / 招商…" />
+      </div>
+    </section>
+
+    <section id="kpiGrid" class="kpi-grid" aria-label="核心指标">
+      <div class="kpi-card">
+        <div class="kpi-label">总案例数</div>
+        <div id="kpiTotal" class="kpi-value">0</div>
+        <div id="kpiTotalSub" class="kpi-foot">当前筛选匹配</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">通过 / 升级率</div>
+        <div id="kpiPassRate" class="kpi-value">—</div>
+        <div id="kpiPassSub" class="kpi-foot">0 通过 · 0 升级 PAYG</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">近 7 / 30 天新增</div>
+        <div id="kpiRecent" class="kpi-value">0 / 0</div>
+        <div class="kpi-foot">按 posted_at 统计</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">热门主区域</div>
+        <div id="kpiTopRegion" class="kpi-value">—</div>
+        <div id="kpiTopRegionSub" class="kpi-foot">等待真实案例入库</div>
+      </div>
+    </section>
+
+    <main id="viewContainer"></main>
+
+    <footer class="footer-note">
+      数据源：私有仓库 <code>ac88679/oracle-free-tracker</code> → <code>data/cases.json</code>（托管于 Cloudflare Free）。
+      动效组件与 tokens 复用自免费开源库 <a href="https://github.com/Jakubantalik/transitions.dev" target="_blank" rel="noopener noreferrer">transitions.dev</a>。
+    </footer>
+  </div>
+
+  <!-- Case Detail Drawer (#44 drawer-sheet) -->
+  <div id="drawerBackdrop" class="t-drawer-backdrop"></div>
+  <aside id="caseDrawer" class="t-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <div>
+        <div id="drawerBadge"></div>
+        <h2 id="drawerTitle" style="margin:6px 0 0;font-size:16px;font-weight:700;">案例详情</h2>
+      </div>
+      <button id="drawerClose" class="btn-ghost" type="button">关闭 ✕</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+    <div class="drawer-foot">
+      <button id="copySourceBtn" class="btn-ghost" type="button">复制原帖链接</button>
+      <a id="drawerLink" class="link-btn" href="#" target="_blank" rel="noopener noreferrer">打开原帖 ↗</a>
+    </div>
+  </aside>
+
+  <div id="toast" class="t-toast" role="status" aria-live="polite">已复制到剪贴板</div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

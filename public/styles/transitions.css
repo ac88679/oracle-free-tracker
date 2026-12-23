@@ -1,0 +1,315 @@
+/*
+ * Authentic free motion tokens & transition patterns from transitions.dev
+ * Source: https://github.com/Jakubantalik/transitions.dev (skills/transitions-dev/)
+ *
+ * Included free patterns:
+ *  - _root.css (shared motion scale tokens)
+ *  - #16 Tabs sliding (sliding pill indicator)
+ *  - #35 Donut chart (animated stroke-dashoffset ring)
+ *  - #36 Number subtle change (blur + vertical lift swap)
+ *  - #44 Drawer sheet (slide-over detail panel)
+ *  - #45 Progress bar (smooth fill transform)
+ *  - #48 List row enter and exit (staggered entrance)
+ *  - #53 Copy to clipboard (icon swap + check state)
+ *  - #27 Toggle (spring thumb slide)
+ */
+
+:root {
+  /* Durations */
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+
+  /* Easings */
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: ease-in-out;
+  --ease-out: ease-out;
+  --ease-linear: linear;
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  /* Distances */
+  --distance-micro: 4px;
+  --distance-small: 6px;
+  --distance-base: 8px;
+  --distance-medium: 12px;
+
+  /* Scales */
+  --scale-large: 0.96;
+  --scale-medium: 0.97;
+  --scale-small: 0.98;
+
+  /* Blur */
+  --blur-small: 2px;
+  --blur-medium: 3px;
+
+  /* Pattern-specific tokens from transitions.dev */
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --drawer-open-dur: 380ms;
+  --drawer-close-dur: 260ms;
+  --drawer-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --donut-dur: 650ms;
+  --donut-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bar-dur: 520ms;
+  --bar-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --row-dur: 300ms;
+  --row-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --num-swap-dur: 220ms;
+  --toast-dur: 260ms;
+  --toggle-dur: 240ms;
+  --toggle-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+
+/* #16 Tabs sliding */
+.t-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+}
+
+.t-tab-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 8px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.t-tab {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color var(--duration-quick) var(--ease-smooth-out);
+  white-space: nowrap;
+}
+
+.t-tab:hover {
+  color: var(--text);
+}
+
+.t-tab[aria-selected="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* View panel fade + subtle lift (paired with View Transitions API when available) */
+.t-view {
+  animation: t-view-enter var(--duration-fast) var(--ease-smooth-out) both;
+}
+
+@keyframes t-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-base));
+    filter: blur(var(--blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* #36 Number subtle change */
+.t-num-update {
+  animation: t-num-pop var(--num-swap-dur) var(--ease-smooth-out) both;
+}
+
+@keyframes t-num-pop {
+  from {
+    opacity: 0.25;
+    transform: translateY(var(--distance-micro));
+    filter: blur(var(--blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* #35 Donut chart */
+.t-donut-seg {
+  transition:
+    stroke-dasharray var(--donut-dur) var(--donut-ease),
+    stroke-dashoffset var(--donut-dur) var(--donut-ease),
+    opacity var(--duration-quick) var(--ease-out);
+}
+
+/* #45 Progress bar */
+.t-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  animation: t-bar-grow var(--bar-dur) var(--bar-ease) both;
+  transition: width var(--bar-dur) var(--bar-ease);
+}
+
+@keyframes t-bar-grow {
+  from {
+    transform: scaleX(0);
+    opacity: 0.6;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* #48 List row enter */
+.t-row-enter {
+  animation: t-row-in var(--row-dur) var(--row-ease) both;
+  animation-delay: calc(var(--row-index, 0) * var(--duration-stagger));
+}
+
+@keyframes t-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-base));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* #44 Drawer sheet */
+.t-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 15, 0.58);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-smooth-out);
+  z-index: 90;
+}
+
+.t-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.t-drawer {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: min(520px, calc(100vw - 24px));
+  border-radius: 16px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(calc(100% + 24px));
+  transition: transform var(--drawer-close-dur) var(--drawer-ease);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.t-drawer.is-open {
+  transform: translateX(0);
+  transition: transform var(--drawer-open-dur) var(--drawer-ease);
+}
+
+/* #27 Toggle */
+.t-toggle {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-strong);
+  padding: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-quick) var(--ease-smooth-out),
+    border-color var(--duration-quick) var(--ease-smooth-out);
+  flex-shrink: 0;
+}
+
+.t-toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition:
+    transform var(--toggle-dur) var(--toggle-ease),
+    background-color var(--duration-quick) var(--ease-smooth-out);
+}
+
+.t-toggle[aria-checked="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.t-toggle[aria-checked="true"]::after {
+  transform: translateX(16px);
+  background: var(--accent);
+}
+
+/* #53 Copy to clipboard toast */
+.t-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px) scale(var(--scale-large));
+  opacity: 0;
+  pointer-events: none;
+  background: var(--surface-elevated);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 120;
+  transition:
+    transform var(--toast-dur) var(--ease-bounce),
+    opacity var(--duration-quick) var(--ease-out);
+}
+
+.t-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
