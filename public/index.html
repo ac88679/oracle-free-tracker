@@ -1,60 +1,75 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Oracle Free Tracker · 甲骨文永久免费过审情报与风控自检台</title>
+  <script>
+    try {
+      const t = localStorage.getItem('oft_theme');
+      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" />
   <link rel="stylesheet" href="./styles/transitions.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jakubantalik/transitions.dev@8c8f245403616eea5196c07d62f91f67522d5efd/skills/transitions-ui-generation/ui-generation.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jakubantalik/transitions.dev@8c8f245403616eea5196c07d62f91f67522d5efd/skills/transitions-ui-generation/text-image-generation.css" />
   <link rel="stylesheet" href="./styles/app.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
+  <header class="site-header">
+    <div class="site-header-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="6" width="18" height="12" rx="6" />
             <circle cx="9" cy="12" r="2" fill="currentColor" stroke="none" />
             <path d="M13 12h4" />
           </svg>
         </div>
-        <div>
-          <div class="brand-title-row">
-            <h1>Oracle Free Tracker</h1>
-            <span class="brand-pill">OCI Always Free</span>
-          </div>
-          <p class="brand-sub">甲骨文免费套餐过审情报站 · 卡种 × 网络 × 区域胜率分析与申请前风控自检</p>
-        </div>
+        <span class="brand-name">Oracle Free Tracker</span>
+        <span class="brand-tag">OCI ALWAYS FREE</span>
       </div>
 
       <div class="topbar-controls">
+        <button id="replayGenBtn" class="btn-animate t-press" type="button" title="使用 transitions-ui-generation 重播界面生成动效">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none" />
+          </svg>
+          <span>重播生成</span>
+        </button>
         <div class="control-pill" title="加载内置 8 条演示样本体验完整分析视图，不会修改 data/cases.json">
           <span>演示样本</span>
           <button id="demoToggle" class="t-toggle" type="button" role="switch" aria-checked="false" aria-label="切换演示样本预览"></button>
         </div>
-        <button id="themeToggle" class="btn-ghost t-press" type="button" aria-label="切换深浅主题">
+        <button id="themeToggle" class="btn-icon-pill t-press" type="button" aria-label="切换深浅主题">
           <span id="themeIcon" aria-hidden="true"></span>
-          <span id="themeLabel">浅色</span>
+          <span id="themeLabel">深色</span>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section id="missionStrip" class="mission-strip" aria-label="产品说明与快捷入口">
-      <div class="mission-copy">
-        <p class="mission-title">这个看板解决什么问题？</p>
-        <p class="mission-desc">
-          Oracle Cloud 免费注册风控严苛且 ABC 报错不透明。本工具聚合 Reddit / NodeSeek / V2EX / Linux.do / LowEndTalk 真实过审与拒审反馈，帮你直接看清<strong>哪种卡 + 哪种网络 + 哪个主区域</strong>当下胜率最高，并在提交前完成风控自检。
+  <div class="app-shell">
+    <section id="missionStrip" class="hero-section" aria-label="产品概览与快捷入口">
+      <div class="hero-copy">
+        <div id="heroEyebrow" class="hero-eyebrow">00 · ORACLE CLOUD ALWAYS FREE INTELLIGENCE</div>
+        <h1 id="heroTitle" class="hero-title">甲骨文永久免费过审情报台</h1>
+        <p class="hero-desc">
+          聚合 Reddit、NodeSeek、V2EX、Linux.do 与 Oracle Community 真实注册反馈，量化<strong>卡种 × 网络 × 主区域</strong>过审胜率，并在提交前完成风控自检。
         </p>
       </div>
-      <div class="mission-actions">
+      <div class="hero-actions">
         <button id="quickDemoBtn" class="btn-primary t-press" type="button">载入演示样本体验</button>
-        <button id="quickChecklistBtn" class="btn-ghost t-press" type="button">去做申请前自检</button>
+        <button id="quickChecklistBtn" class="btn-secondary t-press" type="button">申请前风控自检</button>
       </div>
     </section>
 
     <div id="demoBanner" class="demo-banner" hidden>
       <span>当前为<strong>演示样本预览模式</strong>（内置 8 条典型过审/PAYG/ABC 样本，仅供体验胜率矩阵与筛选，不会污染真实 <code>data/cases.json</code>）。</span>
-      <button id="exitDemoBtn" class="btn-ghost btn-sm t-press" type="button">切回真实库</button>
+      <button id="exitDemoBtn" class="btn-secondary btn-sm t-press" type="button">切回真实库</button>
     </div>
 
     <div class="toolbar">
@@ -125,7 +140,7 @@
     <section id="kpiGrid" class="kpi-grid" aria-label="核心胜率指标">
       <div class="kpi-card">
         <div class="kpi-head">
-          <span class="kpi-label">匹配样本数</span>
+          <span class="kpi-label">01 · 匹配样本数</span>
           <span id="kpiRecentTag" class="kpi-tag">7d: 0 · 30d: 0</span>
         </div>
         <div id="kpiTotal" class="kpi-value">0</div>
@@ -133,7 +148,7 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-head">
-          <span class="kpi-label">综合过审率</span>
+          <span class="kpi-label">02 · 综合过审率</span>
           <span class="kpi-tag">PASS + PAYG</span>
         </div>
         <div id="kpiPassRate" class="kpi-value">—</div>
@@ -141,7 +156,7 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-head">
-          <span class="kpi-label">最佳过审主区域</span>
+          <span class="kpi-label">03 · 最佳过审主区域</span>
           <span class="kpi-tag">WIN RATE</span>
         </div>
         <div id="kpiTopRegion" class="kpi-value">—</div>
@@ -149,7 +164,7 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-head">
-          <span class="kpi-label">高频拒审特征</span>
+          <span class="kpi-label">04 · 高频拒审特征</span>
           <span class="kpi-tag">RISK SIGNAL</span>
         </div>
         <div id="kpiRisk" class="kpi-value">—</div>
@@ -160,8 +175,8 @@
     <main id="viewContainer"></main>
 
     <footer class="footer-note">
-      <span>数据源：<code>ac88679/oracle-free-tracker</code> → <code>data/cases.json</code>（Cloudflare Free）</span>
-      <span>动效系统基于开源库 <a href="https://github.com/Jakubantalik/transitions.dev" target="_blank" rel="noopener noreferrer">transitions.dev</a>（免费 MIT 规范）</span>
+      <span>数据源：<code>ac88679/oracle-free-tracker</code> → <code>data/cases.json</code>（Cloudflare Workers Free）</span>
+      <span>视觉与动效基于开源库 <a href="https://github.com/Jakubantalik/transitions.dev" target="_blank" rel="noopener noreferrer">transitions.dev</a>（含免费 <code>transitions-ui-generation</code>）</span>
     </footer>
   </div>
 
@@ -173,7 +188,7 @@
         <div id="drawerBadge"></div>
         <h2 id="drawerTitle" class="drawer-title">案例详情</h2>
       </div>
-      <button id="drawerClose" class="btn-ghost btn-sm t-press" type="button" aria-label="关闭抽屉">
+      <button id="drawerClose" class="btn-secondary btn-sm t-press" type="button" aria-label="关闭抽屉">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 6 6 18" /><path d="m6 6 12 12" />
         </svg>
@@ -182,7 +197,7 @@
     </div>
     <div id="drawerBody" class="drawer-body"></div>
     <div class="drawer-foot">
-      <button id="copySourceBtn" class="btn-ghost t-press t-copy-btn" type="button">
+      <button id="copySourceBtn" class="btn-secondary t-press t-copy-btn" type="button">
         <span class="t-copy-slot" aria-hidden="true">
           <span class="t-copy-icon t-copy-icon--copy">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -209,5 +224,6 @@
   <div id="toast" class="t-toast" role="status" aria-live="polite">已复制到剪贴板</div>
 
   <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/studio-motion.js"></script>
 </body>
 </html>
