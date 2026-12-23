@@ -7,7 +7,6 @@ const UI_GEN_CDN =
 let uiGenMod = null;
 let activeGenRuns = [];
 let activeScanRun = null;
-let hasPlayedIntro = false;
 
 async function loadUiGen() {
   if (uiGenMod) return uiGenMod;
@@ -47,25 +46,21 @@ async function playSequence({ includeHero = true } = {}) {
   cancelActive();
   try { await document.fonts.ready; } catch {}
 
-  const eyebrow = document.getElementById('heroEyebrow');
   const title = document.getElementById('heroTitle');
   const kpiGrid = document.getElementById('kpiGrid');
   const primaryPanel = document.querySelector('#viewContainer .panel');
 
-  if (includeHero && eyebrow) {
-    activeGenRuns.push(mod.generate(eyebrow, { variant: 'small-text', build: 850 }));
-  }
   if (includeHero && title) {
-    activeGenRuns.push(mod.generate(title, { variant: 'small-text', delay: 100, build: 1050 }));
+    activeGenRuns.push(mod.generate(title, { variant: 'small-text', duration: 900 }));
   }
-  if (kpiGrid) {
+  if (kpiGrid && !kpiGrid.hidden) {
     activeGenRuns.push(
-      mod.generate(kpiGrid, { variant: 'generation', mode: 'skeleton', delay: includeHero ? 150 : 0, build: 1350 })
+      mod.generate(kpiGrid, { variant: 'generation', mode: 'skeleton', delay: 120, duration: 1100 })
     );
   }
   if (primaryPanel) {
     activeGenRuns.push(
-      mod.generate(primaryPanel, { variant: 'ui', mode: 'skeleton', delay: includeHero ? 260 : 80, build: 1800 })
+      mod.generate(primaryPanel, { variant: 'ui', mode: 'skeleton', delay: 220, duration: 1300 })
     );
   }
 }
@@ -107,12 +102,6 @@ function initStudioMotion() {
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       cancelActive();
-      setTimeout(() => {
-        const cur = document.documentElement.getAttribute('data-theme');
-        if (cur === 'dark' || cur === 'light') {
-          try { localStorage.setItem('oft_theme', cur); } catch {}
-        }
-      }, 0);
     });
   }
 
@@ -126,10 +115,6 @@ function initStudioMotion() {
     const observer = new MutationObserver(() => {
       cancelActive();
       enhanceMatrixPanel();
-      if (!hasPlayedIntro && viewContainer.children.length > 0) {
-        hasPlayedIntro = true;
-        requestAnimationFrame(() => playSequence({ includeHero: true }));
-      }
     });
     observer.observe(viewContainer, { childList: true });
     enhanceMatrixPanel();
