@@ -233,10 +233,10 @@ function statsByRegion(items) {
 
 function animateNumber(el, nextText) {
   if (!el || el.textContent === nextText) return;
-  el.classList.remove('t-num-pop');
+  el.classList.remove('t-num-update');
   void el.offsetWidth;
   el.textContent = nextText;
-  el.classList.add('t-num-pop');
+  el.classList.add('t-num-update');
 }
 
 function syncRegionOptions() {
@@ -374,7 +374,7 @@ function buildOutcomeDonut(list) {
 
   const segments = counts.map((d) => {
     const len = total ? (d.val / total) * circ : 0;
-    const seg = `<circle class="t-donut-segment" cx="72" cy="72" r="${r}" fill="none" stroke="${d.color}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 72 72)" />`;
+    const seg = `<circle class="t-donut-seg" cx="72" cy="72" r="${r}" fill="none" stroke="${d.color}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 72 72)" />`;
     offset += len;
     return seg;
   }).join('');
@@ -950,4 +950,6 @@ function bindEvents() {
   await loadCases();
   syncRegionOptions();
   renderView();
+  requestAnimationFrame(updateTabIndicator);
+  if (document.fonts?.ready) document.fonts.ready.then(updateTabIndicator).catch(() => {});
 })();
