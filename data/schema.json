@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/ac88679/oracle-free-tracker/data/schema.json",
+  "title": "Oracle Cloud Free Tier Case Record",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "source_platform",
+      "source_url",
+      "posted_at",
+      "collected_at",
+      "outcome",
+      "home_region",
+      "proxy_used",
+      "proxy_region",
+      "ip_type",
+      "card_type",
+      "card_brand",
+      "card_region",
+      "preauth_note",
+      "info_fill_notes",
+      "error_code",
+      "arm_a1_note",
+      "key_tips",
+      "raw_summary"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "description": "基于 source_url 生成的唯一去重键（如 SHA-256 前 16 位或规范化 URL slug）" },
+      "source_platform": { "type": "string", "description": "来源平台，如 reddit / nodeseek / v2ex / linuxdo / lowendtalk / hackernews / github / blog" },
+      "source_url": { "type": "string", "format": "uri", "description": "原帖直达链接（必须真实可验证）" },
+      "posted_at": { "type": "string", "description": "原帖发布时间（ISO-8601 或 YYYY-MM-DD）" },
+      "collected_at": { "type": "string", "description": "监控采集入库时间（ISO-8601）" },
+      "outcome": { "type": "string", "enum": ["approved", "rejected", "upgraded_payg", "unknown"] },
+      "home_region": { "type": "string", "description": "主区域（如 Singapore / Tokyo / Osaka / Seoul / San Jose / Phoenix / Ashburn / Frankfurt / unknown）" },
+      "proxy_used": { "type": ["boolean", "null"], "description": "是否使用代理（true/false，未提及为 null）" },
+      "proxy_region": { "type": "string", "description": "代理出口地区（未提及为 unknown）" },
+      "ip_type": { "type": "string", "enum": ["residential", "datacenter", "mobile", "direct", "unknown"] },
+      "card_type": { "type": "string", "enum": ["credit", "debit", "prepaid", "virtual", "unknown"] },
+      "card_brand": { "type": "string", "description": "卡组织（如 Visa / Mastercard / Amex / UnionPay / unknown）" },
+      "card_region": { "type": "string", "description": "发卡国家/地区（如 CN / US / HK / SG / JP / UK / unknown）" },
+      "preauth_note": { "type": "string", "description": "预授权扣款说明（如 1.38 SGD / 1 USD 秒退，未提及填 '未提'）" },
+      "info_fill_notes": { "type": "string", "description": "邮箱、地址、手机号、姓名等填写细节（未提及填 '未提'）" },
+      "error_code": { "type": "string", "description": "报错代码或提示（如 ABC / Transaction Error / 无，未提及填 '未提'）" },
+      "arm_a1_note": { "type": "string", "description": "ARM A1.Flex 开机/抢机/配额说明（未提及填 '未提'）" },
+      "key_tips": { "type": "string", "description": "关键经验与避坑提示" },
+      "raw_summary": { "type": "string", "description": "忠实于原帖的中文摘要" }
+    }
+  }
+}
