@@ -4,18 +4,25 @@
  *
  * Included free patterns:
  *  - _root.css (shared motion scale tokens)
+ *  - #15 Shimmer text (live status highlight sweep)
  *  - #16 Tabs sliding (sliding pill indicator)
+ *  - #21 Accordion expand (grid-template-rows smooth height + chevron flip)
+ *  - #22 Toast open / close (rise + blur + scale notification)
+ *  - #25 Checkbox check (box fill + SVG path stroke-draw)
+ *  - #27 Toggle (spring thumb slide)
  *  - #35 Donut chart (animated stroke-dashoffset ring)
  *  - #36 Number subtle change (blur + vertical lift swap)
- *  - #44 Drawer sheet (slide-over detail panel)
+ *  - #39 Button press and hover (tactile scale press)
+ *  - #41 Focus ring (accessible keyboard focus ring)
+ *  - #44 Drawer sheet (asymmetric open/close slide-over panel)
  *  - #45 Progress bar (smooth fill transform)
+ *  - #47 Chip add and remove (filter chip appear/dismiss)
  *  - #48 List row enter and exit (staggered entrance)
- *  - #53 Copy to clipboard (icon swap + check state)
- *  - #27 Toggle (spring thumb slide)
+ *  - #53 Copy to clipboard (icon cross-blur swap to check state)
  */
 
 :root {
-  /* Durations */
+  /* ── Shared motion scale (_root.css) ── */
   --duration-stagger: 40ms;
   --duration-micro: 80ms;
   --duration-quick: 150ms;
@@ -24,44 +31,155 @@
   --duration-slow: 400ms;
   --duration-very-slow: 500ms;
 
-  /* Easings */
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: ease-in-out;
   --ease-out: ease-out;
   --ease-linear: linear;
   --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
 
-  /* Distances */
   --distance-micro: 4px;
   --distance-small: 6px;
   --distance-base: 8px;
   --distance-medium: 12px;
 
-  /* Scales */
   --scale-large: 0.96;
   --scale-medium: 0.97;
   --scale-small: 0.98;
 
-  /* Blur */
   --blur-small: 2px;
   --blur-medium: 3px;
 
-  /* Pattern-specific tokens from transitions.dev */
+  /* ── Pattern-specific tokens from transitions.dev ── */
+  /* #15 Shimmer text */
+  --shimmer-dur: 2200ms;
+  --shimmer-band: 400%;
+  --shimmer-ease: linear;
+
+  /* #16 Tabs sliding */
   --tabs-dur: 250ms;
   --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --drawer-open-dur: 380ms;
-  --drawer-close-dur: 260ms;
-  --drawer-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --donut-dur: 650ms;
+
+  /* #21 Accordion expand */
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* #22 Toast open / close */
+  --toast-open: 350ms;
+  --toast-close: 250ms;
+  --toast-distance: 16px;
+  --toast-blur: 2px;
+  --toast-scale: 0.97;
+  --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* #25 Checkbox check */
+  --check-box: 150ms;
+  --check-draw: 350ms;
+  --check-uncheck: 150ms;
+  --check-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* #27 Toggle */
+  --toggle-dur: 320ms;
+  --toggle-ease: cubic-bezier(0.34, 1.35, 0.64, 1);
+
+  /* #35 Donut chart */
+  --donut-dur: 620ms;
   --donut-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --bar-dur: 520ms;
-  --bar-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --row-dur: 300ms;
-  --row-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --num-swap-dur: 220ms;
-  --toast-dur: 260ms;
-  --toggle-dur: 240ms;
-  --toggle-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  /* #36 Number subtle change */
+  --subtle-dur: 360ms;
+  --subtle-distance: 0.14em;
+  --subtle-blur: 2px;
+  --subtle-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* #39 Button press and hover */
+  --press-hover-in: 120ms;
+  --press-hover-out: 200ms;
+  --press-dur: 80ms;
+  --press-release: 150ms;
+  --press-scale: 0.97;
+  --press-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* #41 Focus ring */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* #44 Drawer sheet */
+  --sheet-open-dur: 400ms;
+  --sheet-close-dur: 250ms;
+  --sheet-open-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sheet-close-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* #45 Progress bar */
+  --progress-dur: 420ms;
+  --progress-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* #47 Chip add and remove */
+  --chips-enter: 200ms;
+  --chips-scale: 0.92;
+  --chips-blur: 2px;
+  --chips-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* #48 List row enter */
+  --rows-enter: 260ms;
+  --rows-distance: 6px;
+  --rows-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* #53 Copy to clipboard */
+  --copy-dur: 280ms;
+  --copy-scale: 0.35;
+  --copy-blur: 3px;
+  --copy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* #41 Focus ring */
+:where(button, a, input, select, [tabindex]):focus-visible {
+  outline: var(--focus-ring-width) solid var(--accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* #39 Button press and hover */
+.t-press {
+  transition:
+    transform var(--press-release) var(--press-ease),
+    background-color var(--press-hover-out) var(--press-ease),
+    border-color var(--press-hover-out) var(--press-ease),
+    color var(--press-hover-out) var(--press-ease),
+    box-shadow var(--press-hover-out) var(--press-ease);
+}
+
+.t-press:hover {
+  transition-duration: var(--press-hover-in);
+}
+
+.t-press:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--press-dur);
+}
+
+/* #15 Shimmer text */
+.t-shimmer {
+  background: linear-gradient(
+    110deg,
+    var(--text-muted) 35%,
+    var(--text) 50%,
+    var(--text-muted) 65%
+  );
+  background-size: var(--shimmer-band) 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: t-shimmer-sweep var(--shimmer-dur) var(--shimmer-ease) infinite;
+}
+
+@keyframes t-shimmer-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
 }
 
 /* #16 Tabs sliding */
@@ -69,7 +187,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   padding: 4px;
   border-radius: 12px;
   background: var(--surface-sunken);
@@ -95,6 +213,9 @@
 .t-tab {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -117,7 +238,7 @@
   font-weight: 600;
 }
 
-/* View panel fade + subtle lift (paired with View Transitions API when available) */
+/* View panel fade + subtle lift */
 .t-view {
   animation: t-view-enter var(--duration-fast) var(--ease-smooth-out) both;
 }
@@ -137,14 +258,15 @@
 
 /* #36 Number subtle change */
 .t-num-update {
-  animation: t-num-pop var(--num-swap-dur) var(--ease-smooth-out) both;
+  display: inline-block;
+  animation: t-num-pop var(--subtle-dur) var(--subtle-ease) both;
 }
 
 @keyframes t-num-pop {
   from {
     opacity: 0.25;
-    transform: translateY(var(--distance-micro));
-    filter: blur(var(--blur-small));
+    transform: translateY(var(--subtle-distance));
+    filter: blur(var(--subtle-blur));
   }
   to {
     opacity: 1;
@@ -158,7 +280,12 @@
   transition:
     stroke-dasharray var(--donut-dur) var(--donut-ease),
     stroke-dashoffset var(--donut-dur) var(--donut-ease),
-    opacity var(--duration-quick) var(--ease-out);
+    opacity var(--duration-quick) var(--ease-out),
+    stroke-width var(--duration-quick) var(--ease-smooth-out);
+}
+
+.t-donut-seg:hover {
+  opacity: 0.88;
 }
 
 /* #45 Progress bar */
@@ -166,14 +293,16 @@
   height: 100%;
   border-radius: 999px;
   transform-origin: left center;
-  animation: t-bar-grow var(--bar-dur) var(--bar-ease) both;
-  transition: width var(--bar-dur) var(--bar-ease);
+  animation: t-bar-grow var(--progress-dur) var(--progress-ease) both;
+  transition:
+    width var(--progress-dur) var(--progress-ease),
+    background-color var(--duration-fast) var(--ease-smooth-out);
 }
 
 @keyframes t-bar-grow {
   from {
     transform: scaleX(0);
-    opacity: 0.6;
+    opacity: 0.65;
   }
   to {
     transform: scaleX(1);
@@ -181,16 +310,34 @@
   }
 }
 
+/* #47 Chip add and remove */
+.t-chip-enter {
+  animation: t-chip-in var(--chips-enter) var(--chips-ease) both;
+}
+
+@keyframes t-chip-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--chips-scale));
+    filter: blur(var(--chips-blur));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
 /* #48 List row enter */
 .t-row-enter {
-  animation: t-row-in var(--row-dur) var(--row-ease) both;
+  animation: t-row-in var(--rows-enter) var(--rows-ease) both;
   animation-delay: calc(var(--row-index, 0) * var(--duration-stagger));
 }
 
 @keyframes t-row-in {
   from {
     opacity: 0;
-    transform: translateY(var(--distance-base));
+    transform: translateY(var(--rows-distance));
   }
   to {
     opacity: 1;
@@ -198,12 +345,127 @@
   }
 }
 
+/* #21 Accordion expand */
+.t-accordion-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color var(--duration-quick) var(--ease-smooth-out);
+}
+
+.t-accordion-item[data-open="true"] {
+  border-color: var(--border-strong);
+}
+
+.t-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.t-accordion-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--text-subtle);
+  flex-shrink: 0;
+  transition: transform var(--acc-chevron) var(--acc-ease), color var(--duration-quick) var(--ease-smooth-out);
+}
+
+.t-accordion-item[data-open="true"] .t-accordion-chevron {
+  transform: rotate(180deg);
+  color: var(--text);
+}
+
+.t-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--acc-collapse) var(--acc-ease);
+}
+
+.t-accordion-item[data-open="true"] .t-accordion-panel {
+  grid-template-rows: 1fr;
+  transition-duration: var(--acc-expand);
+}
+
+.t-accordion-inner {
+  overflow: hidden;
+}
+
+/* #25 Checkbox check */
+.t-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.t-checkbox input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.t-checkbox-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-sunken);
+  display: grid;
+  place-items: center;
+  transition:
+    background-color var(--check-box) var(--check-ease),
+    border-color var(--check-box) var(--check-ease),
+    transform var(--press-dur) var(--press-ease);
+}
+
+.t-checkbox input:checked + .t-checkbox-box {
+  background: var(--good);
+  border-color: var(--good);
+}
+
+.t-checkbox input:active + .t-checkbox-box {
+  transform: scale(0.92);
+}
+
+.t-checkbox-path {
+  stroke: #ffffff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset var(--check-uncheck) var(--check-ease);
+}
+
+.t-checkbox input:checked + .t-checkbox-box .t-checkbox-path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--check-draw) var(--check-ease);
+}
+
 /* #44 Drawer sheet */
 .t-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 8, 15, 0.58);
-  backdrop-filter: blur(4px);
+  background: rgba(5, 8, 15, 0.56);
+  backdrop-filter: blur(5px);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-fast) var(--ease-smooth-out);
@@ -220,13 +482,13 @@
   top: 12px;
   right: 12px;
   bottom: 12px;
-  width: min(520px, calc(100vw - 24px));
+  width: min(540px, calc(100vw - 24px));
   border-radius: 16px;
   background: var(--surface-elevated);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-lg);
-  transform: translateX(calc(100% + 24px));
-  transition: transform var(--drawer-close-dur) var(--drawer-ease);
+  transform: translateX(calc(100% + 28px));
+  transition: transform var(--sheet-close-dur) var(--sheet-close-ease);
   z-index: 100;
   display: flex;
   flex-direction: column;
@@ -235,14 +497,14 @@
 
 .t-drawer.is-open {
   transform: translateX(0);
-  transition: transform var(--drawer-open-dur) var(--drawer-ease);
+  transition: transform var(--sheet-open-dur) var(--sheet-open-ease);
 }
 
 /* #27 Toggle */
 .t-toggle {
   position: relative;
-  width: 38px;
-  height: 22px;
+  width: 36px;
+  height: 20px;
   border-radius: 999px;
   background: var(--surface-sunken);
   border: 1px solid var(--border-strong);
@@ -259,8 +521,8 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--text-muted);
   transition:
@@ -278,13 +540,57 @@
   background: var(--accent);
 }
 
-/* #53 Copy to clipboard toast */
+/* #53 Copy to clipboard icon swap */
+.t-copy-btn {
+  position: relative;
+}
+
+.t-copy-slot {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+}
+
+.t-copy-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity var(--copy-dur) var(--copy-ease),
+    transform var(--copy-dur) var(--copy-ease),
+    filter var(--copy-dur) var(--copy-ease);
+}
+
+.t-copy-icon--check {
+  opacity: 0;
+  transform: scale(var(--copy-scale));
+  filter: blur(var(--copy-blur));
+  color: var(--good);
+}
+
+.t-copy-btn.is-copied .t-copy-icon--copy {
+  opacity: 0;
+  transform: scale(var(--copy-scale));
+  filter: blur(var(--copy-blur));
+}
+
+.t-copy-btn.is-copied .t-copy-icon--check {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+/* #22 Toast open / close */
 .t-toast {
   position: fixed;
   left: 50%;
   bottom: 24px;
-  transform: translate(-50%, 16px) scale(var(--scale-large));
+  transform: translate(-50%, var(--toast-distance)) scale(var(--toast-scale));
   opacity: 0;
+  filter: blur(var(--toast-blur));
   pointer-events: none;
   background: var(--surface-elevated);
   color: var(--text);
@@ -296,13 +602,16 @@
   font-weight: 500;
   z-index: 120;
   transition:
-    transform var(--toast-dur) var(--ease-bounce),
-    opacity var(--duration-quick) var(--ease-out);
+    transform var(--toast-close) var(--toast-ease),
+    opacity var(--toast-close) var(--toast-ease),
+    filter var(--toast-close) var(--toast-ease);
 }
 
 .t-toast.is-visible {
   opacity: 1;
+  filter: blur(0);
   transform: translate(-50%, 0) scale(1);
+  transition-duration: var(--toast-open);
 }
 
 @media (prefers-reduced-motion: reduce) {

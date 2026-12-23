@@ -11,6 +11,6 @@
     "check": "node scripts/sync-data.mjs --check && node --check src/worker.js && node --check public/js/app.js"
   },
   "devDependencies": {
-    "wrangler": "^3.99.0"
+    "wrangler": "^4.136.3"
   }
 }

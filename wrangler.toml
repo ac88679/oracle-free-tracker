@@ -5,8 +5,11 @@ compatibility_date = "2026-12-01"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-# 默认 run_worker_first = false：静态资源直接走边缘节点（0 Worker 调用，兼容 Wrangler v3/v4）；
+# 默认 run_worker_first = false：静态资源直接走边缘节点（0 Worker 调用，兼容 Wrangler v4）；
 # /api/cases 与 /api/health 在 public/ 中无同名文件，会自动回落至 src/worker.js 处理。
+
+# Cloudflare Workers Builds PR 预览部署必需（可为空块，静态资源与 compatibility_date 保持在顶层）
+[previews]
 
 # 如后续升级为 Cloudflare D1 存储，取消注释并填入真实 database_id：
 # [[d1_databases]]

@@ -1,20 +1,33 @@
-# Oracle Free Tracker（甲骨文免费套餐通过案例监控与看板）
+# Oracle Free Tracker（甲骨文永久免费过审情报与风控自检台）
 
-面向 **Cloudflare Workers / Pages Free** 的零爬虫、纯静态 + 轻量只读 API 分析看板。每日由定时监控任务检索公开社区新帖，经核验去重后直接提交到本仓库 `data/cases.json`，触发 Cloudflare 自动重新部署。
+面向 **Cloudflare Workers / Pages Free** 的零爬虫、纯静态 + 轻量只读 API 过审情报与申请决策台。每日由定时监控任务检索公开社区新帖，经核验去重后直接提交到本仓库 `data/cases.json`，触发 Cloudflare 自动重新部署。
+
+## 核心功能
+
+- **胜率分析**：提供「卡种 × 网络」过审胜率矩阵、语义化结果分布环形图、各主区域过审胜率排行与自动决策结论，直观定位高胜率组合与 ABC 雷区。
+- **案例库**：支持关键词搜索、多维筛选胶囊（一键移除/清空）、按时间/过审/拒审排序，点击滑出详情抽屉查看完整字段并一键复制原帖链接。
+- **申请自检 & 排错**：即使真实案例库尚为空集也能即刻使用——包含带实时风险评分的 8 项「申请前风控自检清单」与高频报错（`ABC` / `Transaction Error` / `ARM A1.Flex`）排错手册。
 
 ## 所用 `transitions.dev` 免费动效模板说明
 
 本看板直接复用开源仓库 [`Jakubantalik/transitions.dev`](https://github.com/Jakubantalik/transitions.dev) 的免费 `_root.css` 动效 tokens 与以下免费 CSS 过渡模式（未引入任何 Pro 付费模块，并保留 `@media (prefers-reduced-motion: reduce)` 无障碍保护）：
 
 - `_root.css`：统一时长（`--duration-*`）、缓动曲线（`--ease-smooth-out` / `--ease-bounce`）、位移、缩放与模糊 tokens
-- `#16 Tabs sliding`：总览 / 案例列表 / 分布图表 / 策略洞察平滑滑动标签指示器
-- `#35 Donut chart`：结果与卡种分布 SVG 圆环动画
-- `#36 Number subtle change`：筛选切换时 KPI 数字微抬 + 轻模糊过渡
-- `#44 Drawer sheet`：右侧案例详情抽屉滑入滑出
-- `#45 Progress bar`：主区域、网络、报错分布进度条动画
+- `#15 Shimmer text`：空库等待采集状态的柔和高光扫掠
+- `#16 Tabs sliding`：胜率分析 / 案例库 / 申请自检平滑滑动标签指示器
+- `#21 Accordion expand`：高频报错与排错手册 `grid-template-rows` 平滑展开与箭头翻转
+- `#22 Toast open / close`：底部复制成功轻提示（位移动效 + 轻微模糊缩放）
+- `#25 Checkbox check`：申请前风控自检清单 SVG 勾选路径描边动画
+- `#27 Toggle`：演示样本预览弹簧开关
+- `#35 Donut chart`：结果语义分布 SVG 圆环动画
+- `#36 Number subtle change`：KPI 指标与自检准备度分数更新时的微抬轻模糊过渡
+- `#39 Button press and hover`：按钮按压缩放微交互
+- `#41 Focus ring`：键盘无障碍聚焦环
+- `#44 Drawer sheet`：右侧案例详情抽屉非对称滑入滑出（400ms / 250ms）
+- `#45 Progress bar`：主区域胜率排行与自检准备度进度条动画
+- `#47 Chip add and remove`：生效筛选条件胶囊入场与移除
 - `#48 List row enter and exit`：案例卡片交错入场
-- `#27 Toggle`：演示预览与深浅主题切换开关
-- `#53 Copy to clipboard`：一键复制原帖链接轻提示
+- `#53 Copy to clipboard`：复制原帖链接按钮图标跨模糊切换为对勾状态
 
 ## 目录结构
 
