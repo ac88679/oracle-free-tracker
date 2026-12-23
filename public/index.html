@@ -40,10 +40,6 @@
           </svg>
           <span>重播生成</span>
         </button>
-        <div class="control-pill" title="加载内置 8 条演示样本体验完整分析视图，不会修改 data/cases.json">
-          <span>演示样本</span>
-          <button id="demoToggle" class="t-toggle" type="button" role="switch" aria-checked="false" aria-label="切换演示样本预览"></button>
-        </div>
         <button id="themeToggle" class="btn-icon-pill t-press" type="button" aria-label="切换深浅主题">
           <span id="themeIcon" aria-hidden="true"></span>
           <span id="themeLabel">深色</span>
@@ -62,15 +58,9 @@
         </p>
       </div>
       <div class="hero-actions">
-        <button id="quickDemoBtn" class="btn-primary t-press" type="button">载入演示样本体验</button>
-        <button id="quickChecklistBtn" class="btn-secondary t-press" type="button">申请前风控自检</button>
+        <button id="quickChecklistBtn" class="btn-primary t-press" type="button">申请前风控自检</button>
       </div>
     </section>
-
-    <div id="demoBanner" class="demo-banner" hidden>
-      <span>当前为<strong>演示样本预览模式</strong>（内置 8 条典型过审/PAYG/ABC 样本，仅供体验胜率矩阵与筛选，不会污染真实 <code>data/cases.json</code>）。</span>
-      <button id="exitDemoBtn" class="btn-secondary btn-sm t-press" type="button">切回真实库</button>
-    </div>
 
     <div class="toolbar">
       <nav class="t-tabs" role="tablist" aria-label="功能视图">
