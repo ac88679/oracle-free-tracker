@@ -17,8 +17,8 @@ crons = ["*/30 * * * *"]
 # Cloudflare Workers Builds PR 预览部署必需（可为空块，静态资源与 compatibility_date 保持在顶层）
 [previews]
 
-# Cloudflare Free KV 暂存（用于保存 7 天滚动 TG 候选帖与 14 天 Exa 候选事件）：
-# 在 Cloudflare 控制台创建名为 INBOX_KV 的 KV 命名空间后，取消下方注释并填入真实 id：
-# [[kv_namespaces]]
-# binding = "INBOX_KV"
-# id = "YOUR_KV_NAMESPACE_ID"
+# Cloudflare Free KV 暂存（用于保存 7 天滚动 TG 候选帖与 14 天 Exa 候选事件）
+[[kv_namespaces]]
+binding = "INBOX_KV"
+id = "4f95e9a7731c4074b0a7bcc3a1607c4a"
+preview_id = "4f95e9a7731c4074b0a7bcc3a1607c4a"
