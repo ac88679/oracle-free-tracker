@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Oracle Free Tracker · OCI Always Free Intelligence</title>
+  <title>Oracle Free Tracker · 甲骨文免费账号过审记录</title>
   <script>
     try {
       const t = localStorage.getItem('oft_theme');
@@ -31,18 +31,12 @@
           </svg>
         </div>
         <span class="brand-name">Oracle Free Tracker</span>
-        <span class="brand-tag">V2 · OCI ALWAYS FREE</span>
+        <span id="brandTag" class="brand-tag">OCI 永久免费</span>
       </div>
 
       <div class="topbar-controls">
         <button id="langToggle" class="btn-icon-pill btn-lang t-press" type="button" aria-label="Switch language">
           <span id="langLabel">EN</span>
-        </button>
-        <button id="replayGenBtn" class="btn-animate t-press" type="button">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none" />
-          </svg>
-          <span id="replayLabel">重播生成</span>
         </button>
         <button id="themeToggle" class="btn-icon-pill t-press" type="button" aria-label="Toggle theme">
           <span id="themeIcon" aria-hidden="true"></span>
@@ -55,16 +49,16 @@
   <div class="app-shell">
     <section id="missionStrip" class="hero-section">
       <div class="hero-copy">
-        <div id="heroEyebrow" class="hero-eyebrow">00 · ORACLE CLOUD ALWAYS FREE INTELLIGENCE</div>
-        <h1 id="heroTitle" class="hero-title">甲骨文永久免费过审规律看板</h1>
+        <div id="heroEyebrow" class="hero-eyebrow">OCI ALWAYS FREE · 社区实测</div>
+        <h1 id="heroTitle" class="hero-title">甲骨文免费账号过审记录</h1>
         <p id="heroDesc" class="hero-desc">
-          聚合 NodeSeek、Linux.do、Oracle 官方社区、Reddit 与 LowEndTalk 可验证实测案例，结合 CUSUM 放水雷达、外部事件检验与干净资料对照组，一眼看懂当前过审走势。
+          整理 NodeSeek、Linux.do、Reddit 等社区的真实注册反馈，看最近好不好过、用什么卡和网络更容易下号。
         </p>
       </div>
       <div class="hero-actions">
         <div id="heroRadarPill" class="radar-pill radar-normal">
           <span class="radar-dot"></span>
-          <span id="heroRadarText">常态观察</span>
+          <span id="heroRadarText">近期常态</span>
         </div>
       </div>
     </section>
@@ -73,29 +67,29 @@
       <nav class="t-tabs" role="tablist" aria-label="Views">
         <div id="tabIndicator" class="t-tab-indicator"></div>
         <button class="t-tab" role="tab" type="button" data-tab="overview" aria-selected="true">
-          <span id="tabOverviewLabel">规律总览</span>
+          <span id="tabOverviewLabel">总览</span>
         </button>
         <button class="t-tab" role="tab" type="button" data-tab="reports" aria-selected="false">
-          <span id="tabReportsLabel">周报/月报复盘</span>
+          <span id="tabReportsLabel">周/月复盘</span>
           <span id="reportsTabCount" class="tab-count">0</span>
         </button>
         <button class="t-tab" role="tab" type="button" data-tab="cases" aria-selected="false">
-          <span id="tabCasesLabel">可验证案例库</span>
+          <span id="tabCasesLabel">全部案例</span>
           <span id="casesTabCount" class="tab-count">0</span>
         </button>
       </nav>
 
       <div class="meta-status">
         <span id="statusDot" class="status-dot is-empty"></span>
-        <span id="statusText" class="t-shimmer">正在加载数据…</span>
+        <span id="statusText" class="t-shimmer">加载中…</span>
       </div>
     </div>
 
     <section id="kpiGrid" class="kpi-grid" aria-label="Key Metrics">
       <div class="kpi-card">
         <div class="kpi-head">
-          <span id="kpiLabel1" class="kpi-label">01 · 初审有效样本</span>
-          <span id="kpiRecentTag" class="kpi-tag">14d: 0</span>
+          <span id="kpiLabel1" class="kpi-label">01 · 首次注册样本</span>
+          <span id="kpiRecentTag" class="kpi-tag">近14天 0</span>
         </div>
         <div id="kpiTotal" class="kpi-value">0</div>
         <div id="kpiTotalSub" class="kpi-foot">—</div>
@@ -103,26 +97,26 @@
       <div class="kpi-card">
         <div class="kpi-head">
           <span id="kpiLabel2" class="kpi-label">02 · 近期过审率</span>
-          <span class="kpi-tag">90D DECAY</span>
+          <span id="kpiTag2" class="kpi-tag">近90天</span>
         </div>
         <div id="kpiPassRate" class="kpi-value">—</div>
         <div id="kpiPassSub" class="kpi-foot">—</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-head">
-          <span id="kpiLabel3" class="kpi-label">03 · 放水雷达状态</span>
-          <span class="kpi-tag">CUSUM</span>
+          <span id="kpiLabel3" class="kpi-label">03 · 风控体感</span>
+          <span id="kpiTag3" class="kpi-tag">趋势</span>
         </div>
         <div id="kpiRadarVal" class="kpi-value">—</div>
         <div id="kpiRadarSub" class="kpi-foot">—</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-head">
-          <span id="kpiLabel4" class="kpi-label">04 · 干净资料对照组</span>
-          <span class="kpi-tag">CONTROL</span>
+          <span id="kpiLabel4" class="kpi-label">04 · 近期过审地区</span>
+          <span id="kpiTag4" class="kpi-tag">实测</span>
         </div>
-        <div id="kpiCleanVal" class="kpi-value">—</div>
-        <div id="kpiCleanSub" class="kpi-foot">—</div>
+        <div id="kpiTopRegion" class="kpi-value">—</div>
+        <div id="kpiTopRegionSub" class="kpi-foot">—</div>
       </div>
     </section>
 
@@ -131,8 +125,8 @@
     <section id="resourcesSection" class="resources-section" aria-label="Curated Tools & Guides"></section>
 
     <footer class="footer-note">
-      <span id="footerData">数据源：<code>ac88679/oracle-free-tracker</code> → <code>data/cases.json</code>（Cloudflare Workers Free + KV）</span>
-      <span id="footerMotion">动效与视觉体系基于 <a href="https://github.com/Jakubantalik/transitions.dev" target="_blank" rel="noopener noreferrer">transitions.dev</a></span>
+      <span id="footerData">数据整理自公开社区实测帖，仅供参考</span>
+      <span id="footerRepo"><a href="https://github.com/ac88679/oracle-free-tracker" target="_blank" rel="noopener noreferrer">GitHub ↗</a></span>
     </footer>
   </div>
 
@@ -166,10 +160,10 @@
             </svg>
           </span>
         </span>
-        <span id="copySourceLabel">复制原帖链接</span>
+        <span id="copySourceLabel">复制链接</span>
       </button>
       <a id="drawerLink" class="link-btn" href="#" target="_blank" rel="noopener noreferrer">
-        <span id="drawerLinkLabel">打开原帖</span>
+        <span id="drawerLinkLabel">查看原帖</span>
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M7 17 17 7" /><path d="M7 7h10v10" />
         </svg>
