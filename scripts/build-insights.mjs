@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readJson, validateAndNormalizeCases } from './sync-data.mjs';
+import { loadRawCases, readJson, validateAndNormalizeCases } from './sync-data.mjs';
 
 const root = process.cwd();
 const publicDataDir = path.join(root, 'public', 'data');
@@ -614,12 +614,12 @@ const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(path.re
 
 if (isDirectRun) {
   const checkOnly = process.argv.includes('--check');
-  const rawCases = readJson(path.join(root, 'data', 'cases.json'), []);
+  const { records } = loadRawCases(path.join(root, 'data'));
   const taxonomy = readJson(path.join(root, 'config', 'taxonomy.json'), {});
   const events = readJson(path.join(root, 'data', 'events.json'), []);
 
-  // Always normalize directly from data/cases.json so --check and build never drift
-  const cases = validateAndNormalizeCases(rawCases, taxonomy, { warnNewTerms: false });
+  // Always normalize directly from data/cases/*.json so --check and build never drift
+  const cases = validateAndNormalizeCases(records, taxonomy, { warnNewTerms: false });
   const insights = buildInsights(cases, events);
 
   if (!checkOnly) {

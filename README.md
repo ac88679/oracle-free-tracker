@@ -24,7 +24,7 @@ oracle-free-tracker/
 │   ├── taxonomy.json          # 双语枚举标签与发卡行/邮箱别名归一词典
 │   └── resources.json         # 页脚 3 条精选实用工具与攻略外链
 ├── data/
-│   ├── cases.json             # 真实一手案例唯一数据源（含完整 ISO 时间戳，严禁虚构）
+│   ├── cases/                 # 按月分片的真实案例真源（2025.json / 2026-MM.json，兼容增量补丁文件）
 │   ├── events.json            # Oracle 官方财报与 Always Free 政策事件表
 │   ├── reports.json           # 中英双语周报/月报复盘归档
 │   └── schema.json            # V2.2 JSON Schema 校验规范
@@ -32,10 +32,10 @@ oracle-free-tracker/
 │   ├── DATA_SCHEMA.md         # V2.2 字段定义、统计口径与关键词矩阵
 │   └── DESIGN_V2.md           # V2 / V2.2 架构与演进设计文档
 ├── scripts/
-│   ├── sync-data.mjs          # 校验与词典归一 data/*.json 并同步至 public/data/
+│   ├── sync-data.mjs          # 合并去重 data/cases/*.json、校验与词典归一，输出 public/data/
 │   └── build-insights.mjs     # 离线统计引擎，输出 public/data/insights.json
 ├── src/
-│   └── worker.js              # Cloudflare Worker（静态托管 + /api/health /api/cases /api/inbox + 单一 Cron）
+│   └── worker.js              # Cloudflare Worker（静态托管 + /api/health /api/cases[?ids=1&days=60] /api/inbox + 单一 Cron）
 ├── public/
 │   ├── index.html
 │   ├── data/                  # 由 npm run build 同步生成

@@ -1,4 +1,3 @@
-import casesData from '../data/cases.json';
 import keywordsConfig from '../config/keywords.json';
 
 const KV_KEYS = {
@@ -337,7 +336,7 @@ export default {
         {
           ok: true,
           service: 'oracle-free-tracker',
-          version: '2.0.0',
+          version: '2.2.0',
           kv_bound: Boolean(env.INBOX_KV),
           exa_configured: Boolean(env.EXA_API_KEY),
           timestamp: new Date().toISOString(),
@@ -351,12 +350,48 @@ export default {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         return jsonResponse({ error: 'Method Not Allowed' }, 405, 'no-store');
       }
-      const cases = Array.isArray(casesData) ? casesData : [];
+      const idsOnly = url.searchParams.get('ids') === '1' || url.searchParams.get('format') === 'ids';
+      const daysParam = Number(url.searchParams.get('days'));
+      const assetPath = idsOnly ? '/data/case-index.json' : '/data/cases.json';
+
+      let list = [];
+      try {
+        const assetResp = await env.ASSETS.fetch(new Request(new URL(assetPath, url.origin).toString(), { method: 'GET' }));
+        if (assetResp.ok) {
+          const parsed = await assetResp.json();
+          if (Array.isArray(parsed)) list = parsed;
+        }
+      } catch {
+        list = [];
+      }
+
+      const totalCount = list.length;
+      if (Number.isFinite(daysParam) && daysParam > 0) {
+        const cutoffMs = Date.now() - daysParam * 86400000;
+        list = list.filter((item) => (Date.parse(item.posted_at) || 0) >= cutoffMs);
+      }
+
+      if (idsOnly) {
+        return jsonResponse(
+          {
+            source: 'assets-sharded',
+            count: list.length,
+            total_count: totalCount,
+            days: Number.isFinite(daysParam) && daysParam > 0 ? daysParam : null,
+            updated_at: new Date().toISOString(),
+            items: list,
+          },
+          200,
+          'no-store'
+        );
+      }
+
       return jsonResponse({
-        source: 'git-json',
-        count: cases.length,
+        source: 'assets-sharded',
+        count: list.length,
+        total_count: totalCount,
         updated_at: new Date().toISOString(),
-        cases,
+        cases: list,
       });
     }
 

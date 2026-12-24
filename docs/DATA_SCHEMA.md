@@ -4,7 +4,10 @@
 
 ---
 
-## 一、案例字段定义（`data/cases.json` / `data/schema.json`）
+## 一、案例存储结构与字段定义（`data/cases/*.json` / `data/schema.json`）
+
+- **按月分片存储**：案例按 `posted_at` 分片保存在 `data/cases/YYYY-MM.json`（2025 年归档为 `data/cases/2025.json`），避免单文件过大触及自动化全文覆写上限。
+- **自动合并与跨片去重**：`scripts/sync-data.mjs` 构建时自动读取 `data/cases/` 下所有 `*.json`（同时兼容临时补丁文件如 `2026-12-patch.json`），按 `id` 与规范化 `source_url`（非 `#2` 拆分记录）跨文件自动去重，并输出统一的 `public/data/cases.json` 与轻量去重索引 `public/data/case-index.json`（同时通过 `GET /api/cases?ids=1&days=60` 暴露）。
 
 ### 1. 基础溯源与结果字段（19 项）
 

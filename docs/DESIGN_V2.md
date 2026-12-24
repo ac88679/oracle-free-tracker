@@ -19,17 +19,17 @@
 │                   (加密 Secret: env.EXA_API_KEY)                        │
 │                   └─ 写入 INBOX_KV (inbox:events)                       │
 │                                                                         │
-│  [只读接口] GET /api/health · /api/cases · /api/inbox                   │
-│  [静态托管] ./public（0 Worker 请求消耗）                                │
+│  [只读接口] GET /api/health · /api/cases[?ids=1&days=N] · /api/inbox    │
+│  [静态托管] ./public（0 Worker 请求消耗，/api/cases 从 ASSETS 读取）    │
 └─────────────────────────────────────────────────────────────────────────┘
                                     │
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                     外部 Gemini 定时同步与复盘任务                        │
 │                                                                         │
-│  1. 日常同步：读取 /api/inbox + 低频搜索核心社区                          │
+│  1. 日常同步：读取 /api/inbox + /api/cases?ids=1&days=60 去重           │
 │     → 按 data/schema.json (V2.2) 抽取（含尝试次数/冷却/实时性/完整时间）   │
-│     → 提交 data/cases.json & data/events.json 到 GitHub 触发自动构建     │
+│     → 追加写入当月分片 data/cases/YYYY-MM.json（或新增补丁文件）与 events │
 │  2. 周/月复盘：读取 insights.json（monthly_trend + report_context）      │
 │     → 结合当月波段、Oracle 官方事件与近 60 天规律变化撰写双语复盘          │
 │     → 提交 data/reports.json                                            │
@@ -39,7 +39,7 @@
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                   构建期离线分析（零依赖纯 Node.js）                      │
 │                                                                         │
-│  scripts/sync-data.mjs   → 校验、taxonomy 归一、算完整度 → public/data/  │
+│  scripts/sync-data.mjs   → 合并去重 data/cases/*.json、归一 → public/data/│
 │  scripts/build-insights.mjs                                             │
 │    ├─ 隔离纯工单投诉源（oracle_community）以防扭曲社区通过率              │
 │    ├─ Module 1：CUSUM 体感 + 周走势 + 月度波段 + 官方事件 ±14 天检验      │
@@ -99,7 +99,8 @@
 - **分离纯投诉工单源**：`oracle_community` 不参与社区过审率、月度波段与规律对照，仅用于总样本展示与预授权/失败环节分析。
 - **消除主区域单边披露偏差**：因失败帖很少写所选区域，总览页「过审热门地区」改为展示过审条数，且主区域不再进入组合胜率排行。
 - **避免历史基线自验证**：每条核心规律均用**近 60 天滚动窗口**与历史规律方向对照，判定 `holding`（依然吻合）/ `shifting`（近期有变）/ `watch`（样本还少）。
-- **构建脚本单一真源**：`scripts/build-insights.mjs` 直接复用 `scripts/sync-data.mjs` 从 `data/cases.json` 规范化读取，彻底消除 `--check` 与 `build` 口径不一致。
+- **按月分片存储与防截断**：真实案例按月存放于 `data/cases/YYYY-MM.json`（单月约 20–60 KB，历史月份冻结不动），`scripts/sync-data.mjs` 构建期自动合并所有 `data/cases/*.json` 并跨片去重；`/api/cases` 从 `ASSETS` 读取合并产物并提供 `?ids=1&days=N` 轻量去重接口，无需 GitHub Actions 即可支持自动化无限增量追加。
+- **构建脚本单一真源**：`scripts/build-insights.mjs` 直接复用 `scripts/sync-data.mjs` 从 `data/cases/*.json` 规范化读取，彻底消除 `--check` 与 `build` 口径不一致。
 
 ---
 

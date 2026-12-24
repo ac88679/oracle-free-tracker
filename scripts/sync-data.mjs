@@ -15,6 +15,54 @@ export function readJson(filePath, fallback = null) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
+function normUrl(u) {
+  return String(u || '').trim().toLowerCase().replace(/\/+$/, '');
+}
+
+/**
+ * Load raw cases from sharded `data/cases/*.json` directory (sorted chronologically),
+ * falling back to legacy `data/cases.json` only if `data/cases/` does not exist.
+ */
+export function loadRawCases(baseDataDir = dataDir) {
+  const shardDir = path.join(baseDataDir, 'cases');
+  if (fs.existsSync(shardDir) && fs.statSync(shardDir).isDirectory()) {
+    const files = fs
+      .readdirSync(shardDir)
+      .filter((f) => f.endsWith('.json'))
+      .sort();
+    const records = [];
+    for (const f of files) {
+      const fullPath = path.join(shardDir, f);
+      const arr = readJson(fullPath);
+      if (!Array.isArray(arr)) {
+        throw new Error(`data/cases/${f} must be a JSON array.`);
+      }
+      const inFileIds = new Set();
+      for (const [idx, item] of arr.entries()) {
+        if (!item || typeof item !== 'object') {
+          throw new Error(`data/cases/${f}[${idx}] must be an object.`);
+        }
+        if (inFileIds.has(item.id)) {
+          throw new Error(`Duplicate case id inside data/cases/${f}: ${item.id}`);
+        }
+        inFileIds.add(item.id);
+        records.push({ item, sourceFile: `data/cases/${f}` });
+      }
+    }
+    return { records, shardCount: files.length };
+  }
+
+  const legacyPath = path.join(baseDataDir, 'cases.json');
+  const legacy = readJson(legacyPath, []);
+  if (!Array.isArray(legacy)) {
+    throw new Error('data/cases.json must be a JSON array.');
+  }
+  return {
+    records: legacy.map((item) => ({ item, sourceFile: 'data/cases.json' })),
+    shardCount: 1,
+  };
+}
+
 function buildAliasMap(section) {
   const map = new Map();
   const labels = section?.labels || {};
@@ -76,27 +124,31 @@ const REQUIRED_CASE_FIELDS = [
   'info_fill_notes', 'error_code', 'arm_a1_note', 'key_tips', 'raw_summary',
 ];
 
-export function validateAndNormalizeCases(cases, taxonomy, { warnNewTerms = true } = {}) {
-  if (!Array.isArray(cases)) {
-    throw new Error('data/cases.json must be a JSON array.');
+export function validateAndNormalizeCases(casesOrTagged, taxonomy, { warnNewTerms = true } = {}) {
+  if (!Array.isArray(casesOrTagged)) {
+    throw new Error('Cases input must be an array.');
   }
 
   const issuerMap = buildAliasMap(taxonomy.card_issuer);
   const emailMap = buildAliasMap(taxonomy.email_type);
   const newTerms = new Set();
-  const seen = new Set();
 
-  const normalized = cases.map((item, idx) => {
+  // Deduplicate across shard/patch files cleanly while preserving within-file split sub-attempts (#2)
+  const seenById = new Map();
+  const seenPrimaryUrl = new Map();
+  const normalized = [];
+
+  for (let idx = 0; idx < casesOrTagged.length; idx += 1) {
+    const entry = casesOrTagged[idx];
+    const item = entry && entry.item && entry.sourceFile ? entry.item : entry;
+    const sourceFile = entry && entry.sourceFile ? entry.sourceFile : 'cases';
+
     for (const k of REQUIRED_CASE_FIELDS) {
-      if (!(k in item)) throw new Error(`Case[${idx}] missing required field: ${k}`);
+      if (!(k in item)) throw new Error(`${sourceFile}[${idx}] missing required field: ${k}`);
     }
     if (!VALID_OUTCOME.has(item.outcome)) {
-      throw new Error(`Case[${idx}] invalid outcome: ${item.outcome}`);
+      throw new Error(`${sourceFile}[${idx}] invalid outcome: ${item.outcome}`);
     }
-    if (seen.has(item.id)) {
-      throw new Error(`Duplicate case id detected: ${item.id}`);
-    }
-    seen.add(item.id);
 
     const geo_match = VALID_GEO_MATCH.has(item.geo_match) ? item.geo_match : 'unknown';
     const preauth_status = VALID_PREAUTH.has(item.preauth_status) ? item.preauth_status : 'unknown';
@@ -128,8 +180,36 @@ export function validateAndNormalizeCases(cases, taxonomy, { warnNewTerms = true
       is_realtime_post,
     };
     next.completeness = computeCompleteness(next);
-    return next;
-  });
+
+    // Cross-file duplicate ID check
+    if (seenById.has(next.id)) {
+      const prev = seenById.get(next.id);
+      if (prev.sourceFile === sourceFile) {
+        throw new Error(`Duplicate case id detected in ${sourceFile}: ${next.id}`);
+      }
+      if (warnNewTerms) {
+        console.warn(`[DEDUP] Skipping duplicate id "${next.id}" from ${sourceFile} (already in ${prev.sourceFile})`);
+      }
+      continue;
+    }
+
+    // Cross-file duplicate source_url check (non-split primary records only)
+    const uKey = normUrl(next.source_url);
+    const isSplit = String(next.id).includes('#');
+    if (!isSplit && uKey && seenPrimaryUrl.has(uKey)) {
+      const prev = seenPrimaryUrl.get(uKey);
+      if (prev.sourceFile !== sourceFile) {
+        if (warnNewTerms) {
+          console.warn(`[DEDUP] Skipping duplicate url "${next.source_url}" (${next.id}) from ${sourceFile} (already in ${prev.sourceFile})`);
+        }
+        continue;
+      }
+    }
+
+    seenById.set(next.id, { sourceFile, record: next });
+    if (!isSplit && uKey) seenPrimaryUrl.set(uKey, { sourceFile, record: next });
+    normalized.push(next);
+  }
 
   if (warnNewTerms) {
     for (const term of newTerms) {
@@ -137,6 +217,8 @@ export function validateAndNormalizeCases(cases, taxonomy, { warnNewTerms = true
     }
   }
 
+  // Sort newest-first so frontend and API stay consistent
+  normalized.sort((a, b) => (Date.parse(b.posted_at) || 0) - (Date.parse(a.posted_at) || 0));
   return normalized;
 }
 
@@ -170,7 +252,7 @@ const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(path.re
 
 if (isDirectRun) {
   const checkOnly = process.argv.includes('--check');
-  const rawCases = readJson(path.join(dataDir, 'cases.json'), []);
+  const { records, shardCount } = loadRawCases(dataDir);
   const schema = readJson(path.join(dataDir, 'schema.json'));
   const events = validateEvents(readJson(path.join(dataDir, 'events.json'), []));
   const reports = validateReports(readJson(path.join(dataDir, 'reports.json'), []));
@@ -182,11 +264,19 @@ if (isDirectRun) {
     throw new Error('config/keywords.json must define non-empty entities array.');
   }
 
-  const normalizedCases = validateAndNormalizeCases(rawCases, taxonomy);
+  const normalizedCases = validateAndNormalizeCases(records, taxonomy);
 
   if (!checkOnly) {
     fs.mkdirSync(dstDir, { recursive: true });
     fs.writeFileSync(path.join(dstDir, 'cases.json'), `${JSON.stringify(normalizedCases, null, 2)}\n`);
+    fs.writeFileSync(
+      path.join(dstDir, 'case-index.json'),
+      `${JSON.stringify(
+        normalizedCases.map((c) => ({ id: c.id, source_url: c.source_url, posted_at: c.posted_at })),
+        null,
+        2
+      )}\n`
+    );
     fs.writeFileSync(path.join(dstDir, 'schema.json'), `${JSON.stringify(schema, null, 2)}\n`);
     fs.writeFileSync(path.join(dstDir, 'events.json'), `${JSON.stringify(events, null, 2)}\n`);
     fs.writeFileSync(path.join(dstDir, 'reports.json'), `${JSON.stringify(reports, null, 2)}\n`);
@@ -195,7 +285,7 @@ if (isDirectRun) {
   }
 
   console.log(
-    `OK: validated ${normalizedCases.length} case(s), ${events.length} event(s), ${reports.length} report(s)${
+    `OK: validated ${normalizedCases.length} case(s) across ${shardCount} shard(s), ${events.length} event(s), ${reports.length} report(s)${
       checkOnly ? ' (check only)' : ' and synced to public/data/'
     }`
   );
