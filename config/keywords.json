@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "matching": {
     "case_insensitive": true,
     "short_ascii_boundary": "(?<![a-z0-9])<term>(?![a-z0-9])",
@@ -7,19 +7,30 @@
   },
   "entities": [
     "甲骨文",
+    "甲骨云",
+    "甲骨",
     "龟壳",
     "OCI",
     "Oracle Cloud",
     "Oracle Free",
-    "Always Free"
+    "Always Free",
+    "Oracle"
   ],
   "positive_actions": [
     "注册成功",
+    "注册通过",
+    "申请通过",
     "过审",
     "下号",
+    "下鸡",
     "秒过",
     "放水",
     "成功注册",
+    "开号成功",
+    "开到了",
+    "开出",
+    "一发入魂",
+    "白嫖成功",
     "approved",
     "signed up",
     "account created"
