@@ -1,5 +1,5 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "matching": {
     "case_insensitive": true,
     "short_ascii_boundary": "(?<![a-z0-9])<term>(?![a-z0-9])",
@@ -31,6 +31,10 @@
     "开出",
     "一发入魂",
     "白嫖成功",
+    "撬开",
+    "翘开",
+    "撬龟壳",
+    "翘龟壳",
     "approved",
     "signed up",
     "account created"
