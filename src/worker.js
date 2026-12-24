@@ -12,6 +12,7 @@ const POST_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 const EVENT_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_INBOX_POSTS = 200;
 const MAX_INBOX_EVENTS = 100;
+const MAX_TG_PAGES = 6;
 const EXA_UTC_HOUR = 6;
 
 function escapeRegex(str) {
@@ -137,8 +138,8 @@ async function fetchTelegramChannel(channel, lastCursorId, matchers) {
   let maxSeenId = Number(lastCursorId) || 0;
   let nextBefore = null;
 
-  // Fetch up to 2 pages per channel to catch bursts without exceeding 10ms CPU
-  for (let page = 0; page < 2; page += 1) {
+  // Fetch up to 6 pages (~120 messages) per channel per 30m window to avoid skipping busy-hour bursts
+  for (let page = 0; page < MAX_TG_PAGES; page += 1) {
     const targetUrl = nextBefore ? `${channel.url}?before=${nextBefore}` : channel.url;
     const resp = await fetch(targetUrl, {
       headers: {
@@ -175,8 +176,8 @@ async function fetchTelegramChannel(channel, lastCursorId, matchers) {
       }
     }
 
-    if (reachedCursor || !lastCursorId) {
-      // On first cold run without cursor, only scan the latest page to avoid noisy backlog
+    if (reachedCursor || (!lastCursorId && page >= 1)) {
+      // On first cold run without cursor, scan the latest 2 pages (~40 posts) without deep backlog
       break;
     }
     const minIdOnPage = parsed[0]?.msg_id;
@@ -369,6 +370,7 @@ export default {
             ok: true,
             kv_bound: false,
             hint: 'Bind Cloudflare Free KV namespace as INBOX_KV in wrangler.toml to activate staging inbox.',
+            tg_cursors: {},
             posts_count: 0,
             events_count: 0,
             posts: [],
@@ -382,10 +384,11 @@ export default {
       const sinceParam = url.searchParams.get('since');
       const sinceMs = sinceParam ? Date.parse(sinceParam) : 0;
 
-      const [postsRaw, eventsRaw, lastRun] = await Promise.all([
+      const [postsRaw, eventsRaw, lastRun, tgCursors] = await Promise.all([
         env.INBOX_KV.get(KV_KEYS.POSTS, 'json'),
         env.INBOX_KV.get(KV_KEYS.EVENTS, 'json'),
         env.INBOX_KV.get(KV_KEYS.LAST_RUN, 'json'),
+        env.INBOX_KV.get(KV_KEYS.TG_CURSOR, 'json'),
       ]);
 
       const filterSince = (list) => {
@@ -402,6 +405,7 @@ export default {
           ok: true,
           kv_bound: true,
           last_run: lastRun || null,
+          tg_cursors: tgCursors && typeof tgCursors === 'object' ? tgCursors : {},
           posts_count: posts.length,
           events_count: events.length,
           posts,
