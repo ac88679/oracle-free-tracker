@@ -594,12 +594,215 @@
   line-height: 1.55;
 }
 
+/* Rules Verification Panel (Monochrome Studio Style) */
+.v2-rule-list {
+  display: flex;
+  flex-direction: column;
+}
+.v2-rule-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 150px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--card-border);
+}
+.v2-rule-row:first-child {
+  border-top: none;
+  padding-top: 2px;
+}
+.v2-rule-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.v2-rule-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.v2-rule-main {
+  font-size: 13px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.v2-rule-main strong {
+  font-weight: 600;
+}
+.v2-rule-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* 4-Slot BJT Time-of-Day Strip */
+.v2-time-block {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+}
+.v2-subhead-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v2-subhead-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.v2-time-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.v2-time-cell {
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v2-time-cell.is-low {
+  border-color: var(--bad-border);
+  background: var(--bad-bg);
+}
+.v2-time-slot {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.v2-time-val {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.v2-time-cell.is-low .v2-time-val {
+  color: var(--bad);
+}
+
+/* Compact Collapsed Static Myths Accordion (reuses transitions.css #21) */
+.v2-myth-acc {
+  margin-top: 14px;
+  border-radius: var(--radius-md);
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+}
+.v2-myth-acc .t-accordion-trigger {
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.v2-myth-acc .t-accordion-trigger:hover {
+  color: var(--text);
+}
+.v2-myth-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  padding: 2px 14px 12px;
+  border-top: 1px solid var(--card-border);
+}
+.v2-myth-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+}
+.v2-myth-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.v2-myth-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monthly Wave Bars on Reports Tab */
+.v2-month-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  align-items: end;
+}
+.v2-month-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  border-radius: var(--radius-md);
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+  transition: border-color 140ms ease;
+}
+.v2-month-col.has-event {
+  border-color: var(--card-border-strong);
+}
+.v2-month-rate {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.v2-month-track {
+  width: 14px;
+  height: 58px;
+  border-radius: var(--radius-pill);
+  background: var(--card-border);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.v2-month-bar {
+  width: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--ink-primary);
+}
+.v2-month-bar.looser { background: var(--good); }
+.v2-month-bar.tighter { background: var(--bad); }
+.v2-month-bar.low_n { background: var(--text-faint); }
+.v2-month-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.v2-month-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--warn);
+  display: inline-block;
+}
+
 @media (max-width: 900px) {
   .v2-three-col,
-  .v2-res-strip {
+  .v2-res-strip,
+  .v2-myth-list {
     grid-template-columns: 1fr;
   }
-  .v2-period-grid {
+  .v2-period-grid,
+  .v2-time-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .v2-rule-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }

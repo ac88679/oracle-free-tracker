@@ -1,5 +1,5 @@
 {
-  "version": "2.0.2",
+  "version": "2.2.0",
   "matching": {
     "case_insensitive": true,
     "short_ascii_boundary": "(?<![a-z0-9])<term>(?![a-z0-9])",
@@ -24,8 +24,11 @@
     "下号",
     "下鸡",
     "秒过",
+    "一次过",
+    "终于过",
     "放水",
     "成功注册",
+    "成功下号",
     "开号成功",
     "开到了",
     "开出",
@@ -37,17 +40,31 @@
     "翘龟壳",
     "approved",
     "signed up",
-    "account created"
+    "account created",
+    "finally signed up",
+    "got approved"
   ],
   "negative_actions": [
     "ABC",
+    "a/b/c",
     "拒审",
-    "Transaction declined",
-    "无法完成注册",
+    "注册失败",
+    "过不了",
+    "一直失败",
+    "验卡失败",
+    "扣款失败",
     "卡验证失败",
+    "无法完成注册",
+    "Transaction declined",
     "declined",
     "error processing transaction",
-    "could not complete"
+    "could not complete",
+    "unable to complete",
+    "sign up failed",
+    "signup failed",
+    "verification failed",
+    "card rejected",
+    "cannot create"
   ],
   "exclude_noise": [
     "保活",

@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "id": "monthly-2026-12",
+    "period_type": "monthly",
+    "period_label": "2026-12",
+    "published_at": "2026-12-24",
+    "month_wave": "tighter",
+    "linked_event_ids": [
+      "oracle-q2-fy27-earnings-20261214",
+      "oracle-a1-free-quota-clarification-20261203"
+    ],
+    "title_zh": "2026 年 12 月过审回落：11 月放宽后收紧至 39%，冷却与直连依然有效",
+    "title_en": "Dec 2026 Review: Pass Rate Tightens to 39% After Nov Peak; Cooldown & Direct IP Still Hold",
+    "summary_zh": "12 月共收录社区实测 33 条（13 过 / 20 拒，通过率 39%），较 11 月的高位（76%，16/21）明显回落，也低于全年均值（50%）。12 月 14 日 Oracle 发布 Q2 FY27 财报（OCI 营收增 146%）前后两周未出现放水，通过率反而从 48% 小幅滑落至 41%。不过核心条件在近 60 天依然稳定：冷却 1 天以上重试过审率 80%（连刷仅 33%），不挂代理直连 81%（挂代理 33%），晚间 20:00–01:59 通过率高于上午 08:00–13:59。",
+    "summary_en": "December logged 33 community signup reports (13 approved / 20 rejected, 39%), pulling back sharply from November's 76% wave (16/21) and sitting below the 50% yearly baseline. No signup easing followed Oracle's Dec 14 Q2 FY27 earnings release (48% before vs. 41% after). Core patterns held steady over the last 60 days: waiting 1+ day after a failure passed at 80% vs. 33% for rapid retries, direct IPs passed at 81% vs. 33% on proxies, and evening BJT hours outperformed the 08:00–13:59 slot.",
+    "outlook_zh": "下阶段重点看 1 月初是否回暖、中行 2233 卡过审率变化，以及上午 08–13 点偏低的现象在新样本里是否延续；香港汇丰蓝狮子卡因大陆地址 AVS 校验问题仍保持 0/4 过审，建议避开。",
+    "outlook_en": "Watch whether January rebounds, how BOC 2233 Mastercard debit fares, and if the BJT 08:00–13:59 dip persists; HSBC HK debit cards remain 0/4 due to billing AVS mismatches."
+  }
+]

@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = process.cwd();
 const dataDir = path.join(root, 'data');
 const configDir = path.join(root, 'config');
 const dstDir = path.join(root, 'public', 'data');
-const checkOnly = process.argv.includes('--check');
 
-function readJson(filePath, fallback = null) {
+export function readJson(filePath, fallback = null) {
   if (!fs.existsSync(filePath)) {
     if (fallback !== null) return fallback;
     throw new Error(`Missing required file: ${path.relative(root, filePath)}`);
@@ -56,6 +56,8 @@ function computeCompleteness(c) {
   if (c.geo_match && c.geo_match !== 'unknown') score += 1;
   if (c.card_issuer && c.card_issuer !== 'unknown') score += 1;
   if (c.preauth_status && c.preauth_status !== 'unknown') score += 1;
+  if (c.attempt_bucket && c.attempt_bucket !== 'unknown') score += 1;
+  if (c.cooldown_mentioned && c.cooldown_mentioned !== 'unknown') score += 1;
   return score;
 }
 
@@ -63,6 +65,8 @@ const VALID_OUTCOME = new Set(['approved', 'rejected', 'upgraded_payg', 'unknown
 const VALID_GEO_MATCH = new Set(['full_match', 'partial', 'mismatch', 'unknown']);
 const VALID_PREAUTH = new Set(['passed_refunded', 'charged_then_abc', 'no_charge_abc', 'bank_declined', 'unknown']);
 const VALID_FAILURE_STAGE = new Set(['none', 'email_or_form', 'card_verify', 'final_abc', 'unknown']);
+const VALID_ATTEMPT_BUCKET = new Set(['first', '2_to_3', '4_plus', 'multiple_unspecified', 'unknown']);
+const VALID_COOLDOWN = new Set(['none_rapid', 'within_24h', '1_to_3d', '4_to_7d', 'over_7d', 'unknown']);
 const VALID_EVENT_TYPES = new Set(['earnings_quarter', 'policy_change', 'region_expansion', 'promo_campaign']);
 
 const REQUIRED_CASE_FIELDS = [
@@ -72,7 +76,7 @@ const REQUIRED_CASE_FIELDS = [
   'info_fill_notes', 'error_code', 'arm_a1_note', 'key_tips', 'raw_summary',
 ];
 
-function validateAndNormalizeCases(cases, taxonomy) {
+export function validateAndNormalizeCases(cases, taxonomy, { warnNewTerms = true } = {}) {
   if (!Array.isArray(cases)) {
     throw new Error('data/cases.json must be a JSON array.');
   }
@@ -98,32 +102,45 @@ function validateAndNormalizeCases(cases, taxonomy) {
     const preauth_status = VALID_PREAUTH.has(item.preauth_status) ? item.preauth_status : 'unknown';
     const failure_stage = VALID_FAILURE_STAGE.has(item.failure_stage)
       ? item.failure_stage
-      : item.outcome === 'approved'
+      : item.outcome === 'approved' || item.outcome === 'upgraded_payg'
         ? 'none'
         : 'unknown';
     const card_issuer = normalizeByTaxonomy(item.card_issuer, issuerMap, 'card_issuer', newTerms);
     const email_type = normalizeByTaxonomy(item.email_type, emailMap, 'email_type', newTerms);
+    const attempt_bucket = VALID_ATTEMPT_BUCKET.has(item.attempt_bucket) ? item.attempt_bucket : 'unknown';
+    const cooldown_mentioned = VALID_COOLDOWN.has(item.cooldown_mentioned) ? item.cooldown_mentioned : 'unknown';
+    const is_realtime_post = typeof item.is_realtime_post === 'boolean' ? item.is_realtime_post : null;
+    const card_product =
+      typeof item.card_product === 'string' && item.card_product.trim() && item.card_product !== '未提'
+        ? item.card_product.trim()
+        : 'unknown';
 
     const next = {
       ...item,
       geo_match,
       card_issuer,
+      card_product,
       email_type,
       preauth_status,
       failure_stage,
+      attempt_bucket,
+      cooldown_mentioned,
+      is_realtime_post,
     };
     next.completeness = computeCompleteness(next);
     return next;
   });
 
-  for (const term of newTerms) {
-    console.warn(`[NEW_TERM] Unmapped taxonomy value bucketed to 'other': ${term}`);
+  if (warnNewTerms) {
+    for (const term of newTerms) {
+      console.warn(`[NEW_TERM] Unmapped taxonomy value bucketed to 'other': ${term}`);
+    }
   }
 
   return normalized;
 }
 
-function validateEvents(events) {
+export function validateEvents(events) {
   if (!Array.isArray(events)) throw new Error('data/events.json must be a JSON array.');
   const seen = new Set();
   for (const [idx, e] of events.entries()) {
@@ -139,7 +156,7 @@ function validateEvents(events) {
   return events;
 }
 
-function validateReports(reports) {
+export function validateReports(reports) {
   if (!Array.isArray(reports)) throw new Error('data/reports.json must be a JSON array.');
   for (const [idx, r] of reports.entries()) {
     for (const k of ['id', 'period_type', 'period_label', 'published_at', 'summary_zh', 'summary_en']) {
@@ -149,32 +166,37 @@ function validateReports(reports) {
   return reports;
 }
 
-const rawCases = readJson(path.join(dataDir, 'cases.json'), []);
-const schema = readJson(path.join(dataDir, 'schema.json'));
-const events = validateEvents(readJson(path.join(dataDir, 'events.json'), []));
-const reports = validateReports(readJson(path.join(dataDir, 'reports.json'), []));
-const keywords = readJson(path.join(configDir, 'keywords.json'));
-const taxonomy = readJson(path.join(configDir, 'taxonomy.json'));
-const resources = readJson(path.join(configDir, 'resources.json'));
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
-if (!Array.isArray(keywords.entities) || keywords.entities.length === 0) {
-  throw new Error('config/keywords.json must define non-empty entities array.');
+if (isDirectRun) {
+  const checkOnly = process.argv.includes('--check');
+  const rawCases = readJson(path.join(dataDir, 'cases.json'), []);
+  const schema = readJson(path.join(dataDir, 'schema.json'));
+  const events = validateEvents(readJson(path.join(dataDir, 'events.json'), []));
+  const reports = validateReports(readJson(path.join(dataDir, 'reports.json'), []));
+  const keywords = readJson(path.join(configDir, 'keywords.json'));
+  const taxonomy = readJson(path.join(configDir, 'taxonomy.json'));
+  const resources = readJson(path.join(configDir, 'resources.json'));
+
+  if (!Array.isArray(keywords.entities) || keywords.entities.length === 0) {
+    throw new Error('config/keywords.json must define non-empty entities array.');
+  }
+
+  const normalizedCases = validateAndNormalizeCases(rawCases, taxonomy);
+
+  if (!checkOnly) {
+    fs.mkdirSync(dstDir, { recursive: true });
+    fs.writeFileSync(path.join(dstDir, 'cases.json'), `${JSON.stringify(normalizedCases, null, 2)}\n`);
+    fs.writeFileSync(path.join(dstDir, 'schema.json'), `${JSON.stringify(schema, null, 2)}\n`);
+    fs.writeFileSync(path.join(dstDir, 'events.json'), `${JSON.stringify(events, null, 2)}\n`);
+    fs.writeFileSync(path.join(dstDir, 'reports.json'), `${JSON.stringify(reports, null, 2)}\n`);
+    fs.writeFileSync(path.join(dstDir, 'taxonomy.json'), `${JSON.stringify(taxonomy, null, 2)}\n`);
+    fs.writeFileSync(path.join(dstDir, 'resources.json'), `${JSON.stringify(resources, null, 2)}\n`);
+  }
+
+  console.log(
+    `OK: validated ${normalizedCases.length} case(s), ${events.length} event(s), ${reports.length} report(s)${
+      checkOnly ? ' (check only)' : ' and synced to public/data/'
+    }`
+  );
 }
-
-const normalizedCases = validateAndNormalizeCases(rawCases, taxonomy);
-
-if (!checkOnly) {
-  fs.mkdirSync(dstDir, { recursive: true });
-  fs.writeFileSync(path.join(dstDir, 'cases.json'), `${JSON.stringify(normalizedCases, null, 2)}\n`);
-  fs.writeFileSync(path.join(dstDir, 'schema.json'), `${JSON.stringify(schema, null, 2)}\n`);
-  fs.writeFileSync(path.join(dstDir, 'events.json'), `${JSON.stringify(events, null, 2)}\n`);
-  fs.writeFileSync(path.join(dstDir, 'reports.json'), `${JSON.stringify(reports, null, 2)}\n`);
-  fs.writeFileSync(path.join(dstDir, 'taxonomy.json'), `${JSON.stringify(taxonomy, null, 2)}\n`);
-  fs.writeFileSync(path.join(dstDir, 'resources.json'), `${JSON.stringify(resources, null, 2)}\n`);
-}
-
-console.log(
-  `OK: validated ${normalizedCases.length} case(s), ${events.length} event(s), ${reports.length} report(s)${
-    checkOnly ? ' (check only)' : ' and synced to public/data/'
-  }`
-);

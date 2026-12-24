@@ -18,5 +18,55 @@
     "summary_zh": "Always Free 文档自 2026 年 6 月起将 Ampere A1 免费额度调至每月 1,500 OCPU-hours 与 9,000 GB-hours（约合 2 OCPU / 12 GB），2026 年 12 月社区仍就新开 PAYG 租户适用口径请求官方澄清。",
     "summary_en": "Following the Always Free documentation update to 1,500 OCPU-hours and 9,000 GB-hours/month (2 OCPU / 12 GB), OCI users in December 2026 requested official clarification on how the allocation applies to new PAYG tenancies while pricing pages still listed legacy 3K/18K figures.",
     "source_url": "https://community.oracle.com/customerconnect/discussion/988238/clarification-required-ampere-a1-free-compute-allocation-for-new-payg-tenancies-december-2026"
+  },
+  {
+    "id": "oracle-q1-fy27-earnings-20260910",
+    "date": "2026-09-10",
+    "type": "earnings_quarter",
+    "title_zh": "Oracle 发布 Q1 FY27 财报：OCI 营收同比增长 121% 至 74 亿美元",
+    "title_en": "Oracle Q1 FY27 Earnings: OCI Revenue Jumps 121% YoY to $7.4B",
+    "summary_zh": "季度总营收 193.5 亿美元（+30%），云营收 116 亿美元（+62%），RPO 达 6,640 亿美元，季度新签超 300 亿美元 AI 云基础设施合同。",
+    "summary_en": "Total quarterly revenue reached $19.35B (+30% YoY), cloud revenue $11.6B (+62%), and RPO $664B after signing over $30B in new AI infrastructure contracts.",
+    "source_url": "https://www.oracle.com/news/announcement/q1fy27-earnings-release-2026-09-10/"
+  },
+  {
+    "id": "oracle-a1-quota-enforcement-20260721",
+    "date": "2026-07-21",
+    "type": "policy_change",
+    "title_zh": "OCI 官方社区发布 Ampere A1 免费额度收缩通知（8 月中旬执行停机）",
+    "title_en": "OCI Official Notice: Updated Ampere A1 Always Free Quota (Aug Enforcement)",
+    "summary_zh": "Oracle 官方社区明确 Always Free Ampere A1 免费计算配额调整为 2 OCPU / 12 GB，并随后发邮件通知老免费租户须于 8 月 18–19 日前降配，否则超额实例被自动停用。",
+    "summary_en": "Oracle posted the updated Always Free Ampere A1 allocation notice (2 OCPU / 12 GB) and emailed Free Tier users to scale down legacy 4-OCPU instances before automated enforcement on Aug 18–19.",
+    "source_url": "https://community.oracle.com/customerconnect/discussion/970310/oci-always-free-updated-ampere-a1-compute-allocation"
+  },
+  {
+    "id": "oracle-a1-doc-change-20260613",
+    "date": "2026-06-13",
+    "type": "policy_change",
+    "title_zh": "Always Free 文档更新：Ampere A1 免费配额由 4C24G 降至 2C12G",
+    "title_en": "Always Free Docs Update: Ampere A1 Quota Halved from 4C24G to 2C12G",
+    "summary_zh": "OCI 文档将每月免费 Ampere A1 额度从 3,000 OCPU / 18,000 GB 小时下调至 1,500 OCPU / 9,000 GB 小时，引发社区集中讨论老号与新号适用规则。",
+    "summary_en": "OCI documentation reduced monthly Always Free Ampere A1 limits from 3,000 OCPU / 18,000 GB hours to 1,500 OCPU / 9,000 GB hours, sparking widespread community questions on existing tenancies.",
+    "source_url": "https://community.oracle.com/CustomerConnect/discussion/964620/do-the-new-reduced-ampere-a1-free-tier-limits-apply-to-existing-users"
+  },
+  {
+    "id": "oracle-q4-fy26-earnings-20260610",
+    "date": "2026-06-10",
+    "type": "earnings_quarter",
+    "title_zh": "Oracle 发布 Q4 及 FY26 全年财报：季度 OCI IaaS 增 93% 至 58 亿美元",
+    "title_en": "Oracle Q4 & FY26 Earnings: Quarterly OCI IaaS Up 93% YoY to $5.8B",
+    "summary_zh": "FY26 全年总营收创纪录达 674 亿美元（+17%），全年云营收 340 亿美元（+39%）；Q4 单季营收 192 亿美元（+21%），IaaS 基础设施增速继续加快。",
+    "summary_en": "Full-year FY26 revenue hit a record $67.4B (+17% YoY) with $34.0B in cloud revenue (+39%). Q4 revenue reached $19.2B (+21%) led by 93% IaaS growth.",
+    "source_url": "https://www.oracle.com/news/announcement/q4fy26-earnings-release-2026-06-10/"
+  },
+  {
+    "id": "oracle-q3-fy26-earnings-20260310",
+    "date": "2026-03-10",
+    "type": "earnings_quarter",
+    "title_zh": "Oracle 发布 Q3 FY26 财报：营收 172 亿美元（+22%），RPO 达 5,530 亿美元",
+    "title_en": "Oracle Q3 FY26 Earnings: Revenue $17.2B (+22% YoY), RPO Reaches $553B",
+    "summary_zh": "季度营收 172 亿美元，同比增长 22%，受大型 AI 云算力合同推动，剩余履约义务（RPO）同比暴增 325% 至 5,530 亿美元。",
+    "summary_en": "Q3 FY26 revenue grew 22% YoY to $17.2B as large AI cloud contracts drove Remaining Performance Obligations (RPO) up 325% YoY to $553B.",
+    "source_url": "https://www.oracle.com/news/announcement/q3fy26-earnings-release-2026-03-10/"
   }
 ]
