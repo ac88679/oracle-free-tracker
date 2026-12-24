@@ -1,162 +1,281 @@
-// Oracle Free Tracker Dashboard (Vanilla ES Module, zero runtime deps)
-// Real-data-only dashboard using transitions.dev CSS tokens + studio-motion.js
+// Oracle Free Tracker V2 Dashboard (Vanilla ES Module, zero runtime deps)
+// Bilingual (auto zh-CN / en + manual toggle), 3-Tab architecture, transitions.dev aesthetic
 
-const OUTCOME_LABEL = {
-  approved: '过审通过',
-  upgraded_payg: '升级 PAYG',
-  rejected: '拒审 / ABC',
-  unknown: '未明确',
-};
-
-const OUTCOME_COLOR = {
-  approved: 'var(--good)',
-  upgraded_payg: 'var(--warn)',
-  rejected: 'var(--bad)',
-  unknown: 'var(--text-subtle)',
-};
-
-const CARD_LABEL = {
-  credit: '信用卡',
-  debit: '借记卡',
-  prepaid: '预付卡',
-  virtual: '虚拟卡',
-  unknown: '未提及',
-};
-
-const IP_LABEL = {
-  direct: '直连',
-  residential: '家宽/住宅',
-  mobile: '移动流量',
-  datacenter: '机房代理',
-  unknown: '未提及',
+const I18N = {
+  zh: {
+    docTitle: 'Oracle Free Tracker · 甲骨文永久免费过审规律看板',
+    heroTitle: '甲骨文永久免费过审规律看板',
+    heroDesc:
+      '聚合 NodeSeek、Linux.do、Oracle 官方社区、Reddit 与 LowEndTalk 可验证实测案例，结合 CUSUM 放水雷达、外部事件检验与干净资料对照组，一眼看懂当前过审走势。',
+    replay: '重播生成',
+    themeDark: '深色',
+    themeLight: '浅色',
+    langSwitch: 'EN',
+    tabOverview: '规律总览',
+    tabReports: '周报/月报复盘',
+    tabCases: '可验证案例库',
+    kpi1: '01 · 初审有效样本',
+    kpi2: '02 · 90天衰减过审率',
+    kpi3: '03 · 放水雷达状态',
+    kpi4: '04 · 干净资料对照组',
+    radarSurge: '疑似放水',
+    radarNormal: '常态观察',
+    radarTight: '明显收紧',
+    coldStartEyebrow: 'COLD-START GUARD · 冷启动保护中',
+    coldStartText: (cur, target, app, rej) =>
+      `当前初审有效样本 ${cur}/${target}（通过 ${app} · 拒审 ${rej}）。达到 30 条且正/负各 ≥8 条后自动解锁完整显著性检验，目前展示真实原始分布与贝叶斯平滑参考。`,
+    outlookEyebrow: 'LATEST OUTLOOK · 最新复盘展望',
+    outlookFallback: '模型已进入常态运行状态，持续追踪放水变点与外部事件对过审率的影响。',
+    goldenTag: '黄金组合',
+    riskTag: '高雷区',
+    confHigh: '高置信',
+    confMedium: '中置信',
+    confLow: '低置信',
+    noGolden: '暂无满足样本量门槛的显著黄金组合，等待更多有效案例入库。',
+    noRisk: '暂无满足样本量门槛的高雷区组合。',
+    trendTitle: '过审率周度走势 × 外部事件锚点',
+    trendSub: '仅统计首次注册（approved / rejected），已隔离升级 PAYG',
+    noTrend: '暂无足够带日期的初审案例绘制周度走势图。',
+    noEvents: '尚未收录外部事件（待 Exa 每日采集与去噪入库）。',
+    cleanTitle: '干净资料对照组 · 隐性差异（IV 排序）',
+    cleanSubStrict: '直连 + 三地完全一致 + 实体信用卡/借记卡',
+    cleanSubRelaxed: '兼容历史样本：直连 + 实体信用卡/借记卡（geo_match 积累中）',
+    funnelTitle: '预授权与失败阶段漏斗诊断',
+    funnelSub: '区分发卡行拒付与 Oracle 风控侧 ABC 拦截',
+    preauthHeading: '预授权状态分布（preauth_status）',
+    failureHeading: '拒审失败阶段（failure_stage）',
+    periodTitle: '日历周期性检验（月初/月末 · 工作日/周末）',
+    periodWaiting: (span, req) => `当前数据时间跨度 ${span} 天（需满 ${req} 天且达有效样本门槛后激活卡方检验）`,
+    periodReady: (span) => `已满足 ${span} 天跨度，以下为各日历窗口历史过审率对比`,
+    reportsTitle: '周报 / 月报深度复盘归档',
+    noReports: '暂无已发布的周报或月报。部署完成并启用周/月复盘任务后，这里将自动呈现中英双语深度分析归档。',
+    searchPlaceholder: '搜索区域、发卡行、报错码 ABC、关键词…',
+    allOutcome: '全部结果',
+    allRegion: '全部主区域',
+    allIssuer: '全部发卡行',
+    allGeo: '全部三地一致性',
+    allPreauth: '全部预授权状态',
+    allWindow: '全部时间',
+    win7: '近 7 天',
+    win30: '近 30 天',
+    win90: '近 90 天',
+    cleanOnly: '仅看干净资料',
+    highComp: '高完整度 ≥5',
+    noCasesMatch: '没有符合当前筛选条件的真实案例。',
+    resourcesTitle: '实用工具 & 社区高质量攻略',
+    resourcesSub: '配置文件驱动（config/resources.json），方便注册前检测环境与查阅实测经验',
+    toolsLabel: '实用检测工具',
+    guidesLabel: '精选社区攻略',
+    drawerTitle: '案例详情',
+    drawerClose: '关闭',
+    copyLink: '复制原帖链接',
+    copied: '已复制到剪贴板',
+    openSource: '打开原帖',
+    completeness: '完整度',
+    paygNote: (n) => `另含 ${n} 条升级 PAYG（已隔离）`,
+    statusSynced: (n) => `已加载 ${n} 条可验证案例`,
+    statusEmpty: '等待真实案例同步',
+    buckets: {
+      month_start: '月初 (1–7日)',
+      month_mid: '月中 (8–23日)',
+      month_end: '月末 (24–31日)',
+      weekday: '工作日',
+      weekend: '周末',
+    },
+    dims: {
+      card_issuer: '发卡行',
+      email_type: '邮箱类型',
+      home_region: '主区域',
+      card_brand: '卡组织',
+      card_type: '卡种',
+      ip_type: '网络类型',
+      geo_match: '三地一致性',
+      card_region: '发卡地区',
+    },
+  },
+  en: {
+    docTitle: 'Oracle Free Tracker · OCI Always Free Intelligence',
+    heroTitle: 'Oracle Cloud Always Free Pattern Tracker',
+    heroDesc:
+      'Aggregating verifiable signup reports from NodeSeek, Linux.do, Oracle Community, Reddit & LowEndTalk—with CUSUM surge radar, external event studies, and clean-profile control analysis.',
+    replay: 'Replay Motion',
+    themeDark: 'Dark',
+    themeLight: 'Light',
+    langSwitch: '中文',
+    tabOverview: 'Overview',
+    tabReports: 'Reports',
+    tabCases: 'Verified Cases',
+    kpi1: '01 · Initial Signup Cases',
+    kpi2: '02 · 90d Decayed Pass Rate',
+    kpi3: '03 · Surge Radar',
+    kpi4: '04 · Clean Control Group',
+    radarSurge: 'Likely Surge',
+    radarNormal: 'Normal',
+    radarTight: 'Tightening',
+    coldStartEyebrow: 'COLD-START GUARD · ACCUMULATING',
+    coldStartText: (cur, target, app, rej) =>
+      `Currently ${cur}/${target} initial signup cases (${app} approved · ${rej} rejected). Full significance tests unlock at 30+ cases with ≥8 per class; showing raw distributions and Bayesian-smoothed estimates.`,
+    outlookEyebrow: 'LATEST OUTLOOK',
+    outlookFallback: 'Models are active—continuously monitoring approval regime shifts and external Oracle events.',
+    goldenTag: 'Golden Combo',
+    riskTag: 'High-Risk Zone',
+    confHigh: 'High Conf.',
+    confMedium: 'Med Conf.',
+    confLow: 'Low Conf.',
+    noGolden: 'No statistically distinct golden combo yet—waiting for more verified cases.',
+    noRisk: 'No high-risk combo threshold triggered yet.',
+    trendTitle: 'Weekly Approval Trend × External Events',
+    trendSub: 'Initial signups only (approved / rejected); PAYG upgrades isolated',
+    noTrend: 'Not enough dated initial signup cases yet to plot a weekly trend.',
+    noEvents: 'No external events recorded yet (populated by daily Exa ingestion).',
+    cleanTitle: 'Clean-Profile Control · Hidden Differences (IV)',
+    cleanSubStrict: 'Direct IP + Full Geo Match + Physical Credit/Debit',
+    cleanSubRelaxed: 'Legacy fallback: Direct IP + Credit/Debit (geo_match accumulating)',
+    funnelTitle: 'Pre-Auth & Failure Stage Funnel',
+    funnelSub: 'Separating bank-side declines from Oracle ABC risk blocks',
+    preauthHeading: 'Pre-Authorization Status',
+    failureHeading: 'Rejection Failure Stage',
+    periodTitle: 'Calendar Periodicity (Month Start/End · Weekday/Weekend)',
+    periodWaiting: (span, req) => `Current data span: ${span} days (chi-square periodicity unlocks at ${req} days)`,
+    periodReady: (span) => `Data span ${span} days — historical approval rate across calendar windows`,
+    reportsTitle: 'Weekly & Monthly Analysis Archive',
+    noReports: 'No published reports yet. Bilingual deep-dive reviews will appear here once weekly/monthly reporting runs.',
+    searchPlaceholder: 'Search region, issuer, ABC error, keywords…',
+    allOutcome: 'All Outcomes',
+    allRegion: 'All Regions',
+    allIssuer: 'All Issuers',
+    allGeo: 'All Geo Match',
+    allPreauth: 'All Pre-Auth',
+    allWindow: 'All Time',
+    win7: 'Last 7d',
+    win30: 'Last 30d',
+    win90: 'Last 90d',
+    cleanOnly: 'Clean Profile Only',
+    highComp: 'Completeness ≥5',
+    noCasesMatch: 'No verified cases match the current filters.',
+    resourcesTitle: 'Curated Tools & Community Guides',
+    resourcesSub: 'Powered by config/resources.json for quick pre-signup checks and real community guides',
+    toolsLabel: 'Practical Tools',
+    guidesLabel: 'Community Guides',
+    drawerTitle: 'Case Details',
+    drawerClose: 'Close',
+    copyLink: 'Copy Source URL',
+    copied: 'Copied to clipboard',
+    openSource: 'Open Source Post',
+    completeness: 'Completeness',
+    paygNote: (n) => `+ ${n} PAYG upgrades (isolated)`,
+    statusSynced: (n) => `${n} verified cases loaded`,
+    statusEmpty: 'Waiting for verified cases',
+    buckets: {
+      month_start: 'Month Start (1–7)',
+      month_mid: 'Mid Month (8–23)',
+      month_end: 'Month End (24–31)',
+      weekday: 'Weekday',
+      weekend: 'Weekend',
+    },
+    dims: {
+      card_issuer: 'Card Issuer',
+      email_type: 'Email Type',
+      home_region: 'Home Region',
+      card_brand: 'Card Brand',
+      card_type: 'Card Type',
+      ip_type: 'IP Type',
+      geo_match: 'Geo Match',
+      card_region: 'Card Region',
+    },
+  },
 };
 
 const ICON_SUN = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
 const ICON_MOON = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
-const ICON_CHEVRON = `<svg class="t-accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
 
-const PREFLIGHT_ITEMS = [
-  { id: 'net-clean', weight: 20, title: '关闭代理，使用本地直连 / 家宽或手机 5G 流量', desc: '避免机房 IP、机场节点或与账单国家不一致的出口 IP；提交全程保持网络稳定。' },
-  { id: 'card-physical', weight: 20, title: '准备实体双币/外币信用卡（优先 Visa / Mastercard）', desc: '预付卡与虚拟卡拒审率极高；实体借记卡需确认已开启境外无卡支付权限。' },
-  { id: 'billing-match', weight: 15, title: '姓名拼音与账单地址和发卡行留存信息一致', desc: '如实填写英文/拼音地址与邮编，不要随意编造海外虚假地址或免税州地址。' },
-  { id: 'balance-ready', weight: 10, title: '卡内预留足够额度（注册 ~1.38 SGD / 升级 PAYG $100）', desc: '预授权仅为临时冻结验证，通常数分钟至数日内原路撤销，余额不足会直接报错。' },
-  { id: 'email-phone', weight: 10, title: '使用常用主力邮箱（Gmail / Outlook）与真实实体手机号', desc: '避开临时邮箱、新注册小号邮箱与 VoIP 虚拟接码号。' },
-  { id: 'region-choice', weight: 10, title: '主区域避开极度拥堵节点，兼顾过审与 ARM 容量', desc: '新加坡/首尔长期抢机紧张；大阪、凤凰城、圣何塞等区域通常体验更均衡。' },
-  { id: 'browser-clean', weight: 10, title: '浏览器关闭广告拦截/指纹插件，单次自然填表', desc: '避免频繁刷新验证码、自动填表脚本或同一浏览器残留上次失败的 Cookie。' },
-  { id: 'no-retry-spam', weight: 5, title: '同卡、同手机号、同设备近期无频繁 ABC 拒审记录', desc: '连续触发 ABC 后短时间硬刚通常只会加重风控标记，建议间隔后再换环境尝试。' },
-];
-
-const PLAYBOOK_ITEMS = [
-  {
-    id: 'pb-abc',
-    code: 'ABC',
-    title: '经典 ABC 报错（Error processing transaction）常见诱因与排查',
-    paragraphs: [
-      'ABC 是 Oracle 注册风控的通用拦截提示，通常不是单一原因，而是「IP 声誉 + 卡 BIN 类型 + 账单一致性 + 浏览器环境」综合评分未过。',
-      '排查顺序：① 彻底关闭代理并用手机流量或家宽直连；② 更换实体全币种信用卡（放弃虚拟卡/预付卡）；③ 核对姓名拼音、地址、邮编与银行账单一致；④ 清理浏览器缓存或更换干净设备，避免同一张卡在 24 小时内反复重试。',
-    ],
-  },
-  {
-    id: 'pb-tx',
-    code: 'TX-ERR',
-    title: 'Transaction Error / 预授权扣款失败怎么办？',
-    paragraphs: [
-      '若银行未收到任何扣款短信，多为发卡行默认关闭了「境外线上无卡交易」或卡组织不支持 OCI 校验（常见于部分银联单标卡与预付卡）。',
-      '建议先在银行 App 开启境外无卡支付与小额免密/3DS 验证；若已扣 1 USD / 1.38 SGD 仍被拒，则说明银行侧已放行，问题出在 Oracle 风控侧（同上按 ABC 排查）。',
-    ],
-  },
-  {
-    id: 'pb-arm',
-    code: 'A1.Flex',
-    title: '过审后开不出 ARM（Out of host capacity）的稳妥解法',
-    paragraphs: [
-      'Always Free 免费层在热门区域（东京、首尔、新加坡、法兰克福）经常出现 ARM A1.Flex 库存不足。先建 2C12G 往往比一次拉满 4C24G 更容易成功。',
-      '若长期无货，社区验证最有效的方法是升级 PAYG（按量付费）：升级时会临时冻结约 $100 预授权后解冻，升级后只要资源保持在 Always Free 额度内（4 OCPU / 24 GB RAM / 200 GB 存储）依然不产生费用，且几乎秒开 ARM。',
-    ],
-  },
-  {
-    id: 'pb-schema',
-    code: 'PIPELINE',
-    title: '数据来源与双层监控过滤规范',
-    paragraphs: [
-      '本看板严格坚持零虚构数据原则：真实数据源 data/cases.json 仅收录来自 Reddit、NodeSeek、V2EX、Linux.do、Oracle Community 等公开社区的可回溯原帖，并附带原帖直达链接。',
-      '双层关键词过滤：实体层（Oracle / OCI / 甲骨文 / 龟壳 / Always Free / A1.Flex / PAYG）× 动作结果层（过审 / 下号 / 升级号 / 二验 / ABC / 预付卡 / 虚拟卡 / approved / upgraded）。',
-    ],
-  },
-];
-
-const STORAGE_KEY = 'oft_preflight_checked_v1';
+function detectInitialLang() {
+  try {
+    const saved = localStorage.getItem('oft_lang');
+    if (saved === 'zh' || saved === 'en') return saved;
+  } catch {}
+  const langs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || 'zh-CN'];
+  return String(langs[0]).toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
 
 const state = {
-  realCases: [],
-  dataSourceLabel: 'data/cases.json',
-  activeTab: 'analytics',
-  sortBy: 'newest',
-  filters: { outcome: 'all', region: 'all', card: 'all', network: 'all', window: 'all', search: '' },
-  checkedIds: loadCheckedSet(),
-  openPlaybooks: new Set(['pb-abc']),
+  lang: detectInitialLang(),
+  activeTab: 'overview',
+  cases: [],
+  insights: null,
+  reports: [],
+  taxonomy: {},
+  resources: { tools: [], guides: [] },
+  selectedEventId: null,
   selectedCase: null,
+  filters: {
+    search: '',
+    outcome: 'all',
+    region: 'all',
+    issuer: 'all',
+    geo: 'all',
+    preauth: 'all',
+    window: 'all',
+    cleanOnly: false,
+    highComp: false,
+  },
 };
-
-function loadCheckedSet() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveCheckedSet() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.checkedIds]));
-  } catch {}
-}
 
 const els = {
   tabs: [...document.querySelectorAll('.t-tab')],
   tabIndicator: document.getElementById('tabIndicator'),
-  casesTabCount: document.getElementById('casesTabCount'),
-  statusDot: document.getElementById('statusDot'),
-  statusText: document.getElementById('statusText'),
-  quickChecklistBtn: document.getElementById('quickChecklistBtn'),
+  langToggle: document.getElementById('langToggle'),
+  langLabel: document.getElementById('langLabel'),
+  replayLabel: document.getElementById('replayLabel'),
   themeToggle: document.getElementById('themeToggle'),
   themeIcon: document.getElementById('themeIcon'),
   themeLabel: document.getElementById('themeLabel'),
-  filtersWrap: document.getElementById('filtersWrap'),
-  fSearch: document.getElementById('fSearch'),
-  fOutcome: document.getElementById('fOutcome'),
-  fRegion: document.getElementById('fRegion'),
-  fCard: document.getElementById('fCard'),
-  fNetwork: document.getElementById('fNetwork'),
-  fWindow: document.getElementById('fWindow'),
-  activeChips: document.getElementById('activeChips'),
-  kpiGrid: document.getElementById('kpiGrid'),
+  heroTitle: document.getElementById('heroTitle'),
+  heroDesc: document.getElementById('heroDesc'),
+  heroRadarPill: document.getElementById('heroRadarPill'),
+  heroRadarText: document.getElementById('heroRadarText'),
+  tabOverviewLabel: document.getElementById('tabOverviewLabel'),
+  tabReportsLabel: document.getElementById('tabReportsLabel'),
+  tabCasesLabel: document.getElementById('tabCasesLabel'),
+  reportsTabCount: document.getElementById('reportsTabCount'),
+  casesTabCount: document.getElementById('casesTabCount'),
+  statusDot: document.getElementById('statusDot'),
+  statusText: document.getElementById('statusText'),
+  kpiLabel1: document.getElementById('kpiLabel1'),
+  kpiLabel2: document.getElementById('kpiLabel2'),
+  kpiLabel3: document.getElementById('kpiLabel3'),
+  kpiLabel4: document.getElementById('kpiLabel4'),
   kpiTotal: document.getElementById('kpiTotal'),
   kpiRecentTag: document.getElementById('kpiRecentTag'),
   kpiTotalSub: document.getElementById('kpiTotalSub'),
   kpiPassRate: document.getElementById('kpiPassRate'),
   kpiPassSub: document.getElementById('kpiPassSub'),
-  kpiTopRegion: document.getElementById('kpiTopRegion'),
-  kpiTopRegionSub: document.getElementById('kpiTopRegionSub'),
-  kpiRisk: document.getElementById('kpiRisk'),
-  kpiRiskSub: document.getElementById('kpiRiskSub'),
+  kpiRadarVal: document.getElementById('kpiRadarVal'),
+  kpiRadarSub: document.getElementById('kpiRadarSub'),
+  kpiCleanVal: document.getElementById('kpiCleanVal'),
+  kpiCleanSub: document.getElementById('kpiCleanSub'),
   viewContainer: document.getElementById('viewContainer'),
+  resourcesSection: document.getElementById('resourcesSection'),
   drawerBackdrop: document.getElementById('drawerBackdrop'),
   drawer: document.getElementById('caseDrawer'),
   drawerBadge: document.getElementById('drawerBadge'),
   drawerTitle: document.getElementById('drawerTitle'),
+  drawerClose: document.getElementById('drawerClose'),
+  drawerCloseLabel: document.getElementById('drawerCloseLabel'),
   drawerBody: document.getElementById('drawerBody'),
   drawerLink: document.getElementById('drawerLink'),
-  drawerClose: document.getElementById('drawerClose'),
+  drawerLinkLabel: document.getElementById('drawerLinkLabel'),
   copySourceBtn: document.getElementById('copySourceBtn'),
   copySourceLabel: document.getElementById('copySourceLabel'),
   toast: document.getElementById('toast'),
 };
 
-function esc(value) {
-  return String(value ?? '未提')
+function t(key) {
+  return I18N[state.lang][key];
+}
+
+function esc(v) {
+  return String(v ?? '—')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
@@ -164,792 +283,688 @@ function esc(value) {
     .replaceAll("'", '&#39;');
 }
 
-function isPassed(c) {
-  return c.outcome === 'approved' || c.outcome === 'upgraded_payg';
+function fmtPct(rate) {
+  if (rate === null || rate === undefined || Number.isNaN(rate)) return '—';
+  return `${Math.round(rate * 100)}%`;
 }
 
-function parseDate(d) {
-  if (!d || d === 'unknown') return 0;
-  const ts = Date.parse(d);
-  return Number.isNaN(ts) ? 0 : ts;
+function taxLabel(field, value) {
+  if (!value) return state.lang === 'zh' ? '未提及' : 'Unknown';
+  const sec = state.taxonomy[field];
+  if (!sec) return value;
+  const entry = sec.labels ? sec.labels[value] : sec[value];
+  if (entry && entry[state.lang]) return entry[state.lang];
+  return value;
 }
 
-function getFilteredCases() {
-  const now = Date.now();
-  const q = state.filters.search.trim().toLowerCase();
-  const list = state.realCases.filter((c) => {
-    if (state.filters.outcome !== 'all' && c.outcome !== state.filters.outcome) return false;
-    if (state.filters.region !== 'all' && c.home_region !== state.filters.region) return false;
-    if (state.filters.card !== 'all' && c.card_type !== state.filters.card) return false;
-    if (state.filters.network !== 'all' && c.ip_type !== state.filters.network) return false;
-    if (state.filters.window !== 'all') {
-      const days = Number(state.filters.window);
-      const ts = parseDate(c.posted_at);
-      if (!ts || now - ts > days * 86400000) return false;
-    }
-    if (q) {
-      const hay = [
-        c.home_region, c.source_platform, c.card_brand, c.card_region,
-        c.error_code, c.key_tips, c.raw_summary, c.info_fill_notes, c.arm_a1_note,
-      ].join(' ').toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
-  if (state.sortBy === 'pass_first') {
-    list.sort((a, b) => Number(isPassed(b)) - Number(isPassed(a)) || parseDate(b.posted_at) - parseDate(a.posted_at));
-  } else if (state.sortBy === 'reject_first') {
-    list.sort((a, b) => Number(b.outcome === 'rejected') - Number(a.outcome === 'rejected') || parseDate(b.posted_at) - parseDate(a.posted_at));
-  } else {
-    list.sort((a, b) => parseDate(b.posted_at) - parseDate(a.posted_at));
-  }
-  return list;
+function radarLabel(status) {
+  if (status === 'surge') return t('radarSurge');
+  if (status === 'tight') return t('radarTight');
+  return t('radarNormal');
 }
 
-function countBy(items, keyFn) {
-  const map = new Map();
-  for (const item of items) {
-    const k = keyFn(item) || 'unknown';
-    map.set(k, (map.get(k) || 0) + 1);
-  }
-  return [...map.entries()].sort((a, b) => b[1] - a[1]);
+function confBadge(tier) {
+  if (tier === 'high') return `<span class="v2-badge good">${t('confHigh')}</span>`;
+  if (tier === 'medium') return `<span class="v2-badge warn">${t('confMedium')}</span>`;
+  return `<span class="v2-badge">${t('confLow')}</span>`;
 }
 
-function statsByRegion(items) {
-  const map = new Map();
-  for (const c of items) {
-    const r = c.home_region && c.home_region !== 'unknown' ? c.home_region : '未提及区域';
-    const cur = map.get(r) || { region: r, total: 0, passed: 0, rejected: 0 };
-    cur.total += 1;
-    if (isPassed(c)) cur.passed += 1;
-    if (c.outcome === 'rejected') cur.rejected += 1;
-    map.set(r, cur);
-  }
-  return [...map.values()]
-    .map((s) => ({ ...s, rate: s.total ? Math.round((s.passed / s.total) * 100) : 0 }))
-    .sort((a, b) => b.rate - a.rate || b.total - a.total);
+function syncThemeUI() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  els.themeIcon.innerHTML = isDark ? ICON_SUN : ICON_MOON;
+  els.themeLabel.textContent = isDark ? t('themeLight') : t('themeDark');
 }
 
-function animateNumber(el, nextText) {
-  if (!el || el.textContent === nextText) return;
-  el.classList.remove('t-num-update');
-  void el.offsetWidth;
-  el.textContent = nextText;
-  el.classList.add('t-num-update');
-}
-
-function syncRegionOptions() {
-  const regions = [...new Set(state.realCases.map((c) => c.home_region).filter((r) => r && r !== 'unknown'))].sort();
-  const prev = state.filters.region;
-  els.fRegion.innerHTML = `<option value="all">全部主区域</option>` +
-    regions.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
-  if (regions.includes(prev)) {
-    els.fRegion.value = prev;
-  } else {
-    state.filters.region = 'all';
-    els.fRegion.value = 'all';
-  }
+function syncStaticChrome() {
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('docTitle');
+  els.langLabel.textContent = t('langSwitch');
+  els.replayLabel.textContent = t('replay');
+  els.heroTitle.textContent = t('heroTitle');
+  els.heroDesc.textContent = t('heroDesc');
+  els.tabOverviewLabel.textContent = t('tabOverview');
+  els.tabReportsLabel.textContent = t('tabReports');
+  els.tabCasesLabel.textContent = t('tabCases');
+  els.kpiLabel1.textContent = t('kpi1');
+  els.kpiLabel2.textContent = t('kpi2');
+  els.kpiLabel3.textContent = t('kpi3');
+  els.kpiLabel4.textContent = t('kpi4');
+  els.drawerCloseLabel.textContent = t('drawerClose');
+  els.copySourceLabel.textContent = t('copyLink');
+  els.drawerLinkLabel.textContent = t('openSource');
+  syncThemeUI();
 }
 
 function updateTabIndicator() {
-  const active = els.tabs.find((t) => t.dataset.tab === state.activeTab);
-  if (!active || !els.tabIndicator) return;
-  els.tabIndicator.style.width = `${active.offsetWidth}px`;
-  els.tabIndicator.style.transform = `translateX(${active.offsetLeft}px)`;
+  const activeEl = els.tabs.find((b) => b.dataset.tab === state.activeTab);
+  if (!activeEl || !els.tabIndicator) return;
+  els.tabIndicator.style.width = `${activeEl.offsetWidth}px`;
+  els.tabIndicator.style.transform = `translateX(${activeEl.offsetLeft}px)`;
 }
 
-function renderStatus() {
-  const n = state.realCases.length;
+function renderKPIs() {
+  const ins = state.insights;
+  const counts = ins?.counts || { total_cases: state.cases.length, initial_signup_cases: 0, approved: 0, rejected: 0, upgraded_payg: 0 };
+  const radar = ins?.module1_radar?.radar || { status: 'normal', baseline_rate: 0, recent_14d_rate: null, recent_14d_n: 0 };
+  const combos = ins?.module2_combos || { global_weighted_rate: 0 };
+  const clean = ins?.module3_clean_diff || { cohort_n: 0, cohort_pass_rate: null };
+
+  els.casesTabCount.textContent = String(counts.total_cases);
+  els.reportsTabCount.textContent = String(state.reports.length);
+
+  els.statusDot.className = `status-dot ${counts.total_cases > 0 ? 'is-live' : 'is-empty'}`;
   els.statusText.classList.remove('t-shimmer');
-  if (n > 0) {
-    els.statusDot.className = 'status-dot';
-    els.statusText.textContent = `已同步 ${n} 条真实案例 · ${state.dataSourceLabel}`;
-  } else {
-    els.statusDot.className = 'status-dot is-empty';
-    els.statusText.classList.add('t-shimmer');
-    els.statusText.textContent = `已连接 ${state.dataSourceLabel} · 当前 0 条真实案例`;
-  }
+  els.statusText.textContent = counts.total_cases > 0 ? t('statusSynced')(counts.total_cases) : t('statusEmpty');
+
+  els.heroRadarPill.className = `radar-pill radar-${radar.status}`;
+  els.heroRadarText.textContent = radarLabel(radar.status);
+
+  els.kpiTotal.textContent = String(counts.initial_signup_cases);
+  els.kpiRecentTag.textContent = `14d: ${radar.recent_14d_n}`;
+  els.kpiTotalSub.textContent = counts.upgraded_payg > 0 ? t('paygNote')(counts.upgraded_payg) : `${counts.approved} / ${counts.rejected}`;
+
+  els.kpiPassRate.textContent = counts.initial_signup_cases ? fmtPct(combos.global_weighted_rate) : '—';
+  els.kpiPassSub.textContent =
+    radar.recent_14d_rate !== null
+      ? `14d: ${fmtPct(radar.recent_14d_rate)} (n=${radar.recent_14d_n})`
+      : `Baseline: ${fmtPct(radar.baseline_rate)}`;
+
+  els.kpiRadarVal.textContent = radarLabel(radar.status);
+  els.kpiRadarSub.textContent = `CUSUM +${radar.cusum_pos ?? 0} / -${radar.cusum_neg ?? 0}`;
+
+  els.kpiCleanVal.textContent = clean.cohort_pass_rate !== null ? fmtPct(clean.cohort_pass_rate) : '—';
+  els.kpiCleanSub.textContent = `n=${clean.cohort_n}`;
 }
 
-function renderFilterChips() {
-  const chips = [];
-  if (state.filters.outcome !== 'all') chips.push({ key: 'outcome', label: `结果: ${OUTCOME_LABEL[state.filters.outcome] || state.filters.outcome}` });
-  if (state.filters.region !== 'all') chips.push({ key: 'region', label: `区域: ${state.filters.region}` });
-  if (state.filters.card !== 'all') chips.push({ key: 'card', label: `卡种: ${CARD_LABEL[state.filters.card] || state.filters.card}` });
-  if (state.filters.network !== 'all') chips.push({ key: 'network', label: `网络: ${IP_LABEL[state.filters.network] || state.filters.network}` });
-  if (state.filters.window !== 'all') chips.push({ key: 'window', label: `时间: 近 ${state.filters.window} 天` });
-  if (state.filters.search.trim()) chips.push({ key: 'search', label: `关键词: "${state.filters.search.trim()}"` });
-
-  if (!chips.length) {
-    els.activeChips.innerHTML = '';
-    return;
+function renderTrendSvg(trend, events) {
+  if (!trend || trend.length === 0) {
+    return `<div class="v2-empty">${esc(t('noTrend'))}</div>`;
   }
-  els.activeChips.innerHTML = chips.map((c) => `
-    <button class="filter-chip t-chip-enter" type="button" data-clear-key="${c.key}">
-      <span>${esc(c.label)}</span><span aria-hidden="true">×</span>
-    </button>
-  `).join('') + `<button class="filter-chip-clear" type="button" id="clearAllFiltersBtn">清空全部</button>`;
+  const W = 720;
+  const H = 200;
+  const padL = 38;
+  const padR = 20;
+  const padT = 18;
+  const padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
 
-  els.activeChips.querySelectorAll('[data-clear-key]').forEach((btn) => {
-    btn.addEventListener('click', () => clearSingleFilter(btn.dataset.clearKey));
+  const pts = trend.map((pt, i) => {
+    const x = trend.length === 1 ? padL + plotW / 2 : padL + (i / (trend.length - 1)) * plotW;
+    const y = padT + (1 - pt.rate) * plotH;
+    return { ...pt, x, y };
   });
-  const clearBtn = document.getElementById('clearAllFiltersBtn');
-  if (clearBtn) clearBtn.addEventListener('click', resetFilters);
-}
 
-function clearSingleFilter(key) {
-  if (key === 'search') {
-    state.filters.search = '';
-    els.fSearch.value = '';
-  } else {
-    state.filters[key] = 'all';
-    const map = { outcome: els.fOutcome, region: els.fRegion, card: els.fCard, network: els.fNetwork, window: els.fWindow };
-    if (map[key]) map[key].value = 'all';
-  }
-  renderView();
-}
+  const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
 
-function renderKPIs(list) {
-  const total = list.length;
-  const now = Date.now();
-  const d7 = list.filter((c) => { const ts = parseDate(c.posted_at); return ts && now - ts <= 7 * 86400000; }).length;
-  const d30 = list.filter((c) => { const ts = parseDate(c.posted_at); return ts && now - ts <= 30 * 86400000; }).length;
-  const approved = list.filter((c) => c.outcome === 'approved').length;
-  const payg = list.filter((c) => c.outcome === 'upgraded_payg').length;
-  const rejected = list.filter((c) => c.outcome === 'rejected').length;
-  const passed = approved + payg;
+  const gridLines = [0, 0.25, 0.5, 0.75, 1]
+    .map((v) => {
+      const y = padT + (1 - v) * plotH;
+      return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--card-border)" stroke-dasharray="3 3" />
+              <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--text-faint)" font-family="var(--font-mono)">${Math.round(v * 100)}%</text>`;
+    })
+    .join('');
 
-  els.casesTabCount.textContent = String(total);
-  animateNumber(els.kpiTotal, String(total));
-  els.kpiRecentTag.textContent = `7d: ${d7} · 30d: ${d30}`;
-  els.kpiTotalSub.textContent = total
-    ? `覆盖 ${new Set(list.map((c) => c.source_platform)).size} 个社区来源`
-    : '等待定时监控同步真实案例';
+  const xLabels = pts
+    .filter((_, i) => i === 0 || i === pts.length - 1 || i % Math.max(1, Math.floor(pts.length / 5)) === 0)
+    .map(
+      (p) =>
+        `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--text-faint)" font-family="var(--font-mono)">${esc(p.week.slice(5))}</text>`
+    )
+    .join('');
 
-  if (total > 0) {
-    const rate = Math.round((passed / total) * 100);
-    animateNumber(els.kpiPassRate, `${rate}%`);
-    els.kpiPassSub.textContent = `${approved} 直接过审 · ${payg} 升级 PAYG · ${rejected} 拒审`;
-  } else {
-    animateNumber(els.kpiPassRate, '—');
-    els.kpiPassSub.textContent = '暂无样本统计';
-  }
+  const dots = pts
+    .map(
+      (p) =>
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--ink-primary)" stroke="var(--card-bg)" stroke-width="2">
+           <title>${esc(p.week)}: ${fmtPct(p.rate)} (${p.approved}/${p.total})</title>
+         </circle>`
+    )
+    .join('');
 
-  const regionStats = statsByRegion(list).filter((r) => r.region !== '未提及区域');
-  if (regionStats.length) {
-    const best = regionStats[0];
-    animateNumber(els.kpiTopRegion, best.region);
-    els.kpiTopRegionSub.textContent = `过审率 ${best.rate}%（${best.passed}/${best.total}）`;
-  } else {
-    animateNumber(els.kpiTopRegion, '—');
-    els.kpiTopRegionSub.textContent = '暂无区域样本';
-  }
+  const eventChips =
+    events && events.length > 0
+      ? `<div class="v2-event-list">${events
+          .map((ev) => {
+            const title = state.lang === 'zh' ? ev.title_zh : ev.title_en;
+            const deltaStr = ev.delta !== null ? ` (${ev.delta >= 0 ? '+' : ''}${Math.round(ev.delta * 100)}%)` : '';
+            return `<button type="button" class="v2-event-chip t-press" data-event-id="${esc(ev.id)}">
+                      <span>${esc(ev.date)}</span> · <span>${esc(title)}${esc(deltaStr)}</span>
+                    </button>`;
+          })
+          .join('')}</div>`
+      : `<div class="v2-bar-sub" style="margin-top:10px">${esc(t('noEvents'))}</div>`;
 
-  const rejList = list.filter((c) => c.outcome === 'rejected');
-  if (rejList.length) {
-    const topErr = countBy(rejList, (c) => (c.error_code && c.error_code !== '无' ? c.error_code : '未注明报错'))[0];
-    const topNet = countBy(rejList, (c) => IP_LABEL[c.ip_type] || c.ip_type)[0];
-    animateNumber(els.kpiRisk, topErr[0]);
-    els.kpiRiskSub.textContent = `${topErr[1]}/${rejList.length} 拒审 · 高频网络：${topNet[0]}`;
-  } else if (total > 0) {
-    animateNumber(els.kpiRisk, '0 拒审');
-    els.kpiRiskSub.textContent = '当前筛选样本全部通过';
-  } else {
-    animateNumber(els.kpiRisk, '—');
-    els.kpiRiskSub.textContent = '暂无拒审统计';
-  }
-}
-
-function buildOutcomeDonut(list) {
-  const total = list.length;
-  const order = ['approved', 'upgraded_payg', 'rejected', 'unknown'];
-  const counts = order
-    .map((k) => ({ key: k, label: OUTCOME_LABEL[k], color: OUTCOME_COLOR[k], val: list.filter((c) => c.outcome === k).length }))
-    .filter((d) => d.val > 0);
-
-  const r = 52;
-  const circ = 2 * Math.PI * r;
-  let offset = 0;
-
-  const segments = counts.map((d) => {
-    const len = total ? (d.val / total) * circ : 0;
-    const seg = `<circle class="t-donut-seg" cx="72" cy="72" r="${r}" fill="none" stroke="${d.color}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 72 72)" />`;
-    offset += len;
-    return seg;
-  }).join('');
-
-  const passRate = total ? Math.round((list.filter(isPassed).length / total) * 100) : 0;
+  const selectedEv = (events || []).find((e) => e.id === state.selectedEventId);
+  const eventDetail = selectedEv
+    ? `<div class="v2-event-detail">
+         <strong>${esc(state.lang === 'zh' ? selectedEv.title_zh : selectedEv.title_en)}</strong>
+         <span class="v2-badge" style="margin-left:6px">${esc(taxLabel('event_type', selectedEv.type))}</span>
+         <div style="margin-top:6px">${esc(state.lang === 'zh' ? selectedEv.summary_zh : selectedEv.summary_en)}</div>
+         <div class="v2-bar-sub" style="margin-top:6px">
+           ±14d: ${selectedEv.before_rate !== null ? fmtPct(selectedEv.before_rate) : '—'} (n=${selectedEv.before_n})
+           → ${selectedEv.after_rate !== null ? fmtPct(selectedEv.after_rate) : '—'} (n=${selectedEv.after_n})
+           ${selectedEv.p_value !== null ? ` · p=${selectedEv.p_value}` : ''}
+           ${selectedEv.source_url ? ` · <a href="${esc(selectedEv.source_url)}" target="_blank" rel="noopener noreferrer">${esc(t('openSource'))}</a>` : ''}
+         </div>
+       </div>`
+    : '';
 
   return `
-    <div class="donut-wrap">
-      <svg class="donut-svg" viewBox="0 0 144 144" aria-label="注册结果分布环形图">
-        <circle cx="72" cy="72" r="${r}" fill="none" stroke="var(--card-border)" stroke-width="14" />
-        ${segments}
-        <text x="72" y="69" text-anchor="middle" fill="var(--text)" font-size="22" font-weight="600">${passRate}%</text>
-        <text x="72" y="88" text-anchor="middle" fill="var(--text-muted)" font-size="11">综合过审</text>
+    <div class="v2-chart-wrap">
+      <svg class="v2-trend-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+        ${gridLines}
+        <path d="${areaPath}" fill="var(--t-accent-soft)" />
+        <path d="${linePath}" fill="none" stroke="var(--ink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        ${dots}
+        ${xLabels}
       </svg>
-      <div class="donut-legend">
-        ${counts.map((d) => `
-          <div class="legend-row">
-            <span class="legend-left">
-              <span class="legend-swatch" style="background:${d.color};"></span>
-              <span>${esc(d.label)}</span>
-            </span>
-            <span class="legend-val">${d.val} (${Math.round((d.val / total) * 100)}%)</span>
-          </div>
-        `).join('')}
+    </div>
+    ${eventChips}
+    ${eventDetail}
+  `;
+}
+
+function renderComboCard(combo, kind) {
+  const isRisk = kind === 'risk';
+  if (!combo) {
+    return `<div class="v2-combo-card ${isRisk ? 'is-risk' : 'is-golden'}">
+      <div class="v2-combo-head"><span class="v2-badge ${isRisk ? 'bad' : 'good'}">${esc(isRisk ? t('riskTag') : t('goldenTag'))}</span></div>
+      <div class="v2-empty" style="margin:auto 0">${esc(isRisk ? t('noRisk') : t('noGolden'))}</div>
+    </div>`;
+  }
+  const dimsHtml = Object.entries(combo.dims || {})
+    .map(([k, v]) => `<span class="v2-dim-chip">${esc(t('dims')[k] || k)}: ${esc(taxLabel(k, v))}</span>`)
+    .join('');
+
+  return `
+    <div class="v2-combo-card ${isRisk ? 'is-risk' : 'is-golden'} ${combo.confidence === 'low' ? 'is-low-conf' : ''}">
+      <div class="v2-combo-head">
+        <span class="v2-badge ${isRisk ? 'bad' : 'good'}">${esc(isRisk ? t('riskTag') : t('goldenTag'))}</span>
+        ${confBadge(combo.confidence)}
       </div>
+      <div class="v2-combo-rate" style="color:${isRisk ? 'var(--bad)' : 'var(--good)'}">${fmtPct(combo.bayes_rate)}</div>
+      <div class="v2-combo-dims">${dimsHtml}</div>
+      <div class="v2-combo-foot">n=${combo.n} · raw ${fmtPct(combo.raw_rate)} · lift ${combo.lift >= 0 ? '+' : ''}${Math.round(combo.lift * 100)}%</div>
     </div>
   `;
 }
 
-function buildRegionWinBars(list) {
-  const stats = statsByRegion(list).slice(0, 6);
-  if (!stats.length) return `<p class="panel-sub">暂无区域数据</p>`;
-  return `
-    <div class="bar-list">
-      ${stats.map((s) => {
-        const tone = s.rate >= 65 ? 'is-good' : s.rate >= 35 ? 'is-warn' : 'is-bad';
-        return `
-          <div class="bar-row">
-            <div class="bar-meta">
-              <span class="bar-name">${esc(s.region)}</span>
-              <span class="bar-stat">${s.rate}%（${s.passed}/${s.total}）</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill ${tone}" style="width:${Math.max(s.rate, 6)}%;"></div>
-            </div>
+function renderOverview() {
+  const ins = state.insights;
+  const counts = ins?.counts || { initial_signup_cases: 0, cold_start_target: 30, approved: 0, rejected: 0 };
+  const isCold = !ins || ins.mode === 'cold_start';
+  const latestReport = state.reports[0];
+
+  const bannerHtml = isCold
+    ? `<div class="v2-banner">
+         <div class="v2-banner-main">
+           <span class="v2-banner-eyebrow">${esc(t('coldStartEyebrow'))}</span>
+           <div class="v2-banner-text">${esc(t('coldStartText')(counts.initial_signup_cases, counts.cold_start_target, counts.approved, counts.rejected))}</div>
+         </div>
+         <div class="v2-progress-wrap">
+           <div class="v2-progress-meta"><span>Progress</span><span>${counts.initial_signup_cases} / ${counts.cold_start_target}</span></div>
+           <div class="v2-progress-track"><div class="v2-progress-fill" style="width:${Math.min(100, Math.round((counts.initial_signup_cases / counts.cold_start_target) * 100))}%"></div></div>
+         </div>
+       </div>`
+    : `<div class="v2-banner">
+         <div class="v2-banner-main">
+           <span class="v2-banner-eyebrow">${esc(t('outlookEyebrow'))}</span>
+           <div class="v2-banner-text">${esc(
+             latestReport
+               ? state.lang === 'zh'
+                 ? latestReport.outlook_zh || latestReport.summary_zh
+                 : latestReport.outlook_en || latestReport.summary_en
+               : t('outlookFallback')
+           )}</div>
+         </div>
+       </div>`;
+
+  const golden = ins?.module2_combos?.golden_combos || [];
+  const risks = ins?.module2_combos?.risk_minefields || [];
+
+  const clean = ins?.module3_clean_diff || { cohort_type: 'relaxed_legacy', iv_ranking: [], preauth_breakdown: [], failure_stage_breakdown: [] };
+  const maxIv = Math.max(0.05, ...clean.iv_ranking.map((x) => x.iv || 0));
+
+  const ivHtml =
+    clean.iv_ranking.length > 0 && clean.iv_ranking.some((x) => x.distinct_values > 0)
+      ? `<div class="v2-bar-list">${clean.iv_ranking
+          .map((item) => {
+            const topStr = (item.top_values || [])
+              .slice(0, 3)
+              .map((v) => `${taxLabel(item.dimension, v.value)} ${fmtPct(v.rate)} (n=${v.n})`)
+              .join(' · ');
+            return `<div class="v2-bar-row">
+              <div class="v2-bar-top">
+                <strong>${esc(t('dims')[item.dimension] || item.dimension)}</strong>
+                <span class="v2-bar-sub">IV ${item.iv.toFixed(3)}</span>
+              </div>
+              <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${Math.min(100, Math.round((item.iv / maxIv) * 100))}%"></div></div>
+              <div class="v2-bar-sub">${esc(topStr || '—')}</div>
+            </div>`;
+          })
+          .join('')}</div>`
+      : `<div class="v2-empty">—</div>`;
+
+  const renderShareList = (rows, field, tone) => {
+    if (!rows || rows.length === 0) return `<div class="v2-bar-sub">—</div>`;
+    return `<div class="v2-bar-list">${rows
+      .slice(0, 5)
+      .map(
+        (r) => `<div class="v2-bar-row">
+          <div class="v2-bar-top">
+            <span>${esc(taxLabel(field, r.value))}</span>
+            <span class="v2-bar-sub">${r.count} (${fmtPct(r.share)})</span>
           </div>
-        `;
-      }).join('')}
-    </div>
-  `;
-}
+          <div class="v2-bar-track"><div class="v2-bar-fill ${tone}" style="width:${Math.round(r.share * 100)}%"></div></div>
+        </div>`
+      )
+      .join('')}</div>`;
+  };
 
-function buildWinMatrix(list) {
-  const baseCards = ['credit', 'debit', 'prepaid', 'virtual'];
-  const baseIps = ['direct', 'residential', 'mobile', 'datacenter'];
-  const normCard = (v) => (baseCards.includes(v) ? v : 'unknown');
-  const normIp = (v) => (baseIps.includes(v) ? v : 'unknown');
+  els.viewContainer.innerHTML = `
+    ${bannerHtml}
+    <section class="v2-trio-grid">
+      ${renderComboCard(golden[0], 'golden')}
+      ${renderComboCard(golden[1], 'golden')}
+      ${renderComboCard(risks[0], 'risk')}
+    </section>
 
-  const cards = [...baseCards];
-  if (list.some((c) => normCard(c.card_type) === 'unknown')) cards.push('unknown');
-  const ips = [...baseIps];
-  if (list.some((c) => normIp(c.ip_type) === 'unknown')) ips.push('unknown');
-
-  const rowsHtml = cards.map((card) => {
-    const cells = ips.map((ip) => {
-      const subset = list.filter((c) => normCard(c.card_type) === card && normIp(c.ip_type) === ip);
-      if (!subset.length) return `<td class="matrix-cell-empty">—</td>`;
-      const passed = subset.filter(isPassed).length;
-      const rate = Math.round((passed / subset.length) * 100);
-      const cls = rate >= 65 ? 'matrix-cell-high' : rate >= 35 ? 'matrix-cell-mid' : 'matrix-cell-low';
-      return `<td class="${cls}" title="${CARD_LABEL[card]} + ${IP_LABEL[ip]}：${passed}/${subset.length} 通过">${rate}% <span style="opacity:.75;font-weight:500;">(${passed}/${subset.length})</span></td>`;
-    }).join('');
-    return `<tr><td class="row-label">${esc(CARD_LABEL[card])}</td>${cells}</tr>`;
-  }).join('');
-
-  return `
-    <section class="panel" style="margin-bottom:16px;">
+    <section class="panel">
       <div class="panel-header">
-        <div class="panel-title-group">
-          <span class="panel-index">01</span>
-          <h3 class="panel-title">「卡种 × 网络」过审胜率矩阵</h3>
-          <span class="panel-sub">格式：过审率 (通过/样本数)</span>
+        <div>
+          <h2 class="panel-title">${esc(t('trendTitle'))}</h2>
+          <p class="panel-sub">${esc(t('trendSub'))}</p>
         </div>
       </div>
-      <div class="matrix-wrap">
-        <table class="matrix-table">
-          <thead>
-            <tr>
-              <th>卡类型 \\ 网络</th>
-              ${ips.map((ip) => `<th>${esc(IP_LABEL[ip])}</th>`).join('')}
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+      ${renderTrendSvg(ins?.module1_radar?.trend || [], ins?.module1_radar?.event_studies || [])}
+    </section>
+
+    <section class="v2-two-col">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">${esc(t('cleanTitle'))}</h2>
+            <p class="panel-sub">${esc(clean.cohort_type === 'strict_clean' ? t('cleanSubStrict') : t('cleanSubRelaxed'))}</p>
+          </div>
+        </div>
+        ${ivHtml}
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">${esc(t('funnelTitle'))}</h2>
+            <p class="panel-sub">${esc(t('funnelSub'))}</p>
+          </div>
+        </div>
+        <div class="v2-bar-sub" style="margin-bottom:8px;font-weight:600">${esc(t('preauthHeading'))}</div>
+        ${renderShareList(clean.preauth_breakdown, 'preauth_status', 'warn')}
+        <div class="v2-bar-sub" style="margin:16px 0 8px;font-weight:600">${esc(t('failureHeading'))}</div>
+        ${renderShareList(clean.failure_stage_breakdown, 'failure_stage', 'bad')}
       </div>
     </section>
   `;
-}
 
-function buildActionableSignals(list) {
-  const passed = list.filter(isPassed);
-  const rejected = list.filter((c) => c.outcome === 'rejected');
-  const signals = [];
-
-  if (passed.length) {
-    const topCard = countBy(passed, (c) => c.card_type)[0];
-    const directLike = passed.filter((c) => c.proxy_used === false || ['direct', 'residential', 'mobile'].includes(c.ip_type)).length;
-    signals.push({
-      tone: 'is-good',
-      tag: '推荐组合',
-      title: `${CARD_LABEL[topCard[0]] || topCard[0]} + 非机房直连最稳`,
-      body: `过审样本中「${CARD_LABEL[topCard[0]] || topCard[0]}」占比最高（${topCard[1]}/${passed.length}），直连/家宽/移动流量占比达 ${Math.round((directLike / passed.length) * 100)}%。`,
+  els.viewContainer.querySelectorAll('[data-event-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-event-id');
+      state.selectedEventId = state.selectedEventId === id ? null : id;
+      renderOverview();
     });
-  } else {
-    signals.push({
-      tone: 'is-info',
-      tag: '等待过审样本',
-      title: '当前筛选下暂无过审案例',
-      body: '可清空筛选条件，或切至“申请自检 & 排错”提前核对风控要点。',
-    });
-  }
-
-  if (rejected.length) {
-    const riskNet = countBy(rejected, (c) => c.ip_type)[0];
-    const riskCard = countBy(rejected, (c) => c.card_type)[0];
-    signals.push({
-      tone: 'is-bad',
-      tag: '高危雷区',
-      title: `警惕「${CARD_LABEL[riskCard[0]] || riskCard[0]} / ${IP_LABEL[riskNet[0]] || riskNet[0]}」触发风控`,
-      body: `共 ${rejected.length} 例拒审中，${CARD_LABEL[riskCard[0]] || riskCard[0]} 出现 ${riskCard[1]} 次，${IP_LABEL[riskNet[0]] || riskNet[0]} 出现 ${riskNet[1]} 次。`,
-    });
-  } else {
-    signals.push({
-      tone: 'is-good',
-      tag: '风控平稳',
-      title: '当前筛选无拒审记录',
-      body: '建议仍按申请前自检清单逐项确认，避免同设备短期重复提交。',
-    });
-  }
-
-  const armMentioned = list.filter((c) => c.arm_a1_note && c.arm_a1_note !== '未提' && c.arm_a1_note !== 'unknown');
-  const paygCount = list.filter((c) => c.outcome === 'upgraded_payg').length;
-  signals.push({
-    tone: 'is-warn',
-    tag: 'ARM & PAYG',
-    title: paygCount ? `已有 ${paygCount} 例通过升级 PAYG 解锁容量` : '热门区 ARM 缺货时优先考虑 PAYG',
-    body: armMentioned.length
-      ? `${armMentioned.length} 条案例记录了 ARM 开机反馈，可切至“案例库”点击单条查看实操细节。`
-      : '东京、首尔、新加坡免费层常年缺货，建议优先备选大阪/凤凰城或升级 PAYG。',
   });
-
-  return `
-    <section class="signal-grid" aria-label="关键情报结论">
-      ${signals.map((s) => `
-        <article class="signal-card ${s.tone}">
-          <span class="signal-tag">${esc(s.tag)}</span>
-          <h3 class="signal-title">${esc(s.title)}</h3>
-          <p class="signal-body">${esc(s.body)}</p>
-        </article>
-      `).join('')}
-    </section>
-  `;
 }
 
-function buildEmptyState() {
-  const isNoRealData = state.realCases.length === 0;
-  return `
-    <section class="panel">
-      <div class="empty-state">
-        <h3>${isNoRealData ? '真实案例库暂未入库（0 条）' : '没有符合当前筛选条件的案例'}</h3>
-        <p>${isNoRealData
-          ? '为保证数据真实可靠，仓库不会自动写入虚构样本。等待定时监控同步真实帖子期间，你可以先完成申请前风控自检。'
-          : '请尝试放宽筛选条件，或点击下方按钮一键重置。'}</p>
-        <div class="empty-actions">
-          ${isNoRealData
-            ? `<button id="goPlaybookBtn" class="btn-primary t-press" type="button">去做申请前风控自检</button>`
-            : `<button id="resetFiltersBtn" class="btn-primary t-press" type="button">重置全部筛选</button>`}
+function renderReports() {
+  const cal = state.insights?.module1_radar?.calendar_periodicity || { ready: false, span_days: 0, required_days: 60, buckets: {} };
+  const bucketKeys = ['month_start', 'month_mid', 'month_end', 'weekday', 'weekend'];
+
+  const periodHtml = `
+    <section class="panel" style="margin-bottom:18px">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">${esc(t('periodTitle'))}</h2>
+          <p class="panel-sub">${esc(cal.ready ? t('periodReady')(cal.span_days) : t('periodWaiting')(cal.span_days, cal.required_days))}</p>
         </div>
+      </div>
+      <div class="v2-period-grid">
+        ${bucketKeys
+          .map((k) => {
+            const b = cal.buckets?.[k] || { total: 0, rate: null };
+            return `<div class="v2-period-cell">
+              <div class="label">${esc(t('buckets')[k])}</div>
+              <div class="val">${fmtPct(b.rate)}</div>
+              <div class="v2-bar-sub">n=${b.total}</div>
+            </div>`;
+          })
+          .join('')}
       </div>
     </section>
   `;
-}
 
-function outcomeBadgeClass(o) {
-  if (o === 'approved') return 'is-approved';
-  if (o === 'upgraded_payg') return 'is-payg';
-  if (o === 'rejected') return 'is-rejected';
-  return 'is-unknown';
-}
+  const feedHtml =
+    state.reports.length > 0
+      ? state.reports
+          .map(
+            (r) => `<article class="v2-report-card">
+              <div class="v2-case-tags">
+                <span class="v2-badge">${esc(r.period_type?.toUpperCase() || 'REPORT')}</span>
+                <span class="v2-bar-sub">${esc(r.period_label)} · ${esc(r.published_at?.slice(0, 10))}</span>
+              </div>
+              <h3>${esc(state.lang === 'zh' ? r.title_zh || r.period_label : r.title_en || r.period_label)}</h3>
+              <p>${esc(state.lang === 'zh' ? r.summary_zh : r.summary_en)}</p>
+              ${r.outlook_zh || r.outlook_en ? `<div class="v2-bar-sub">→ ${esc(state.lang === 'zh' ? r.outlook_zh : r.outlook_en)}</div>` : ''}
+            </article>`
+          )
+          .join('')
+      : `<div class="v2-empty">${esc(t('noReports'))}</div>`;
 
-function buildCasesTable(list) {
-  if (!list.length) return buildEmptyState();
-  return `
+  els.viewContainer.innerHTML = `
+    ${periodHtml}
     <section class="panel">
       <div class="panel-header">
-        <div class="panel-title-group">
-          <span class="panel-index">02</span>
-          <h3 class="panel-title">已核验案例明细（${list.length}）</h3>
-          <span class="panel-sub">点击任意一行查看完整卡种、预授权、填表细节与原帖链接</span>
-        </div>
-        <select id="sortSelect" aria-label="排序方式" style="height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--card-border);background:var(--chip-bg);color:var(--text);font-size:12px;cursor:pointer;">
-          <option value="newest" ${state.sortBy === 'newest' ? 'selected' : ''}>按最新发布</option>
-          <option value="pass_first" ${state.sortBy === 'pass_first' ? 'selected' : ''}>过审优先</option>
-          <option value="reject_first" ${state.sortBy === 'reject_first' ? 'selected' : ''}>拒审/ABC 优先</option>
+        <h2 class="panel-title">${esc(t('reportsTitle'))}</h2>
+      </div>
+      ${feedHtml}
+    </section>
+  `;
+}
+
+function getFilteredCases() {
+  const f = state.filters;
+  const q = f.search.trim().toLowerCase();
+  const now = Date.now();
+  return state.cases
+    .filter((c) => {
+      if (f.outcome !== 'all' && c.outcome !== f.outcome) return false;
+      if (f.region !== 'all' && c.home_region !== f.region) return false;
+      if (f.issuer !== 'all' && (c.card_issuer || 'unknown') !== f.issuer) return false;
+      if (f.geo !== 'all' && (c.geo_match || 'unknown') !== f.geo) return false;
+      if (f.preauth !== 'all' && (c.preauth_status || 'unknown') !== f.preauth) return false;
+      if (f.cleanOnly) {
+        const cleanCard = c.card_type === 'credit' || c.card_type === 'debit';
+        if (c.proxy_used !== false || !cleanCard) return false;
+      }
+      if (f.highComp && (c.completeness || 0) < 5) return false;
+      if (f.window !== 'all') {
+        const ts = Date.parse(c.posted_at);
+        if (!ts || now - ts > Number(f.window) * 86400000) return false;
+      }
+      if (q) {
+        const hay = [
+          c.home_region, c.source_platform, c.card_issuer, c.card_brand, c.card_region,
+          c.error_code, c.key_tips, c.raw_summary, c.info_fill_notes,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => (Date.parse(b.posted_at) || 0) - (Date.parse(a.posted_at) || 0));
+}
+
+function renderCases() {
+  const regions = [...new Set(state.cases.map((c) => c.home_region).filter((r) => r && r !== 'unknown'))].sort();
+  const issuers = [...new Set(state.cases.map((c) => c.card_issuer).filter((r) => r && r !== 'unknown'))].sort();
+  const filtered = getFilteredCases();
+
+  const opt = (val, label, cur) => `<option value="${esc(val)}" ${val === cur ? 'selected' : ''}>${esc(label)}</option>`;
+
+  els.viewContainer.innerHTML = `
+    <section class="v2-case-filters">
+      <div class="v2-filter-row">
+        <input id="v2Search" type="search" value="${esc(state.filters.search)}" placeholder="${esc(t('searchPlaceholder'))}" />
+        <select id="v2Outcome">
+          ${opt('all', t('allOutcome'), state.filters.outcome)}
+          ${['approved', 'rejected', 'upgraded_payg', 'unknown'].map((k) => opt(k, taxLabel('outcome', k), state.filters.outcome)).join('')}
+        </select>
+        <select id="v2Region">
+          ${opt('all', t('allRegion'), state.filters.region)}
+          ${regions.map((r) => opt(r, r, state.filters.region)).join('')}
+        </select>
+        <select id="v2Issuer">
+          ${opt('all', t('allIssuer'), state.filters.issuer)}
+          ${issuers.map((i) => opt(i, taxLabel('card_issuer', i), state.filters.issuer)).join('')}
+        </select>
+        <select id="v2Geo">
+          ${opt('all', t('allGeo'), state.filters.geo)}
+          ${['full_match', 'partial', 'mismatch', 'unknown'].map((k) => opt(k, taxLabel('geo_match', k), state.filters.geo)).join('')}
+        </select>
+        <select id="v2Preauth">
+          ${opt('all', t('allPreauth'), state.filters.preauth)}
+          ${['passed_refunded', 'charged_then_abc', 'no_charge_abc', 'bank_declined', 'unknown'].map((k) => opt(k, taxLabel('preauth_status', k), state.filters.preauth)).join('')}
+        </select>
+        <select id="v2Window">
+          ${opt('all', t('allWindow'), state.filters.window)}
+          ${opt('7', t('win7'), state.filters.window)}
+          ${opt('30', t('win30'), state.filters.window)}
+          ${opt('90', t('win90'), state.filters.window)}
         </select>
       </div>
-      <div class="table-wrap">
-        <table class="cases-table">
-          <thead>
-            <tr>
-              <th>结果</th>
-              <th>主区域</th>
-              <th>卡种 / 品牌</th>
-              <th>网络类型</th>
-              <th>报错码</th>
-              <th>摘要与要点</th>
-              <th>来源 / 日期</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${list.map((c, idx) => `
-              <tr class="t-row-enter" data-case-id="${esc(c.id)}" style="animation-delay:${Math.min(idx * 25, 220)}ms;">
-                <td><span class="badge ${outcomeBadgeClass(c.outcome)}">${esc(OUTCOME_LABEL[c.outcome] || c.outcome)}</span></td>
-                <td><strong>${esc(c.home_region && c.home_region !== 'unknown' ? c.home_region : '未提及')}</strong></td>
-                <td>${esc(CARD_LABEL[c.card_type] || c.card_type)}${c.card_brand && c.card_brand !== 'unknown' ? ` · ${esc(c.card_brand)}` : ''}</td>
-                <td>${esc(IP_LABEL[c.ip_type] || c.ip_type)}</td>
-                <td><span class="mono-chip">${esc(c.error_code || '无')}</span></td>
-                <td class="summary-cell" title="${esc(c.raw_summary || c.key_tips)}">${esc(c.raw_summary || c.key_tips)}</td>
-                <td><span class="mono-chip">${esc(c.source_platform)} · ${esc(c.posted_at)}</span></td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
+      <div class="v2-filter-row">
+        <button id="v2CleanToggle" type="button" class="v2-toggle-pill ${state.filters.cleanOnly ? 'is-active' : ''}">${esc(t('cleanOnly'))}</button>
+        <button id="v2CompToggle" type="button" class="v2-toggle-pill ${state.filters.highComp ? 'is-active' : ''}">${esc(t('highComp'))}</button>
+        <span class="v2-bar-sub" style="margin-left:auto">${filtered.length} / ${state.cases.length}</span>
       </div>
     </section>
-  `;
-}
 
-function buildPlaybookView() {
-  return `
-    <section class="playbook-grid">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title-group">
-            <span class="panel-index">01</span>
-            <h3 class="panel-title">申请前风控自检清单</h3>
-            <span class="panel-sub">勾选自动保存在本地浏览器</span>
-          </div>
-          <button id="resetChecklistBtn" class="btn-secondary btn-sm t-press" type="button">重置清单</button>
-        </div>
-
-        <div class="score-bar-wrap">
-          <div class="score-top">
-            <div>
-              <span id="readinessScore" class="score-num">0</span>
-              <span style="font-size:13px;color:var(--text-muted);"> / 100 分</span>
-            </div>
-            <span id="readinessVerdict" class="score-verdict">请先勾选已确认项</span>
-          </div>
-          <div class="bar-track" style="height:8px;">
-            <div id="readinessFill" class="bar-fill" style="width:0%;"></div>
-          </div>
-        </div>
-
-        <div class="checklist">
-          ${PREFLIGHT_ITEMS.map((item) => {
-            const done = state.checkedIds.has(item.id);
-            return `
-              <div class="check-item ${done ? 'is-done' : ''}" role="checkbox" tabindex="0" aria-checked="${done}" data-check-id="${item.id}">
-                <span class="check-box" aria-hidden="true">
-                  ${done ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
-                </span>
-                <div>
-                  <p class="check-title">${esc(item.title)}</p>
-                  <p class="check-desc">${esc(item.desc)}</p>
-                </div>
-                <span class="check-weight">+${item.weight}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title-group">
-            <span class="panel-index">02</span>
-            <h3 class="panel-title">高频报错与排错手册</h3>
-          </div>
-        </div>
-        <div class="accordion-list">
-          ${PLAYBOOK_ITEMS.map((pb) => {
-            const open = state.openPlaybooks.has(pb.id);
-            return `
-              <div class="accordion-item ${open ? 'is-open' : ''}" data-pb-id="${pb.id}">
-                <button class="accordion-trigger" type="button" aria-expanded="${open}">
-                  <span><span class="mono-chip" style="margin-right:8px;">${esc(pb.code)}</span>${esc(pb.title)}</span>
-                  ${ICON_CHEVRON}
-                </button>
-                <div class="accordion-body" ${open ? '' : 'hidden'}>
-                  ${pb.paragraphs.map((p) => `<p style="margin:0 0 8px;">${esc(p)}</p>`).join('')}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
+    <section class="v2-cases-list">
+      ${
+        filtered.length === 0
+          ? `<div class="v2-empty">${esc(t('noCasesMatch'))}</div>`
+          : filtered
+              .map((c) => {
+                const badgeTone = c.outcome === 'approved' ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
+                return `<article class="v2-case-row" data-case-id="${esc(c.id)}">
+                  <div class="v2-case-top">
+                    <div class="v2-case-tags">
+                      <span class="v2-badge ${badgeTone}">${esc(taxLabel('outcome', c.outcome))}</span>
+                      <span class="v2-badge">${esc(c.home_region || 'unknown')}</span>
+                      ${c.card_issuer && c.card_issuer !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('card_issuer', c.card_issuer))}</span>` : ''}
+                      ${c.geo_match && c.geo_match !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('geo_match', c.geo_match))}</span>` : ''}
+                      <span class="v2-badge">${esc(t('completeness'))} ${c.completeness ?? 0}/7</span>
+                    </div>
+                    <span class="v2-bar-sub">${esc(c.source_platform)} · ${esc(String(c.posted_at || '').slice(0, 10))}</span>
+                  </div>
+                  <div class="v2-case-summary">${esc(c.raw_summary || c.key_tips)}</div>
+                  <div class="v2-case-meta">
+                    <span>${esc(taxLabel('card_type', c.card_type))} · ${esc(taxLabel('ip_type', c.ip_type))} · ${esc(taxLabel('preauth_status', c.preauth_status))}</span>
+                    <a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(t('openSource'))} ↗</a>
+                  </div>
+                </article>`;
+              })
+              .join('')
+      }
     </section>
   `;
-}
 
-function updateReadinessMeter() {
-  const scoreEl = document.getElementById('readinessScore');
-  const verdictEl = document.getElementById('readinessVerdict');
-  const fillEl = document.getElementById('readinessFill');
-  if (!scoreEl || !verdictEl || !fillEl) return;
-
-  const score = PREFLIGHT_ITEMS.reduce((sum, item) => sum + (state.checkedIds.has(item.id) ? item.weight : 0), 0);
-  scoreEl.textContent = String(score);
-  fillEl.style.width = `${score}%`;
-  fillEl.className = `bar-fill ${score >= 80 ? 'is-good' : score >= 50 ? 'is-warn' : 'is-bad'}`;
-  verdictEl.textContent = score >= 85
-    ? '风控准备充分，建议直接提交'
-    : score >= 60
-      ? '基本达标，建议补齐剩余关键项'
-      : '高风险状态，直接提交极易触发 ABC';
-}
-
-function renderView() {
-  const list = getFilteredCases();
-  renderStatus();
-  renderFilterChips();
-  renderKPIs(list);
-  updateTabIndicator();
-
-  const isPlaybook = state.activeTab === 'playbook';
-  els.filtersWrap.hidden = isPlaybook;
-  els.kpiGrid.hidden = isPlaybook;
-
-  if (state.activeTab === 'analytics') {
-    if (!list.length) {
-      els.viewContainer.innerHTML = buildEmptyState();
-    } else {
-      els.viewContainer.innerHTML = `
-        ${buildActionableSignals(list)}
-        ${buildWinMatrix(list)}
-        <div class="analytics-grid">
-          <section class="panel">
-            <div class="panel-header">
-              <div class="panel-title-group">
-                <span class="panel-index">02</span>
-                <h3 class="panel-title">结果语义分布</h3>
-              </div>
-            </div>
-            ${buildOutcomeDonut(list)}
-          </section>
-          <section class="panel">
-            <div class="panel-header">
-              <div class="panel-title-group">
-                <span class="panel-index">03</span>
-                <h3 class="panel-title">主区域过审胜率排行</h3>
-              </div>
-            </div>
-            ${buildRegionWinBars(list)}
-          </section>
-        </div>
-      `;
-    }
-  } else if (state.activeTab === 'cases') {
-    els.viewContainer.innerHTML = buildCasesTable(list);
-  } else {
-    els.viewContainer.innerHTML = buildPlaybookView();
-    updateReadinessMeter();
-  }
-
-  bindDynamicEvents();
-}
-
-function bindDynamicEvents() {
-  const goPlaybookBtn = document.getElementById('goPlaybookBtn');
-  if (goPlaybookBtn) goPlaybookBtn.addEventListener('click', () => switchTab('playbook'));
-
-  const resetFiltersBtn = document.getElementById('resetFiltersBtn');
-  if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', resetFilters);
-
-  const sortSelect = document.getElementById('sortSelect');
-  if (sortSelect) {
-    sortSelect.addEventListener('change', (e) => {
-      state.sortBy = e.target.value;
-      renderView();
+  document.getElementById('v2Search')?.addEventListener('input', (e) => {
+    state.filters.search = e.target.value;
+    renderCases();
+  });
+  for (const [id, key] of [
+    ['v2Outcome', 'outcome'],
+    ['v2Region', 'region'],
+    ['v2Issuer', 'issuer'],
+    ['v2Geo', 'geo'],
+    ['v2Preauth', 'preauth'],
+    ['v2Window', 'window'],
+  ]) {
+    document.getElementById(id)?.addEventListener('change', (e) => {
+      state.filters[key] = e.target.value;
+      renderCases();
     });
   }
-
+  document.getElementById('v2CleanToggle')?.addEventListener('click', () => {
+    state.filters.cleanOnly = !state.filters.cleanOnly;
+    renderCases();
+  });
+  document.getElementById('v2CompToggle')?.addEventListener('click', () => {
+    state.filters.highComp = !state.filters.highComp;
+    renderCases();
+  });
   els.viewContainer.querySelectorAll('[data-case-id]').forEach((row) => {
     row.addEventListener('click', () => {
-      const found = state.realCases.find((c) => c.id === row.dataset.caseId);
-      if (found) openDrawer(found);
+      const target = state.cases.find((x) => x.id === row.getAttribute('data-case-id'));
+      if (target) openDrawer(target);
     });
   });
+}
 
-  els.viewContainer.querySelectorAll('[data-check-id]').forEach((item) => {
-    const toggle = () => {
-      const id = item.dataset.checkId;
-      if (state.checkedIds.has(id)) state.checkedIds.delete(id);
-      else state.checkedIds.add(id);
-      saveCheckedSet();
-      renderView();
-    };
-    item.addEventListener('click', toggle);
-    item.addEventListener('keydown', (e) => {
-      if (e.key === ' ' || e.key === 'Enter') {
-        e.preventDefault();
-        toggle();
-      }
-    });
-  });
-
-  const resetChecklistBtn = document.getElementById('resetChecklistBtn');
-  if (resetChecklistBtn) {
-    resetChecklistBtn.addEventListener('click', () => {
-      state.checkedIds.clear();
-      saveCheckedSet();
-      renderView();
-    });
+function renderResources() {
+  const tools = state.resources.tools || [];
+  const guides = state.resources.guides || [];
+  const all = [...tools, ...guides];
+  if (all.length === 0) {
+    els.resourcesSection.hidden = true;
+    return;
   }
-
-  els.viewContainer.querySelectorAll('[data-pb-id] .accordion-trigger').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.closest('[data-pb-id]').dataset.pbId;
-      if (state.openPlaybooks.has(id)) state.openPlaybooks.delete(id);
-      else state.openPlaybooks.add(id);
-      renderView();
-    });
-  });
+  els.resourcesSection.hidden = false;
+  els.resourcesSection.innerHTML = `
+    <div class="v2-res-head">
+      <h2>${esc(t('resourcesTitle'))}</h2>
+      <span class="v2-bar-sub">${esc(t('resourcesSub'))}</span>
+    </div>
+    <div class="v2-res-grid">
+      ${all
+        .map(
+          (item) => `<a class="v2-res-card" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+            <div class="v2-res-card-top">
+              <span>${esc(state.lang === 'zh' ? item.name_zh : item.name_en)}</span>
+              <span class="v2-badge">${esc(state.lang === 'zh' ? item.tag_zh : item.tag_en)}</span>
+            </div>
+            <p>${esc(state.lang === 'zh' ? item.desc_zh : item.desc_en)}</p>
+          </a>`
+        )
+        .join('')}
+    </div>
+  `;
 }
 
 function openDrawer(c) {
   state.selectedCase = c;
-  els.drawerBadge.innerHTML = `<span class="badge ${outcomeBadgeClass(c.outcome)}">${esc(OUTCOME_LABEL[c.outcome] || c.outcome)}</span>`;
-  els.drawerTitle.textContent = `${c.home_region && c.home_region !== 'unknown' ? c.home_region : '未提及区域'} · ${c.source_platform}`;
+  const tone = c.outcome === 'approved' ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
+  els.drawerBadge.innerHTML = `<span class="v2-badge ${tone}">${esc(taxLabel('outcome', c.outcome))}</span>`;
+  els.drawerTitle.textContent = `${c.home_region || 'OCI'} · ${c.source_platform}`;
   els.drawerLink.href = c.source_url || '#';
-  els.drawerBody.innerHTML = `
-    <div class="detail-text"><strong>原帖摘要</strong>${esc(c.raw_summary)}</div>
-    <div class="detail-grid">
-      <div class="detail-box"><span>主区域</span><strong>${esc(c.home_region)}</strong></div>
-      <div class="detail-box"><span>代理情况</span><strong>${c.proxy_used === true ? `使用代理 (${esc(c.proxy_region)})` : c.proxy_used === false ? '未用代理 / 直连' : '未提及'}</strong></div>
-      <div class="detail-box"><span>网络 / IP 类型</span><strong>${esc(IP_LABEL[c.ip_type] || c.ip_type)}</strong></div>
-      <div class="detail-box"><span>卡种 / 品牌 / 发卡地</span><strong>${esc(CARD_LABEL[c.card_type] || c.card_type)} · ${esc(c.card_brand)} · ${esc(c.card_region)}</strong></div>
-      <div class="detail-box"><span>报错代码</span><strong>${esc(c.error_code)}</strong></div>
-      <div class="detail-box"><span>发布日期</span><strong>${esc(c.posted_at)}</strong></div>
-    </div>
-    <div class="detail-text"><strong>关键经验与避坑</strong>${esc(c.key_tips)}</div>
-    <div class="detail-text"><strong>预授权扣款说明</strong>${esc(c.preauth_note)}</div>
-    <div class="detail-text"><strong>邮箱 / 地址 / 手机填写细节</strong>${esc(c.info_fill_notes)}</div>
-    <div class="detail-text"><strong>ARM A1.Flex 开机与容量说明</strong>${esc(c.arm_a1_note)}</div>
-  `;
-  els.drawer.classList.add('is-open');
+
+  const rows = [
+    ['Posted', c.posted_at],
+    [t('dims').card_issuer, taxLabel('card_issuer', c.card_issuer)],
+    [t('dims').card_type, `${taxLabel('card_type', c.card_type)} / ${c.card_brand || '—'} (${c.card_region || '—'})`],
+    [t('dims').geo_match, taxLabel('geo_match', c.geo_match)],
+    [t('dims').ip_type, `${taxLabel('ip_type', c.ip_type)} (proxy: ${c.proxy_used === null ? '—' : String(c.proxy_used)})`],
+    [t('dims').email_type, taxLabel('email_type', c.email_type)],
+    ['Pre-Auth', `${taxLabel('preauth_status', c.preauth_status)} · ${c.preauth_note || '—'}`],
+    ['Failure Stage', `${taxLabel('failure_stage', c.failure_stage)} · ${c.error_code || '—'}`],
+    ['Summary', c.raw_summary],
+    ['Key Tips', c.key_tips],
+  ];
+
+  els.drawerBody.innerHTML = rows
+    .map(
+      ([k, v]) => `<div style="margin-bottom:12px">
+        <div class="v2-bar-sub" style="margin-bottom:2px">${esc(k)}</div>
+        <div style="font-size:13px;line-height:1.6">${esc(v)}</div>
+      </div>`
+    )
+    .join('');
+
   els.drawerBackdrop.classList.add('is-open');
+  els.drawer.classList.add('is-open');
 }
 
 function closeDrawer() {
-  els.drawer.classList.remove('is-open');
   els.drawerBackdrop.classList.remove('is-open');
+  els.drawer.classList.remove('is-open');
 }
 
 function showToast(msg) {
   els.toast.textContent = msg;
   els.toast.classList.add('is-visible');
-  clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => els.toast.classList.remove('is-visible'), 2000);
+  setTimeout(() => els.toast.classList.remove('is-visible'), 1800);
 }
 
-function resetFilters() {
-  state.filters = { outcome: 'all', region: 'all', card: 'all', network: 'all', window: 'all', search: '' };
-  els.fOutcome.value = 'all';
-  els.fRegion.value = 'all';
-  els.fCard.value = 'all';
-  els.fNetwork.value = 'all';
-  els.fWindow.value = 'all';
-  els.fSearch.value = '';
-  renderView();
+function renderActiveView() {
+  if (state.activeTab === 'overview') renderOverview();
+  else if (state.activeTab === 'reports') renderReports();
+  else renderCases();
 }
 
-function switchTab(nextTab) {
-  if (state.activeTab === nextTab) return;
-  const run = () => {
-    state.activeTab = nextTab;
-    els.tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === nextTab)));
-    renderView();
-  };
-  if (document.startViewTransition) document.startViewTransition(run);
-  else run();
+function renderAll() {
+  syncStaticChrome();
+  renderKPIs();
+  renderActiveView();
+  renderResources();
+  requestAnimationFrame(updateTabIndicator);
 }
 
-function syncThemeIcon() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  els.themeIcon.innerHTML = isDark ? ICON_SUN : ICON_MOON;
-  els.themeLabel.textContent = isDark ? '浅色' : '深色';
-}
-
-async function loadCases() {
-  const candidates = [
-    { url: '/api/cases', label: '/api/cases' },
-    { url: './data/cases.json', label: 'data/cases.json' },
-  ];
-  for (const cand of candidates) {
-    try {
-      const res = await fetch(cand.url, { headers: { accept: 'application/json' } });
-      if (!res.ok) continue;
-      const json = await res.json();
-      const arr = Array.isArray(json) ? json : Array.isArray(json.cases) ? json.cases : null;
-      if (arr !== null) {
-        state.realCases = arr;
-        state.dataSourceLabel = cand.label;
-        return;
-      }
-    } catch {}
+async function fetchJson(url, fallback) {
+  try {
+    const resp = await fetch(url, { cache: 'no-cache' });
+    if (!resp.ok) return fallback;
+    return await resp.json();
+  } catch {
+    return fallback;
   }
-  state.realCases = [];
-  state.dataSourceLabel = 'data/cases.json';
 }
 
-function bindEvents() {
-  els.tabs.forEach((tab) => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
-  window.addEventListener('resize', updateTabIndicator);
-
-  if (els.quickChecklistBtn) {
-    els.quickChecklistBtn.addEventListener('click', () => switchTab('playbook'));
-  }
-
-  els.themeToggle.addEventListener('click', () => {
-    const html = document.documentElement;
-    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', next);
-    try { localStorage.setItem('oft_theme', next); } catch {}
-    syncThemeIcon();
-    updateTabIndicator();
+async function init() {
+  els.langToggle.addEventListener('click', () => {
+    state.lang = state.lang === 'zh' ? 'en' : 'zh';
+    try { localStorage.setItem('oft_lang', state.lang); } catch {}
+    renderAll();
   });
 
-  els.fOutcome.addEventListener('change', (e) => { state.filters.outcome = e.target.value; renderView(); });
-  els.fRegion.addEventListener('change', (e) => { state.filters.region = e.target.value; renderView(); });
-  els.fCard.addEventListener('change', (e) => { state.filters.card = e.target.value; renderView(); });
-  els.fNetwork.addEventListener('change', (e) => { state.filters.network = e.target.value; renderView(); });
-  els.fWindow.addEventListener('change', (e) => { state.filters.window = e.target.value; renderView(); });
-  els.fSearch.addEventListener('input', (e) => { state.filters.search = e.target.value; renderView(); });
+  els.themeToggle.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('oft_theme', next); } catch {}
+    syncThemeUI();
+  });
+
+  els.tabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeTab = btn.dataset.tab;
+      els.tabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      updateTabIndicator();
+      renderActiveView();
+    });
+  });
 
   els.drawerClose.addEventListener('click', closeDrawer);
   els.drawerBackdrop.addEventListener('click', closeDrawer);
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
-
   els.copySourceBtn.addEventListener('click', async () => {
-    const url = state.selectedCase?.source_url;
-    if (!url) return;
+    if (!state.selectedCase?.source_url) return;
     try {
-      await navigator.clipboard.writeText(url);
-      els.copySourceBtn.classList.add('is-copied');
-      els.copySourceLabel.textContent = '已复制链接';
-      showToast('已复制原帖链接');
-      clearTimeout(els.copySourceBtn._timer);
-      els.copySourceBtn._timer = setTimeout(() => {
-        els.copySourceBtn.classList.remove('is-copied');
-        els.copySourceLabel.textContent = '复制原帖链接';
-      }, 1500);
-    } catch {
-      showToast('复制失败，请手动复制');
-    }
+      await navigator.clipboard.writeText(state.selectedCase.source_url);
+      showToast(t('copied'));
+    } catch {}
   });
+
+  window.addEventListener('resize', updateTabIndicator);
+
+  const [cases, insights, reports, taxonomy, resources] = await Promise.all([
+    fetchJson('./data/cases.json', []),
+    fetchJson('./data/insights.json', null),
+    fetchJson('./data/reports.json', []),
+    fetchJson('./data/taxonomy.json', {}),
+    fetchJson('./data/resources.json', { tools: [], guides: [] }),
+  ]);
+
+  state.cases = Array.isArray(cases) ? cases : [];
+  state.insights = insights;
+  state.reports = Array.isArray(reports) ? reports : [];
+  state.taxonomy = taxonomy || {};
+  state.resources = resources || { tools: [], guides: [] };
+
+  renderAll();
+  try {
+    await document.fonts.ready;
+    updateTabIndicator();
+  } catch {}
 }
 
-(async function init() {
-  syncThemeIcon();
-  bindEvents();
-  await loadCases();
-  syncRegionOptions();
-  renderView();
-  requestAnimationFrame(updateTabIndicator);
-  if (document.fonts?.ready) document.fonts.ready.then(updateTabIndicator).catch(() => {});
-})();
+init();
