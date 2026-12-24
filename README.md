@@ -1,70 +1,66 @@
-# Oracle Free Tracker（甲骨文永久免费过审情报与风控自检台）
+# Oracle Free Tracker（甲骨文免费账号过审记录看板）
 
-面向 **Cloudflare Workers / Pages Free** 的零爬虫、纯静态 + 轻量只读 API 过审情报与申请决策台。每日由定时监控任务检索公开社区新帖，经核验去重后直接提交到本仓库 `data/cases.json`，触发 Cloudflare 自动重新部署。
+面向 **Cloudflare Workers Free** 的纯静态前端 + 单一 Cron/KV 轻量采集 + 离线统计看板。整理 NodeSeek、Linux.do、NodeLoc、V2EX、LowEndTalk 与 Oracle 官方社区的真实注册反馈，追踪近期风控松紧、过审规律变化以及官方事件影响。
 
-## 核心功能
+## 核心功能（V2.2）
 
-- **胜率分析**：提供「卡种 × 网络」过审胜率矩阵、语义化结果分布环形图、各主区域过审胜率排行与自动决策结论，直观定位高胜率组合与 ABC 雷区。
-- **案例库**：支持关键词搜索、多维筛选胶囊（一键移除/清空）、按时间/过审/拒审排序，点击滑出详情抽屉查看完整字段并一键复制原帖链接。
-- **申请自检 & 排错**：即使真实案例库尚为空集也能即刻使用——包含带实时风险评分的 8 项「申请前风控自检清单」与高频报错（`ABC` / `Transaction Error` / `ARM A1.Flex`）排错手册。
-
-## 所用 `transitions.dev` 免费动效模板说明
-
-本看板直接复用开源仓库 [`Jakubantalik/transitions.dev`](https://github.com/Jakubantalik/transitions.dev) 的免费 `_root.css` 动效 tokens 与以下免费 CSS 过渡模式（未引入任何 Pro 付费模块，并保留 `@media (prefers-reduced-motion: reduce)` 无障碍保护）：
-
-- `_root.css`：统一时长（`--duration-*`）、缓动曲线（`--ease-smooth-out` / `--ease-bounce`）、位移、缩放与模糊 tokens
-- `#15 Shimmer text`：空库等待采集状态的柔和高光扫掠
-- `#16 Tabs sliding`：胜率分析 / 案例库 / 申请自检平滑滑动标签指示器
-- `#21 Accordion expand`：高频报错与排错手册 `grid-template-rows` 平滑展开与箭头翻转
-- `#22 Toast open / close`：底部复制成功轻提示（位移动效 + 轻微模糊缩放）
-- `#25 Checkbox check`：申请前风控自检清单 SVG 勾选路径描边动画
-- `#27 Toggle`：演示样本预览弹簧开关
-- `#35 Donut chart`：结果语义分布 SVG 圆环动画
-- `#36 Number subtle change`：KPI 指标与自检准备度分数更新时的微抬轻模糊过渡
-- `#39 Button press and hover`：按钮按压缩放微交互
-- `#41 Focus ring`：键盘无障碍聚焦环
-- `#44 Drawer sheet`：右侧案例详情抽屉非对称滑入滑出（400ms / 250ms）
-- `#45 Progress bar`：主区域胜率排行与自检准备度进度条动画
-- `#47 Chip add and remove`：生效筛选条件胶囊入场与移除
-- `#48 List row enter and exit`：案例卡片交错入场
-- `#53 Copy to clipboard`：复制原帖链接按钮图标跨模糊切换为对勾状态
+- **总览（Overview）**：
+  - **核心指标与最新实测动态**：展示社区样本量、90 天衰减通过率、近期风控体感（偏松 / 常态 / 偏紧）、热门过审地区及最新 5 条实测记录。
+  - **常见规律实测对照**：同时对比全量与近 60 天社区实测（失败后冷却、本地直连 vs 代理、三地一致、直连信用卡 vs 借记卡、首次 vs 多次重试），自动标记近期是否依然吻合；附带 **北京时间 4 大时段通过率**（仅计实时发帖样本），并将历史 268 例实测中未见明显差别的 6 项常见说法折叠收起。
+  - **多维拆解与走势**：发卡行、卡种与热门卡产品（如招行全币种、中行 2233、汇丰香港蓝狮子）、过审热门地区（仅展示过审数以避免披露偏差）、每周过审率折线与 Oracle 官方动态锚点，以及预授权与失败卡点分布。
+- **周/月复盘（Reports）**：
+  - **月度走势 × Oracle 官方动态**：按月展示过审波段与同期财报/政策节点（点击查看事件前后 ±14 天过审偏移）。
+  - **周报与月报归档**：基于 `data/reports.json` 呈现中英双语复盘与关联事件标签。
+- **全部案例（Cases）**：
+  - 支持关键词搜索、结果/地区/发卡行/三地一致/预授权/时间窗口筛选，以及「直连+实体卡」「信息较完整」快捷开关；点击任意记录滑出右侧详情抽屉查看完整字段与原帖直达链接。
+- **双语与视觉**：自动识别浏览器语言（`zh` / `en`）并支持手动切换、浅色/深色主题切换；沿用开源 [`transitions.dev`](https://github.com/Jakubantalik/transitions.dev) 极简工作室风格与免费动效（含 `prefers-reduced-motion` 无障碍支持）。
 
 ## 目录结构
 
 ```text
 oracle-free-tracker/
+├── config/
+│   ├── keywords.json          # 中英文正/负动作词、口语词与噪声排除词（Worker 与同步共用）
+│   ├── taxonomy.json          # 双语枚举标签与发卡行/邮箱别名归一词典
+│   └── resources.json         # 页脚 3 条精选实用工具与攻略外链
 ├── data/
-│   ├── cases.json         # 真实案例唯一数据源（初始化为 []，严禁虚构）
-│   └── schema.json        # JSON Schema 校验规范
+│   ├── cases.json             # 真实一手案例唯一数据源（含完整 ISO 时间戳，严禁虚构）
+│   ├── events.json            # Oracle 官方财报与 Always Free 政策事件表
+│   ├── reports.json           # 中英双语周报/月报复盘归档
+│   └── schema.json            # V2.2 JSON Schema 校验规范
 ├── docs/
-│   └── DATA_SCHEMA.md     # 字段定义与双层关键词矩阵
+│   ├── DATA_SCHEMA.md         # V2.2 字段定义、统计口径与关键词矩阵
+│   └── DESIGN_V2.md           # V2 / V2.2 架构与演进设计文档
 ├── scripts/
-│   └── sync-data.mjs      # 校验 data/cases.json 并同步到 public/data/
+│   ├── sync-data.mjs          # 校验与词典归一 data/*.json 并同步至 public/data/
+│   └── build-insights.mjs     # 离线统计引擎，输出 public/data/insights.json
 ├── src/
-│   └── worker.js          # Cloudflare Worker 入口（静态资源 + /api/cases 只读接口 + D1 预留桩）
+│   └── worker.js              # Cloudflare Worker（静态托管 + /api/health /api/cases /api/inbox + 单一 Cron）
 ├── public/
-│   ├── index.html         # 看板入口页面
-│   ├── data/              # 构建时由 data/ 同步生成（亦随仓提交便于零构建部署）
-│   ├── styles/
-│   │   ├── transitions.css
-│   │   └── app.css
-│   └── js/
-│       └── app.js
+│   ├── index.html
+│   ├── data/                  # 由 npm run build 同步生成
+│   ├── styles/                # transitions.css / app.css / v2.css 等
+│   └── js/                    # app.js / studio-motion.js
 ├── wrangler.toml
 └── package.json
 ```
 
-## 2 步部署到 Cloudflare Workers / Pages（Free）
+## 本地校验与构建
 
-### 方式 A：Cloudflare Workers Builds（推荐，直接支持 `/api/cases` + 静态资源）
-1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → 选择连接 GitHub 私有仓库 `ac88679/oracle-free-tracker`（分支 `main`）。
-2. Build command 填 `npm run build`（可留空，Worker 已直接 `import` 仓库内 `data/cases.json`），Deploy command 填 `npx wrangler deploy`，保存部署即可。
+```bash
+# 1. 校验并同步 data/*.json、config/*.json 到 public/data/，并离线计算 insights.json
+npm run build
 
-### 方式 B：Cloudflare Pages（纯静态）
-1. 在 **Workers & Pages** → **Pages** → **Connect to Git** 选择 `ac88679/oracle-free-tracker`。
-2. Build command 填 `npm run build`，Build output directory 填 `public`，点击部署即可。
+# 2. 仅校验数据结构、离线统计与 JS 语法（不写文件）
+npm run check
 
-## 双层监控关键词矩阵
+# 3. 本地 Cloudflare Worker 预览
+npm run dev
+```
 
-- **实体 / 别称层**：`Oracle`、`OCI`、`Oracle Cloud`、`甲骨文`、`龟壳`、`乌龟壳`、`Always Free`、`Free Tier`、`A1.Flex`、`PAYG`
-- **动作 / 结果层**：`过审`、`通过`、`下号`、`撬开`、`开出`、`上车`、`升级号`、`二验`、`ABC`、`预付卡`、`虚拟卡`、`外币卡`、`approved`、`succeeded`、`signed up`、`upgraded`、`prepaid`、`virtual card`
+## 部署到 Cloudflare Workers（Free）
+
+1. 在 Cloudflare Dashboard → **Workers & Pages** → 连接本仓库（分支 `main`）。
+2. Build command 填 `npm run build`，Deploy command 填 `npx wrangler deploy`。
+3. 在 Worker Settings 中确认绑定 KV 命名空间 `INBOX_KV`（见 `wrangler.toml`），并按需配置加密 Secret `EXA_API_KEY`（用于每日 06:00 UTC 抓取 Oracle 官方外部动态）。
+   - 单一 Cron Trigger `*/30 * * * *` 仅占 Cloudflare Free 账号 5 个名额中的 1 个；Worker 不持有 GitHub Token，仅通过 `/api/inbox` 向外部同步任务提供候选流。

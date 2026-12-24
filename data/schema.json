@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/ac88679/oracle-free-tracker/data/schema.json",
-  "title": "Oracle Cloud Free Tier Case Record (V2)",
+  "title": "Oracle Cloud Free Tier Case Record (V2.2)",
   "type": "array",
   "items": {
     "type": "object",
@@ -29,9 +29,9 @@
     "additionalProperties": false,
     "properties": {
       "id": { "type": "string", "description": "基于 source_url 生成的唯一去重键（多轮尝试支持 #1/#2 后缀）" },
-      "source_platform": { "type": "string", "description": "来源平台，如 reddit / nodeseek / linuxdo / oracle_community / lowendtalk / v2ex / juejin" },
+      "source_platform": { "type": "string", "description": "来源平台，如 reddit / nodeseek / linuxdo / nodeloc / oracle_community / lowendtalk / lowendspirit / v2ex / juejin" },
       "source_url": { "type": "string", "format": "uri", "description": "原帖直达链接（必须真实可验证）" },
-      "posted_at": { "type": "string", "description": "原帖发布时间（ISO-8601 或 YYYY-MM-DD）" },
+      "posted_at": { "type": "string", "description": "原帖发布时间（优先完整 ISO-8601 含时分秒与时区，兼容 YYYY-MM-DD）" },
       "collected_at": { "type": "string", "description": "监控采集入库时间（ISO-8601）" },
       "outcome": { "type": "string", "enum": ["approved", "rejected", "upgraded_payg", "unknown"] },
       "home_region": { "type": "string", "description": "主区域（如 Singapore / Tokyo / Osaka / Seoul / San Jose / Phoenix / Ashburn / Frankfurt / unknown）" },
@@ -39,20 +39,24 @@
       "proxy_region": { "type": "string", "description": "代理出口地区（未提及为 unknown）" },
       "ip_type": { "type": "string", "enum": ["residential", "datacenter", "mobile", "direct", "unknown"] },
       "card_type": { "type": "string", "enum": ["credit", "debit", "prepaid", "virtual", "unknown"] },
-      "card_brand": { "type": "string", "description": "卡组织（如 Visa / Mastercard / Amex / UnionPay / unknown）" },
+      "card_brand": { "type": "string", "description": "卡组织（如 Visa / Mastercard / Amex / UnionPay / JCB / unknown）" },
       "card_region": { "type": "string", "description": "发卡国家/地区（如 CN / US / HK / SG / JP / UK / unknown）" },
       "preauth_note": { "type": "string", "description": "预授权扣款说明（如 1.38 SGD / 1 USD 秒退，未提及填 '未提'）" },
       "info_fill_notes": { "type": "string", "description": "邮箱、地址、手机号、姓名等填写细节（未提及填 '未提'）" },
-      "error_code": { "type": "string", "description": "报错代码或提示（如 ABC / Transaction Error / 无，未提及填 '未提'）" },
+      "error_code": { "type": "string", "description": "报错代码或提示（如 ABC / transaction_declined / multi_account / 无，未提及填 '未提'）" },
       "arm_a1_note": { "type": "string", "description": "ARM A1.Flex 开机/抢机/配额说明（未提及填 '未提'）" },
       "key_tips": { "type": "string", "description": "关键经验与避坑提示" },
       "raw_summary": { "type": "string", "description": "忠实于原帖的中文摘要" },
       "geo_match": { "type": "string", "enum": ["full_match", "partial", "mismatch", "unknown"], "description": "IP 归属地、账单地址与发卡行国家一致性" },
       "card_issuer": { "type": "string", "description": "发卡行标准码（按 config/taxonomy.json 归一，未提及为 unknown）" },
+      "card_product": { "type": "string", "description": "高频或特殊卡产品标识（如 boc_2233 / cmb_allcurrency / hsbc_hk_blue / boc_monet / unknown）" },
       "email_type": { "type": "string", "enum": ["qq", "163", "gmail", "outlook", "icloud", "custom", "edu", "other", "unknown"], "description": "注册邮箱类型" },
       "preauth_status": { "type": "string", "enum": ["passed_refunded", "charged_then_abc", "no_charge_abc", "bank_declined", "unknown"], "description": "预授权扣款与风控状态" },
       "failure_stage": { "type": "string", "enum": ["none", "email_or_form", "card_verify", "final_abc", "unknown"], "description": "失败阶段定位" },
-      "completeness": { "type": "integer", "minimum": 0, "maximum": 7, "description": "构建脚本自动计算的关键字段完整度（0–7）" }
+      "attempt_bucket": { "type": "string", "enum": ["first", "2_to_3", "4_plus", "multiple_unspecified", "unknown"], "description": "申请/重试次数分档（首次 / 2-3次 / 4次以上 / 多次未明 / 未提）" },
+      "cooldown_mentioned": { "type": "string", "enum": ["none_rapid", "within_24h", "1_to_3d", "4_to_7d", "over_7d", "unknown"], "description": "重试冷却间隔（连续重试 / 24小时内 / 1-3天 / 4-7天 / 7天以上 / 未提）" },
+      "is_realtime_post": { "type": ["boolean", "null"], "description": "是否刚操作完实时发帖（true 实时 / false 事后回顾 / null 无法判断）" },
+      "completeness": { "type": "integer", "minimum": 0, "maximum": 9, "description": "构建脚本自动计算的关键字段完整度（0–9）" }
     }
   }
 }
