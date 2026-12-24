@@ -31,8 +31,9 @@ const I18N = {
     confHigh: '高置信',
     confMedium: '中置信',
     confLow: '低置信',
-    noGolden: '暂无满足样本量门槛的显著黄金组合，等待更多有效案例入库。',
-    noRisk: '暂无满足样本量门槛的高雷区组合。',
+    confPending: '待积累',
+    noGolden: '等待更多高于均值且样本量 ≥2 的组合入库',
+    noRisk: '暂无触发高雷区阈值的组合',
     trendTitle: '过审率周度走势 × 外部事件锚点',
     trendSub: '仅统计首次注册（approved / rejected），已隔离升级 PAYG',
     noTrend: '暂无足够带日期的初审案例绘制周度走势图。',
@@ -48,7 +49,7 @@ const I18N = {
     periodWaiting: (span, req) => `当前数据时间跨度 ${span} 天（需满 ${req} 天且达有效样本门槛后激活卡方检验）`,
     periodReady: (span) => `已满足 ${span} 天跨度，以下为各日历窗口历史过审率对比`,
     reportsTitle: '周报 / 月报深度复盘归档',
-    noReports: '暂无已发布的周报或月报。部署完成并启用周/月复盘任务后，这里将自动呈现中英双语深度分析归档。',
+    noReports: '暂无已发布的周报或月报。周/月复盘任务运行后将自动呈现中英双语深度分析归档。',
     searchPlaceholder: '搜索区域、发卡行、报错码 ABC、关键词…',
     allOutcome: '全部结果',
     allRegion: '全部主区域',
@@ -62,10 +63,6 @@ const I18N = {
     cleanOnly: '仅看干净资料',
     highComp: '高完整度 ≥5',
     noCasesMatch: '没有符合当前筛选条件的真实案例。',
-    resourcesTitle: '实用工具 & 社区高质量攻略',
-    resourcesSub: '配置文件驱动（config/resources.json），方便注册前检测环境与查阅实测经验',
-    toolsLabel: '实用检测工具',
-    guidesLabel: '精选社区攻略',
     drawerTitle: '案例详情',
     drawerClose: '关闭',
     copyLink: '复制原帖链接',
@@ -122,8 +119,9 @@ const I18N = {
     confHigh: 'High Conf.',
     confMedium: 'Med Conf.',
     confLow: 'Low Conf.',
-    noGolden: 'No statistically distinct golden combo yet—waiting for more verified cases.',
-    noRisk: 'No high-risk combo threshold triggered yet.',
+    confPending: 'Pending',
+    noGolden: 'Waiting for above-baseline combos (n ≥ 2)',
+    noRisk: 'No high-risk combo triggered yet',
     trendTitle: 'Weekly Approval Trend × External Events',
     trendSub: 'Initial signups only (approved / rejected); PAYG upgrades isolated',
     noTrend: 'Not enough dated initial signup cases yet to plot a weekly trend.',
@@ -153,10 +151,6 @@ const I18N = {
     cleanOnly: 'Clean Profile Only',
     highComp: 'Completeness ≥5',
     noCasesMatch: 'No verified cases match the current filters.',
-    resourcesTitle: 'Curated Tools & Community Guides',
-    resourcesSub: 'Powered by config/resources.json for quick pre-signup checks and real community guides',
-    toolsLabel: 'Practical Tools',
-    guidesLabel: 'Community Guides',
     drawerTitle: 'Case Details',
     drawerClose: 'Close',
     copyLink: 'Copy Source URL',
@@ -205,7 +199,7 @@ const state = {
   insights: null,
   reports: [],
   taxonomy: {},
-  resources: { tools: [], guides: [] },
+  resources: { items: [] },
   selectedEventId: null,
   selectedCase: null,
   filters: {
@@ -466,12 +460,17 @@ function renderTrendSvg(trend, events) {
   `;
 }
 
-function renderComboCard(combo, kind) {
+function renderComboCard(combo, kind, slotLabel) {
   const isRisk = kind === 'risk';
+  const dotCls = isRisk ? 'bad' : 'good';
   if (!combo) {
-    return `<div class="v2-combo-card ${isRisk ? 'is-risk' : 'is-golden'}">
-      <div class="v2-combo-head"><span class="v2-badge ${isRisk ? 'bad' : 'good'}">${esc(isRisk ? t('riskTag') : t('goldenTag'))}</span></div>
-      <div class="v2-empty" style="margin:auto 0">${esc(isRisk ? t('noRisk') : t('noGolden'))}</div>
+    return `<div class="v2-combo-card">
+      <div class="v2-combo-head">
+        <span class="v2-combo-kicker"><span class="v2-signal-dot ${dotCls}"></span>${esc(slotLabel)}</span>
+        <span class="v2-badge">${esc(t('confPending'))}</span>
+      </div>
+      <div class="v2-combo-rate is-muted">—</div>
+      <div class="v2-combo-foot">${esc(isRisk ? t('noRisk') : t('noGolden'))}</div>
     </div>`;
   }
   const dimsHtml = Object.entries(combo.dims || {})
@@ -479,14 +478,14 @@ function renderComboCard(combo, kind) {
     .join('');
 
   return `
-    <div class="v2-combo-card ${isRisk ? 'is-risk' : 'is-golden'} ${combo.confidence === 'low' ? 'is-low-conf' : ''}">
+    <div class="v2-combo-card ${combo.confidence === 'low' ? 'is-low-conf' : ''}">
       <div class="v2-combo-head">
-        <span class="v2-badge ${isRisk ? 'bad' : 'good'}">${esc(isRisk ? t('riskTag') : t('goldenTag'))}</span>
+        <span class="v2-combo-kicker"><span class="v2-signal-dot ${dotCls}"></span>${esc(slotLabel)}</span>
         ${confBadge(combo.confidence)}
       </div>
-      <div class="v2-combo-rate" style="color:${isRisk ? 'var(--bad)' : 'var(--good)'}">${fmtPct(combo.bayes_rate)}</div>
+      <div class="v2-combo-rate ${isRisk ? 'is-bad' : 'is-good'}">${fmtPct(combo.bayes_rate)}</div>
       <div class="v2-combo-dims">${dimsHtml}</div>
-      <div class="v2-combo-foot">n=${combo.n} · raw ${fmtPct(combo.raw_rate)} · lift ${combo.lift >= 0 ? '+' : ''}${Math.round(combo.lift * 100)}%</div>
+      <div class="v2-combo-foot is-mono">n=${combo.n} · raw ${fmtPct(combo.raw_rate)} · lift ${combo.lift >= 0 ? '+' : ''}${Math.round(combo.lift * 100)}%</div>
     </div>
   `;
 }
@@ -566,9 +565,9 @@ function renderOverview() {
   els.viewContainer.innerHTML = `
     ${bannerHtml}
     <section class="v2-trio-grid">
-      ${renderComboCard(golden[0], 'golden')}
-      ${renderComboCard(golden[1], 'golden')}
-      ${renderComboCard(risks[0], 'risk')}
+      ${renderComboCard(golden[0], 'golden', `01 · ${t('goldenTag')}`)}
+      ${renderComboCard(golden[1], 'golden', `02 · ${t('goldenTag')}`)}
+      ${renderComboCard(risks[0], 'risk', `03 · ${t('riskTag')}`)}
     </section>
 
     <section class="panel">
@@ -621,7 +620,7 @@ function renderReports() {
   const bucketKeys = ['month_start', 'month_mid', 'month_end', 'weekday', 'weekend'];
 
   const periodHtml = `
-    <section class="panel" style="margin-bottom:18px">
+    <section class="panel" style="margin-bottom:16px">
       <div class="panel-header">
         <div>
           <h2 class="panel-title">${esc(t('periodTitle'))}</h2>
@@ -814,30 +813,29 @@ function renderCases() {
 }
 
 function renderResources() {
-  const tools = state.resources.tools || [];
-  const guides = state.resources.guides || [];
-  const all = [...tools, ...guides];
-  if (all.length === 0) {
+  const items = Array.isArray(state.resources.items)
+    ? state.resources.items
+    : [...(state.resources.tools || []), ...(state.resources.guides || [])];
+  if (items.length === 0) {
     els.resourcesSection.hidden = true;
     return;
   }
   els.resourcesSection.hidden = false;
   els.resourcesSection.innerHTML = `
-    <div class="v2-res-head">
-      <h2>${esc(t('resourcesTitle'))}</h2>
-      <span class="v2-bar-sub">${esc(t('resourcesSub'))}</span>
-    </div>
-    <div class="v2-res-grid">
-      ${all
-        .map(
-          (item) => `<a class="v2-res-card" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
-            <div class="v2-res-card-top">
-              <span>${esc(state.lang === 'zh' ? item.name_zh : item.name_en)}</span>
-              <span class="v2-badge">${esc(state.lang === 'zh' ? item.tag_zh : item.tag_en)}</span>
-            </div>
-            <p>${esc(state.lang === 'zh' ? item.desc_zh : item.desc_en)}</p>
-          </a>`
-        )
+    <div class="v2-res-strip">
+      ${items
+        .slice(0, 3)
+        .map((item) => {
+          const name = state.lang === 'zh' ? item.name_zh : item.name_en;
+          const tag = state.lang === 'zh' ? item.tag_zh : item.tag_en;
+          return `<a class="v2-res-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" title="${esc(name)}">
+            <span class="v2-res-link-body">
+              <span class="v2-res-link-tag">${esc(tag)}</span>
+              <span class="v2-res-link-title">${esc(name)}</span>
+            </span>
+            <span class="v2-res-arrow" aria-hidden="true">↗</span>
+          </a>`;
+        })
         .join('')}
     </div>
   `;
@@ -951,14 +949,14 @@ async function init() {
     fetchJson('./data/insights.json', null),
     fetchJson('./data/reports.json', []),
     fetchJson('./data/taxonomy.json', {}),
-    fetchJson('./data/resources.json', { tools: [], guides: [] }),
+    fetchJson('./data/resources.json', { items: [] }),
   ]);
 
   state.cases = Array.isArray(cases) ? cases : [];
   state.insights = insights;
   state.reports = Array.isArray(reports) ? reports : [];
   state.taxonomy = taxonomy || {};
-  state.resources = resources || { tools: [], guides: [] };
+  state.resources = resources || { items: [] };
 
   renderAll();
   try {
