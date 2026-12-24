@@ -48,7 +48,7 @@ const I18N = {
     comboRawRate: (app, n, pct) => `${app}/${n} 通过（${pct}）`,
     comboFoot: (lift) => `相对均值 ${lift >= 0 ? '+' : ''}${lift}% · 仅供参考`,
     trendTitle: '每周过审率走势',
-    trendSub: '仅统计首次注册（通过 / 被拒），不包含升级 PAYG',
+    trendSub: '统计明确通过或被拒的注册实测记录',
     noTrend: '带日期的首次注册记录还不够，暂无法绘制走势图。',
     cleanTitle: '资料干净时的差异因素',
     cleanSubStrict: '直连 + 三地一致 + 实体卡样本对比',
@@ -83,7 +83,7 @@ const I18N = {
     copied: '已复制链接',
     openSource: '查看原帖',
     footerData: '数据整理自公开社区实测帖，仅供参考',
-    paygNote: (app, rej, payg) => (payg > 0 ? `${app} 过 · ${rej} 拒（另含 ${payg} 条升级）` : `${app} 过 · ${rej} 拒`),
+    passRejectNote: (app, rej) => `${app} 过 · ${rej} 拒`,
     statusSynced: (n) => `已收录 ${n} 条实测`,
     statusEmpty: '暂无记录',
     buckets: {
@@ -158,7 +158,7 @@ const I18N = {
     comboRawRate: (app, n, pct) => `${app}/${n} passed (${pct})`,
     comboFoot: (lift) => `${lift >= 0 ? '+' : ''}${lift}% vs avg · reference only`,
     trendTitle: 'Weekly Pass Rate',
-    trendSub: 'Initial signups only (approved / rejected), excluding PAYG upgrades',
+    trendSub: 'All signup reports with a confirmed pass or reject outcome',
     noTrend: 'Not enough dated initial signup reports yet to plot a weekly trend.',
     cleanTitle: 'What Matters on Clean Profiles',
     cleanSubStrict: 'Direct IP + full geo match + physical card',
@@ -193,7 +193,7 @@ const I18N = {
     copied: 'Link copied',
     openSource: 'Open Post',
     footerData: 'Compiled from public community reports · for reference only',
-    paygNote: (app, rej, payg) => (payg > 0 ? `${app} pass · ${rej} reject (+${payg} PAYG)` : `${app} pass · ${rej} reject`),
+    passRejectNote: (app, rej) => `${app} pass · ${rej} reject`,
     statusSynced: (n) => `${n} reports logged`,
     statusEmpty: 'No reports yet',
     buckets: {
@@ -330,6 +330,10 @@ function fmtPct(rate) {
   return `${Math.round(rate * 100)}%`;
 }
 
+function isPassed(c) {
+  return c && (c.outcome === 'approved' || c.outcome === 'upgraded_payg');
+}
+
 function taxLabel(field, value) {
   if (!value || value === 'unknown') return state.lang === 'zh' ? '未说明' : 'Unknown';
   const sec = state.taxonomy[field];
@@ -414,7 +418,7 @@ function renderKPIs() {
 
   els.kpiTotal.textContent = String(counts.initial_signup_cases);
   els.kpiRecentTag.textContent = t('recentTag')(radar.recent_14d_n);
-  els.kpiTotalSub.textContent = t('paygNote')(counts.approved, counts.rejected, counts.upgraded_payg);
+  els.kpiTotalSub.textContent = t('passRejectNote')(counts.approved, counts.rejected);
 
   els.kpiPassRate.textContent = counts.initial_signup_cases ? fmtPct(combos.global_weighted_rate) : '—';
   els.kpiPassSub.textContent =
@@ -428,7 +432,7 @@ function renderKPIs() {
   // KPI 4: Top approved home_region from actual cases
   const regionMap = new Map();
   for (const c of state.cases) {
-    if (c.outcome === 'approved' && c.home_region && c.home_region !== 'unknown') {
+    if (isPassed(c) && c.home_region && c.home_region !== 'unknown') {
       regionMap.set(c.home_region, (regionMap.get(c.home_region) || 0) + 1);
     }
   }
@@ -449,7 +453,7 @@ function aggregateDimension(cases, getKey, getLabel) {
     if (!key || key === 'unknown') continue;
     const cur = map.get(key) || { key, label: getLabel(key), total: 0, approved: 0 };
     cur.total += 1;
-    if (c.outcome === 'approved') cur.approved += 1;
+    if (isPassed(c)) cur.approved += 1;
     map.set(key, cur);
   }
   return [...map.values()]
@@ -596,7 +600,7 @@ function renderComboCard(combo, kind) {
 function renderOverview() {
   const ins = state.insights;
   const counts = ins?.counts || { initial_signup_cases: 0, cold_start_target: 30, approved: 0, rejected: 0 };
-  const initialCases = state.cases.filter((c) => c.outcome === 'approved' || c.outcome === 'rejected');
+  const initialCases = state.cases.filter((c) => isPassed(c) || c.outcome === 'rejected');
 
   // 1. Recent live cases (top 5)
   const latestCases = [...state.cases]
@@ -616,7 +620,7 @@ function renderOverview() {
           <div class="v2-feed-list">
             ${latestCases
               .map((c) => {
-                const tone = c.outcome === 'approved' ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
+                const tone = isPassed(c) ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
                 const extraTags = [
                   c.home_region && c.home_region !== 'unknown' ? c.home_region : null,
                   c.card_type && c.card_type !== 'unknown' ? taxLabel('card_type', c.card_type) : null,
@@ -843,7 +847,7 @@ function getFilteredCases() {
   const now = Date.now();
   return state.cases
     .filter((c) => {
-      if (f.outcome !== 'all' && c.outcome !== f.outcome) return false;
+      if (f.outcome !== 'all' && (f.outcome === 'approved' ? !isPassed(c) : c.outcome !== f.outcome)) return false;
       if (f.region !== 'all' && c.home_region !== f.region) return false;
       if (f.issuer !== 'all' && (c.card_issuer || 'unknown') !== f.issuer) return false;
       if (f.geo !== 'all' && (c.geo_match || 'unknown') !== f.geo) return false;
@@ -922,7 +926,7 @@ function renderCases() {
           ? `<div class="v2-empty">${esc(t('noCasesMatch'))}</div>`
           : filtered
               .map((c) => {
-                const badgeTone = c.outcome === 'approved' ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
+                const badgeTone = isPassed(c) ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
                 return `<article class="v2-case-row" data-case-id="${esc(c.id)}">
                   <div class="v2-case-top">
                     <div class="v2-case-tags">
@@ -1009,7 +1013,7 @@ function renderResources() {
 
 function openDrawer(c) {
   state.selectedCase = c;
-  const tone = c.outcome === 'approved' ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
+  const tone = isPassed(c) ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
   els.drawerBadge.innerHTML = `<span class="v2-badge ${tone}">${esc(taxLabel('outcome', c.outcome))}</span>`;
   els.drawerTitle.textContent = `${c.home_region && c.home_region !== 'unknown' ? c.home_region : 'OCI'} · ${c.source_platform}`;
   els.drawerLink.href = c.source_url || '#';
@@ -1121,6 +1125,8 @@ async function init() {
   state.resources = resources || { items: [] };
 
   renderAll();
+  window.__oftInitialRendered = true;
+  window.dispatchEvent(new CustomEvent('oft:rendered'));
   try {
     await document.fonts.ready;
     updateTabIndicator();
