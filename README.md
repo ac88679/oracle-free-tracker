@@ -1,4 +1,4 @@
-# Oracle Free Tracker（甲骨文免费账号过审记录看板）
+# NoABC · 今天龟壳好撬吗？（Oracle Free Tracker）
 
 面向 **Cloudflare Workers Free** 的纯静态前端 + 单一 Cron/KV 轻量采集 + 离线统计看板。整理 NodeSeek、Linux.do、NodeLoc、V2EX、LowEndTalk 与 Oracle 官方社区的真实注册反馈，追踪近期风控松紧、过审规律变化以及官方事件影响。
 
