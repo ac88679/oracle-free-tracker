@@ -1,6 +1,6 @@
 /* ============================================================
-   Oracle Free Tracker V2 — Bilingual Analytics & Curated Links
-   Strictly aligned with transitions.dev monochrome studio aesthetic
+   Oracle Free Tracker V2 — Studio Monochrome Styles
+   Aligned with transitions.dev minimalist aesthetic
    ============================================================ */
 
 .btn-lang {
@@ -53,69 +53,115 @@
   color: var(--text);
 }
 
-/* Cold-Start / Outlook Banner */
-.v2-banner {
+/* Section spacing & action link */
+.v2-section {
+  margin-bottom: 16px;
+}
+.v2-link-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--card-border-strong);
+  background: var(--stage-bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.v2-link-action:hover {
+  background: var(--chip-bg-hover);
+}
+
+/* Recent Live Feed on Overview */
+.v2-feed-list {
+  display: flex;
+  flex-direction: column;
+  divide-y: 1px solid var(--card-border);
+}
+.v2-feed-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  margin: 0 -14px;
+  border-radius: var(--radius-md);
+  border-top: 1px solid var(--card-border);
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.v2-feed-item:first-child {
+  border-top: none;
+  padding-top: 4px;
+}
+.v2-feed-item:hover {
+  background: var(--stage-bg);
+}
+.v2-feed-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+.v2-feed-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.v2-feed-summary {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.v2-feed-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* 3-Column Breakdown Grid (Region / Card / Network) */
+.v2-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-  padding: 15px 18px;
   margin-bottom: 16px;
+}
+.v2-mini-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
   border-radius: var(--radius-lg);
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
 }
-.v2-banner-main {
+.v2-mini-head {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1 1 320px;
-}
-.v2-banner-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--label-mono);
-}
-.v2-banner-text {
-  font-size: 13px;
-  color: var(--text-muted);
-  line-height: 1.55;
-}
-.v2-progress-wrap {
-  min-width: 190px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.v2-progress-meta {
-  display: flex;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 8px;
+}
+.v2-mini-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.v2-mini-sub {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--text-muted);
-}
-.v2-progress-track {
-  height: 5px;
-  border-radius: var(--radius-pill);
-  background: var(--stage-bg);
-  border: 1px solid var(--stage-border);
-  overflow: hidden;
-}
-.v2-progress-fill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--ink-primary);
-  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--text-faint);
 }
 
-/* 3-Card Golden Combos + High-Risk Minefield (transitions.dev studio KPI grammar) */
+/* Dynamic Combo Cards (only rendered when real combos exist) */
 .v2-trio-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
   margin-bottom: 16px;
 }
@@ -134,9 +180,6 @@
 .v2-combo-card:hover {
   border-color: var(--card-border-strong);
   transform: translateY(-1px);
-}
-.v2-combo-card.is-low-conf {
-  opacity: 0.82;
 }
 .v2-combo-head {
   display: flex;
@@ -193,16 +236,12 @@
   border-color: var(--warn-border);
 }
 .v2-combo-rate {
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--text);
-}
-.v2-combo-rate.is-muted {
-  color: var(--text-faint);
-  font-weight: 500;
 }
 .v2-combo-rate.is-good {
   color: var(--good);
@@ -234,6 +273,22 @@
   font-size: 11px;
 }
 
+/* Quiet sample-accumulation note */
+.v2-quiet-note {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 /* SVG Trend + Event Chart */
 .v2-chart-wrap {
   position: relative;
@@ -244,7 +299,7 @@
 .v2-trend-svg {
   width: 100%;
   min-width: 520px;
-  height: 210px;
+  height: 200px;
   display: block;
 }
 .v2-event-list {
@@ -278,17 +333,17 @@
   line-height: 1.6;
 }
 
-/* 2-Column Diagnostics (IV + Pre-Auth Funnel) */
+/* 2-Column Conditional Diagnostics */
 .v2-two-col {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 14px;
   margin-top: 16px;
 }
 .v2-bar-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 .v2-bar-row {
   display: flex;
@@ -302,13 +357,21 @@
   font-size: 13px;
   gap: 8px;
 }
+.v2-bar-name {
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .v2-bar-sub {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-muted);
+  flex-shrink: 0;
 }
 .v2-bar-track {
-  height: 7px;
+  height: 6px;
   border-radius: var(--radius-pill);
   background: var(--stage-bg);
   border: 1px solid var(--stage-border);
@@ -366,7 +429,7 @@
   color: var(--text-muted);
 }
 
-/* Cases Tab V2 Filters & Quick Toggles */
+/* Cases Tab Filters & List */
 .v2-case-filters {
   display: flex;
   flex-direction: column;
@@ -522,7 +585,7 @@
 }
 
 .v2-empty {
-  padding: 20px 16px;
+  padding: 18px 16px;
   text-align: center;
   border-radius: var(--radius-md);
   background: var(--stage-bg);
@@ -532,8 +595,7 @@
 }
 
 @media (max-width: 900px) {
-  .v2-trio-grid,
-  .v2-two-col,
+  .v2-three-col,
   .v2-res-strip {
     grid-template-columns: 1fr;
   }

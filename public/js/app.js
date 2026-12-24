@@ -1,77 +1,91 @@
 // Oracle Free Tracker V2 Dashboard (Vanilla ES Module, zero runtime deps)
-// Bilingual (auto zh-CN / en + manual toggle), 3-Tab architecture, transitions.dev aesthetic
+// User-first overview (Recent Live Feed + Region/Card/Network Breakdown + Weekly Trend + Conditional Insights)
 
 const I18N = {
   zh: {
-    docTitle: 'Oracle Free Tracker · 甲骨文永久免费过审规律看板',
-    heroTitle: '甲骨文永久免费过审规律看板',
-    heroDesc:
-      '聚合 NodeSeek、Linux.do、Oracle 官方社区、Reddit 与 LowEndTalk 可验证实测案例，结合 CUSUM 放水雷达、外部事件检验与干净资料对照组，一眼看懂当前过审走势。',
-    replay: '重播生成',
+    docTitle: 'Oracle Free Tracker · 甲骨文免费账号过审记录',
+    brandTag: 'OCI 永久免费',
+    heroEyebrow: 'OCI ALWAYS FREE · 社区实测',
+    heroTitle: '甲骨文免费账号过审记录',
+    heroDesc: '整理 NodeSeek、Linux.do、Reddit 等社区的真实注册反馈，看最近好不好过、用什么卡和网络更容易下号。',
     themeDark: '深色',
     themeLight: '浅色',
     langSwitch: 'EN',
-    tabOverview: '规律总览',
-    tabReports: '周报/月报复盘',
-    tabCases: '可验证案例库',
-    kpi1: '01 · 初审有效样本',
-    kpi2: '02 · 90天衰减过审率',
-    kpi3: '03 · 放水雷达状态',
-    kpi4: '04 · 干净资料对照组',
-    radarSurge: '疑似放水',
-    radarNormal: '常态观察',
-    radarTight: '明显收紧',
-    coldStartEyebrow: 'COLD-START GUARD · 冷启动保护中',
-    coldStartText: (cur, target, app, rej) =>
-      `当前初审有效样本 ${cur}/${target}（通过 ${app} · 拒审 ${rej}）。达到 30 条且正/负各 ≥8 条后自动解锁完整显著性检验，目前展示真实原始分布与贝叶斯平滑参考。`,
-    outlookEyebrow: 'LATEST OUTLOOK · 最新复盘展望',
-    outlookFallback: '模型已进入常态运行状态，持续追踪放水变点与外部事件对过审率的影响。',
-    goldenTag: '黄金组合',
-    riskTag: '高雷区',
-    confHigh: '高置信',
-    confMedium: '中置信',
-    confLow: '低置信',
-    confPending: '待积累',
-    noGolden: '等待更多高于均值且样本量 ≥2 的组合入库',
-    noRisk: '暂无触发高雷区阈值的组合',
-    trendTitle: '过审率周度走势 × 外部事件锚点',
-    trendSub: '仅统计首次注册（approved / rejected），已隔离升级 PAYG',
-    noTrend: '暂无足够带日期的初审案例绘制周度走势图。',
-    noEvents: '尚未收录外部事件（待 Exa 每日采集与去噪入库）。',
-    cleanTitle: '干净资料对照组 · 隐性差异（IV 排序）',
-    cleanSubStrict: '直连 + 三地完全一致 + 实体信用卡/借记卡',
-    cleanSubRelaxed: '兼容历史样本：直连 + 实体信用卡/借记卡（geo_match 积累中）',
-    funnelTitle: '预授权与失败阶段漏斗诊断',
-    funnelSub: '区分发卡行拒付与 Oracle 风控侧 ABC 拦截',
-    preauthHeading: '预授权状态分布（preauth_status）',
-    failureHeading: '拒审失败阶段（failure_stage）',
-    periodTitle: '日历周期性检验（月初/月末 · 工作日/周末）',
-    periodWaiting: (span, req) => `当前数据时间跨度 ${span} 天（需满 ${req} 天且达有效样本门槛后激活卡方检验）`,
-    periodReady: (span) => `已满足 ${span} 天跨度，以下为各日历窗口历史过审率对比`,
-    reportsTitle: '周报 / 月报深度复盘归档',
-    noReports: '暂无已发布的周报或月报。周/月复盘任务运行后将自动呈现中英双语深度分析归档。',
-    searchPlaceholder: '搜索区域、发卡行、报错码 ABC、关键词…',
+    tabOverview: '总览',
+    tabReports: '周/月复盘',
+    tabCases: '全部案例',
+    kpi1: '01 · 首次注册样本',
+    kpi2: '02 · 近期过审率',
+    kpi3: '03 · 风控体感',
+    kpi4: '04 · 近期过审地区',
+    kpiTag2: '近90天',
+    kpiTag3: '趋势',
+    kpiTag4: '实测',
+    recentTag: (n) => `近14天 ${n}`,
+    radarSurge: '近期偏松',
+    radarNormal: '近期常态',
+    radarTight: '近期偏紧',
+    radarShortSurge: '偏松',
+    radarShortNormal: '常态',
+    radarShortTight: '偏紧',
+    baselineFoot: (pct) => `历史均值 ${pct}`,
+    topRegionSub: (n) => `已过审 ${n} 条`,
+    noApprovedYet: '等待更多通过记录',
+    recentTitle: '最新实测动态',
+    recentSub: '点击任意记录查看完整卡种、网络和注册细节',
+    viewAllCases: (n) => `查看全部 ${n} 条 →`,
+    dimRegionTitle: '按主区域看',
+    dimCardTitle: '按银行卡看',
+    dimNetTitle: '按网络环境看',
+    dimCountSub: '过/总',
+    netDirect: '直连（未挂代理）',
+    netProxy: '使用代理',
+    goldenTag: '高胜率组合',
+    riskTag: '避坑提醒',
+    confHigh: '样本充足',
+    confMedium: '样本一般',
+    confLow: '样本较少',
+    comboRawRate: (app, n, pct) => `${app}/${n} 通过（${pct}）`,
+    comboFoot: (lift) => `相对均值 ${lift >= 0 ? '+' : ''}${lift}% · 仅供参考`,
+    trendTitle: '每周过审率走势',
+    trendSub: '仅统计首次注册（通过 / 被拒），不包含升级 PAYG',
+    noTrend: '带日期的首次注册记录还不够，暂无法绘制走势图。',
+    cleanTitle: '资料干净时的差异因素',
+    cleanSubStrict: '直连 + 三地一致 + 实体卡样本对比',
+    cleanSubRelaxed: '直连 + 实体卡样本对比',
+    funnelTitle: '预授权与被拒环节',
+    funnelSub: '区分银行卡拒付和甲骨文风控 ABC',
+    preauthHeading: '扣款预授权情况',
+    failureHeading: '失败卡点',
+    quietColdStart: (cur, target, app, rej) =>
+      `目前收录 ${cur} 条首次注册记录（${app} 过 · ${rej} 拒），累计满 ${target} 条后将自动展示更多交叉规律。`,
+    periodTitle: '不同时间段过审对比',
+    periodWaiting: (span, req) => `当前时间跨度 ${span} 天，满 ${req} 天后参考性更强`,
+    periodReady: (span) => `基于近 ${span} 天记录的月初/月末与工作日对比`,
+    reportsTitle: '周报与月报',
+    noReports: '暂无复盘记录，每周日晚自动汇总本周过审走势。',
+    searchPlaceholder: '搜索地区、发卡行、ABC 报错或关键词…',
     allOutcome: '全部结果',
     allRegion: '全部主区域',
     allIssuer: '全部发卡行',
-    allGeo: '全部三地一致性',
-    allPreauth: '全部预授权状态',
+    allGeo: '三地一致性',
+    allPreauth: '预授权情况',
     allWindow: '全部时间',
     win7: '近 7 天',
     win30: '近 30 天',
     win90: '近 90 天',
-    cleanOnly: '仅看干净资料',
-    highComp: '高完整度 ≥5',
-    noCasesMatch: '没有符合当前筛选条件的真实案例。',
+    cleanOnly: '仅看直连 + 实体卡',
+    highComp: '信息较完整',
+    noCasesMatch: '没有符合当前筛选条件的记录。',
     drawerTitle: '案例详情',
     drawerClose: '关闭',
-    copyLink: '复制原帖链接',
-    copied: '已复制到剪贴板',
-    openSource: '打开原帖',
-    completeness: '完整度',
-    paygNote: (n) => `另含 ${n} 条升级 PAYG（已隔离）`,
-    statusSynced: (n) => `已加载 ${n} 条可验证案例`,
-    statusEmpty: '等待真实案例同步',
+    copyLink: '复制链接',
+    copied: '已复制链接',
+    openSource: '查看原帖',
+    footerData: '数据整理自公开社区实测帖，仅供参考',
+    paygNote: (app, rej, payg) => (payg > 0 ? `${app} 过 · ${rej} 拒（另含 ${payg} 条升级）` : `${app} 过 · ${rej} 拒`),
+    statusSynced: (n) => `已收录 ${n} 条实测`,
+    statusEmpty: '暂无记录',
     buckets: {
       month_start: '月初 (1–7日)',
       month_mid: '月中 (8–23日)',
@@ -81,85 +95,107 @@ const I18N = {
     },
     dims: {
       card_issuer: '发卡行',
-      email_type: '邮箱类型',
+      email_type: '邮箱',
       home_region: '主区域',
       card_brand: '卡组织',
       card_type: '卡种',
-      ip_type: '网络类型',
-      geo_match: '三地一致性',
-      card_region: '发卡地区',
+      ip_type: '网络',
+      geo_match: '三地一致',
+      card_region: '发卡地',
+    },
+    drawerFields: {
+      posted: '发布时间',
+      preauth: '预授权情况',
+      failure: '失败环节',
+      summary: '实测经过',
+      tips: '经验要点',
     },
   },
   en: {
-    docTitle: 'Oracle Free Tracker · OCI Always Free Intelligence',
-    heroTitle: 'Oracle Cloud Always Free Pattern Tracker',
+    docTitle: 'Oracle Free Tracker · Always Free Signup Log',
+    brandTag: 'ALWAYS FREE',
+    heroEyebrow: 'OCI ALWAYS FREE · COMMUNITY LOG',
+    heroTitle: 'Oracle Always Free Signup Tracker',
     heroDesc:
-      'Aggregating verifiable signup reports from NodeSeek, Linux.do, Oracle Community, Reddit & LowEndTalk—with CUSUM surge radar, external event studies, and clean-profile control analysis.',
-    replay: 'Replay Motion',
+      'Real signup reports from NodeSeek, Linux.do, Reddit & Oracle Community—check recent pass rates, working cards, and common rejection triggers.',
     themeDark: 'Dark',
     themeLight: 'Light',
     langSwitch: '中文',
     tabOverview: 'Overview',
-    tabReports: 'Reports',
-    tabCases: 'Verified Cases',
-    kpi1: '01 · Initial Signup Cases',
-    kpi2: '02 · 90d Decayed Pass Rate',
-    kpi3: '03 · Surge Radar',
-    kpi4: '04 · Clean Control Group',
-    radarSurge: 'Likely Surge',
+    tabReports: 'Reviews',
+    tabCases: 'All Cases',
+    kpi1: '01 · Initial Signups',
+    kpi2: '02 · Recent Pass Rate',
+    kpi3: '03 · Risk Signal',
+    kpi4: '04 · Top Approved Region',
+    kpiTag2: '90D',
+    kpiTag3: 'TREND',
+    kpiTag4: 'ACTUAL',
+    recentTag: (n) => `14d: ${n}`,
+    radarSurge: 'Looser Lately',
     radarNormal: 'Normal',
-    radarTight: 'Tightening',
-    coldStartEyebrow: 'COLD-START GUARD · ACCUMULATING',
-    coldStartText: (cur, target, app, rej) =>
-      `Currently ${cur}/${target} initial signup cases (${app} approved · ${rej} rejected). Full significance tests unlock at 30+ cases with ≥8 per class; showing raw distributions and Bayesian-smoothed estimates.`,
-    outlookEyebrow: 'LATEST OUTLOOK',
-    outlookFallback: 'Models are active—continuously monitoring approval regime shifts and external Oracle events.',
-    goldenTag: 'Golden Combo',
-    riskTag: 'High-Risk Zone',
-    confHigh: 'High Conf.',
-    confMedium: 'Med Conf.',
-    confLow: 'Low Conf.',
-    confPending: 'Pending',
-    noGolden: 'Waiting for above-baseline combos (n ≥ 2)',
-    noRisk: 'No high-risk combo triggered yet',
-    trendTitle: 'Weekly Approval Trend × External Events',
-    trendSub: 'Initial signups only (approved / rejected); PAYG upgrades isolated',
-    noTrend: 'Not enough dated initial signup cases yet to plot a weekly trend.',
-    noEvents: 'No external events recorded yet (populated by daily Exa ingestion).',
-    cleanTitle: 'Clean-Profile Control · Hidden Differences (IV)',
-    cleanSubStrict: 'Direct IP + Full Geo Match + Physical Credit/Debit',
-    cleanSubRelaxed: 'Legacy fallback: Direct IP + Credit/Debit (geo_match accumulating)',
-    funnelTitle: 'Pre-Auth & Failure Stage Funnel',
-    funnelSub: 'Separating bank-side declines from Oracle ABC risk blocks',
-    preauthHeading: 'Pre-Authorization Status',
-    failureHeading: 'Rejection Failure Stage',
-    periodTitle: 'Calendar Periodicity (Month Start/End · Weekday/Weekend)',
-    periodWaiting: (span, req) => `Current data span: ${span} days (chi-square periodicity unlocks at ${req} days)`,
-    periodReady: (span) => `Data span ${span} days — historical approval rate across calendar windows`,
-    reportsTitle: 'Weekly & Monthly Analysis Archive',
-    noReports: 'No published reports yet. Bilingual deep-dive reviews will appear here once weekly/monthly reporting runs.',
-    searchPlaceholder: 'Search region, issuer, ABC error, keywords…',
+    radarTight: 'Tighter Lately',
+    radarShortSurge: 'Looser',
+    radarShortNormal: 'Normal',
+    radarShortTight: 'Tighter',
+    baselineFoot: (pct) => `Historical avg ${pct}`,
+    topRegionSub: (n) => `${n} approved`,
+    noApprovedYet: 'Waiting for approved cases',
+    recentTitle: 'Latest Reports',
+    recentSub: 'Click any row to inspect card, network, and signup details',
+    viewAllCases: (n) => `View all ${n} →`,
+    dimRegionTitle: 'By Home Region',
+    dimCardTitle: 'By Card Type',
+    dimNetTitle: 'By Network',
+    dimCountSub: 'pass/total',
+    netDirect: 'Direct (No Proxy)',
+    netProxy: 'Proxy / VPN',
+    goldenTag: 'Higher Pass Combo',
+    riskTag: 'Watch Out',
+    confHigh: 'Solid sample',
+    confMedium: 'Moderate sample',
+    confLow: 'Small sample',
+    comboRawRate: (app, n, pct) => `${app}/${n} passed (${pct})`,
+    comboFoot: (lift) => `${lift >= 0 ? '+' : ''}${lift}% vs avg · reference only`,
+    trendTitle: 'Weekly Pass Rate',
+    trendSub: 'Initial signups only (approved / rejected), excluding PAYG upgrades',
+    noTrend: 'Not enough dated initial signup reports yet to plot a weekly trend.',
+    cleanTitle: 'What Matters on Clean Profiles',
+    cleanSubStrict: 'Direct IP + full geo match + physical card',
+    cleanSubRelaxed: 'Direct IP + physical card reports',
+    funnelTitle: 'Pre-Auth & Rejection Stage',
+    funnelSub: 'Separating bank declines from Oracle ABC blocks',
+    preauthHeading: 'Card Pre-Authorization',
+    failureHeading: 'Where Rejections Happen',
+    quietColdStart: (cur, target, app, rej) =>
+      `${cur} initial signup reports logged (${app} approved · ${rej} rejected). More cross-factor patterns unlock at ${target}+ reports.`,
+    periodTitle: 'Pass Rate by Calendar Window',
+    periodWaiting: (span, req) => `Current span: ${span} days (more reliable after ${req} days)`,
+    periodReady: (span) => `Comparing month-start/end and weekdays across ${span} days`,
+    reportsTitle: 'Weekly & Monthly Reviews',
+    noReports: 'No reviews yet. Summaries are published every Sunday evening.',
+    searchPlaceholder: 'Search region, bank, ABC error, keywords…',
     allOutcome: 'All Outcomes',
     allRegion: 'All Regions',
-    allIssuer: 'All Issuers',
-    allGeo: 'All Geo Match',
-    allPreauth: 'All Pre-Auth',
+    allIssuer: 'All Banks',
+    allGeo: 'Geo Match',
+    allPreauth: 'Pre-Auth',
     allWindow: 'All Time',
     win7: 'Last 7d',
     win30: 'Last 30d',
     win90: 'Last 90d',
-    cleanOnly: 'Clean Profile Only',
-    highComp: 'Completeness ≥5',
-    noCasesMatch: 'No verified cases match the current filters.',
-    drawerTitle: 'Case Details',
+    cleanOnly: 'Direct IP + Physical Card',
+    highComp: 'Detailed Reports',
+    noCasesMatch: 'No reports match your filters.',
+    drawerTitle: 'Report Details',
     drawerClose: 'Close',
-    copyLink: 'Copy Source URL',
-    copied: 'Copied to clipboard',
-    openSource: 'Open Source Post',
-    completeness: 'Completeness',
-    paygNote: (n) => `+ ${n} PAYG upgrades (isolated)`,
-    statusSynced: (n) => `${n} verified cases loaded`,
-    statusEmpty: 'Waiting for verified cases',
+    copyLink: 'Copy URL',
+    copied: 'Link copied',
+    openSource: 'Open Post',
+    footerData: 'Compiled from public community reports · for reference only',
+    paygNote: (app, rej, payg) => (payg > 0 ? `${app} pass · ${rej} reject (+${payg} PAYG)` : `${app} pass · ${rej} reject`),
+    statusSynced: (n) => `${n} reports logged`,
+    statusEmpty: 'No reports yet',
     buckets: {
       month_start: 'Month Start (1–7)',
       month_mid: 'Mid Month (8–23)',
@@ -168,14 +204,21 @@ const I18N = {
       weekend: 'Weekend',
     },
     dims: {
-      card_issuer: 'Card Issuer',
-      email_type: 'Email Type',
-      home_region: 'Home Region',
-      card_brand: 'Card Brand',
-      card_type: 'Card Type',
-      ip_type: 'IP Type',
+      card_issuer: 'Issuer',
+      email_type: 'Email',
+      home_region: 'Region',
+      card_brand: 'Network',
+      card_type: 'Card',
+      ip_type: 'IP',
       geo_match: 'Geo Match',
       card_region: 'Card Region',
+    },
+    drawerFields: {
+      posted: 'Posted',
+      preauth: 'Pre-Auth',
+      failure: 'Failure Stage',
+      summary: 'Summary',
+      tips: 'Key Notes',
     },
   },
 };
@@ -218,12 +261,13 @@ const state = {
 const els = {
   tabs: [...document.querySelectorAll('.t-tab')],
   tabIndicator: document.getElementById('tabIndicator'),
+  brandTag: document.getElementById('brandTag'),
   langToggle: document.getElementById('langToggle'),
   langLabel: document.getElementById('langLabel'),
-  replayLabel: document.getElementById('replayLabel'),
   themeToggle: document.getElementById('themeToggle'),
   themeIcon: document.getElementById('themeIcon'),
   themeLabel: document.getElementById('themeLabel'),
+  heroEyebrow: document.getElementById('heroEyebrow'),
   heroTitle: document.getElementById('heroTitle'),
   heroDesc: document.getElementById('heroDesc'),
   heroRadarPill: document.getElementById('heroRadarPill'),
@@ -239,6 +283,9 @@ const els = {
   kpiLabel2: document.getElementById('kpiLabel2'),
   kpiLabel3: document.getElementById('kpiLabel3'),
   kpiLabel4: document.getElementById('kpiLabel4'),
+  kpiTag2: document.getElementById('kpiTag2'),
+  kpiTag3: document.getElementById('kpiTag3'),
+  kpiTag4: document.getElementById('kpiTag4'),
   kpiTotal: document.getElementById('kpiTotal'),
   kpiRecentTag: document.getElementById('kpiRecentTag'),
   kpiTotalSub: document.getElementById('kpiTotalSub'),
@@ -246,10 +293,11 @@ const els = {
   kpiPassSub: document.getElementById('kpiPassSub'),
   kpiRadarVal: document.getElementById('kpiRadarVal'),
   kpiRadarSub: document.getElementById('kpiRadarSub'),
-  kpiCleanVal: document.getElementById('kpiCleanVal'),
-  kpiCleanSub: document.getElementById('kpiCleanSub'),
+  kpiTopRegion: document.getElementById('kpiTopRegion'),
+  kpiTopRegionSub: document.getElementById('kpiTopRegionSub'),
   viewContainer: document.getElementById('viewContainer'),
   resourcesSection: document.getElementById('resourcesSection'),
+  footerData: document.getElementById('footerData'),
   drawerBackdrop: document.getElementById('drawerBackdrop'),
   drawer: document.getElementById('caseDrawer'),
   drawerBadge: document.getElementById('drawerBadge'),
@@ -283,7 +331,7 @@ function fmtPct(rate) {
 }
 
 function taxLabel(field, value) {
-  if (!value) return state.lang === 'zh' ? '未提及' : 'Unknown';
+  if (!value || value === 'unknown') return state.lang === 'zh' ? '未说明' : 'Unknown';
   const sec = state.taxonomy[field];
   if (!sec) return value;
   const entry = sec.labels ? sec.labels[value] : sec[value];
@@ -291,10 +339,10 @@ function taxLabel(field, value) {
   return value;
 }
 
-function radarLabel(status) {
-  if (status === 'surge') return t('radarSurge');
-  if (status === 'tight') return t('radarTight');
-  return t('radarNormal');
+function radarLabel(status, short = false) {
+  if (status === 'surge') return short ? t('radarShortSurge') : t('radarSurge');
+  if (status === 'tight') return short ? t('radarShortTight') : t('radarTight');
+  return short ? t('radarShortNormal') : t('radarNormal');
 }
 
 function confBadge(tier) {
@@ -312,8 +360,9 @@ function syncThemeUI() {
 function syncStaticChrome() {
   document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
   document.title = t('docTitle');
+  els.brandTag.textContent = t('brandTag');
   els.langLabel.textContent = t('langSwitch');
-  els.replayLabel.textContent = t('replay');
+  els.heroEyebrow.textContent = t('heroEyebrow');
   els.heroTitle.textContent = t('heroTitle');
   els.heroDesc.textContent = t('heroDesc');
   els.tabOverviewLabel.textContent = t('tabOverview');
@@ -323,6 +372,10 @@ function syncStaticChrome() {
   els.kpiLabel2.textContent = t('kpi2');
   els.kpiLabel3.textContent = t('kpi3');
   els.kpiLabel4.textContent = t('kpi4');
+  els.kpiTag2.textContent = t('kpiTag2');
+  els.kpiTag3.textContent = t('kpiTag3');
+  els.kpiTag4.textContent = t('kpiTag4');
+  els.footerData.textContent = t('footerData');
   els.drawerCloseLabel.textContent = t('drawerClose');
   els.copySourceLabel.textContent = t('copyLink');
   els.drawerLinkLabel.textContent = t('openSource');
@@ -336,12 +389,18 @@ function updateTabIndicator() {
   els.tabIndicator.style.transform = `translateX(${activeEl.offsetLeft}px)`;
 }
 
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  els.tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tabName)));
+  updateTabIndicator();
+  renderActiveView();
+}
+
 function renderKPIs() {
   const ins = state.insights;
   const counts = ins?.counts || { total_cases: state.cases.length, initial_signup_cases: 0, approved: 0, rejected: 0, upgraded_payg: 0 };
   const radar = ins?.module1_radar?.radar || { status: 'normal', baseline_rate: 0, recent_14d_rate: null, recent_14d_n: 0 };
   const combos = ins?.module2_combos || { global_weighted_rate: 0 };
-  const clean = ins?.module3_clean_diff || { cohort_n: 0, cohort_pass_rate: null };
 
   els.casesTabCount.textContent = String(counts.total_cases);
   els.reportsTabCount.textContent = String(state.reports.length);
@@ -351,23 +410,78 @@ function renderKPIs() {
   els.statusText.textContent = counts.total_cases > 0 ? t('statusSynced')(counts.total_cases) : t('statusEmpty');
 
   els.heroRadarPill.className = `radar-pill radar-${radar.status}`;
-  els.heroRadarText.textContent = radarLabel(radar.status);
+  els.heroRadarText.textContent = radarLabel(radar.status, false);
 
   els.kpiTotal.textContent = String(counts.initial_signup_cases);
-  els.kpiRecentTag.textContent = `14d: ${radar.recent_14d_n}`;
-  els.kpiTotalSub.textContent = counts.upgraded_payg > 0 ? t('paygNote')(counts.upgraded_payg) : `${counts.approved} / ${counts.rejected}`;
+  els.kpiRecentTag.textContent = t('recentTag')(radar.recent_14d_n);
+  els.kpiTotalSub.textContent = t('paygNote')(counts.approved, counts.rejected, counts.upgraded_payg);
 
   els.kpiPassRate.textContent = counts.initial_signup_cases ? fmtPct(combos.global_weighted_rate) : '—';
   els.kpiPassSub.textContent =
     radar.recent_14d_rate !== null
-      ? `14d: ${fmtPct(radar.recent_14d_rate)} (n=${radar.recent_14d_n})`
-      : `Baseline: ${fmtPct(radar.baseline_rate)}`;
+      ? `${t('recentTag')(radar.recent_14d_n)} · ${fmtPct(radar.recent_14d_rate)}`
+      : t('baselineFoot')(fmtPct(radar.baseline_rate));
 
-  els.kpiRadarVal.textContent = radarLabel(radar.status);
-  els.kpiRadarSub.textContent = `CUSUM +${radar.cusum_pos ?? 0} / -${radar.cusum_neg ?? 0}`;
+  els.kpiRadarVal.textContent = radarLabel(radar.status, true);
+  els.kpiRadarSub.textContent = t('baselineFoot')(fmtPct(radar.baseline_rate));
 
-  els.kpiCleanVal.textContent = clean.cohort_pass_rate !== null ? fmtPct(clean.cohort_pass_rate) : '—';
-  els.kpiCleanSub.textContent = `n=${clean.cohort_n}`;
+  // KPI 4: Top approved home_region from actual cases
+  const regionMap = new Map();
+  for (const c of state.cases) {
+    if (c.outcome === 'approved' && c.home_region && c.home_region !== 'unknown') {
+      regionMap.set(c.home_region, (regionMap.get(c.home_region) || 0) + 1);
+    }
+  }
+  const topRegion = [...regionMap.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (topRegion) {
+    els.kpiTopRegion.textContent = topRegion[0];
+    els.kpiTopRegionSub.textContent = t('topRegionSub')(topRegion[1]);
+  } else {
+    els.kpiTopRegion.textContent = '—';
+    els.kpiTopRegionSub.textContent = t('noApprovedYet');
+  }
+}
+
+function aggregateDimension(cases, getKey, getLabel) {
+  const map = new Map();
+  for (const c of cases) {
+    const key = getKey(c);
+    if (!key || key === 'unknown') continue;
+    const cur = map.get(key) || { key, label: getLabel(key), total: 0, approved: 0 };
+    cur.total += 1;
+    if (c.outcome === 'approved') cur.approved += 1;
+    map.set(key, cur);
+  }
+  return [...map.values()]
+    .sort((a, b) => b.total - a.total || b.approved - a.approved)
+    .slice(0, 5);
+}
+
+function renderBreakdownCard(title, rows) {
+  const body =
+    rows.length === 0
+      ? `<div class="v2-bar-sub">—</div>`
+      : `<div class="v2-bar-list">${rows
+          .map((r) => {
+            const rate = r.total ? r.approved / r.total : 0;
+            const tone = rate >= 0.5 ? 'good' : '';
+            return `<div class="v2-bar-row">
+              <div class="v2-bar-top">
+                <span class="v2-bar-name" title="${esc(r.label)}">${esc(r.label)}</span>
+                <span class="v2-bar-sub">${r.approved}/${r.total} (${fmtPct(rate)})</span>
+              </div>
+              <div class="v2-bar-track"><div class="v2-bar-fill ${tone}" style="width:${Math.max(4, Math.round(rate * 100))}%"></div></div>
+            </div>`;
+          })
+          .join('')}</div>`;
+
+  return `<div class="v2-mini-panel">
+    <div class="v2-mini-head">
+      <h3 class="v2-mini-title">${esc(title)}</h3>
+      <span class="v2-mini-sub">${esc(t('dimCountSub'))}</span>
+    </div>
+    ${body}
+  </div>`;
 }
 
 function renderTrendSvg(trend, events) {
@@ -375,11 +489,11 @@ function renderTrendSvg(trend, events) {
     return `<div class="v2-empty">${esc(t('noTrend'))}</div>`;
   }
   const W = 720;
-  const H = 200;
+  const H = 195;
   const padL = 38;
   const padR = 20;
-  const padT = 18;
-  const padB = 28;
+  const padT = 16;
+  const padB = 26;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -428,7 +542,7 @@ function renderTrendSvg(trend, events) {
                     </button>`;
           })
           .join('')}</div>`
-      : `<div class="v2-bar-sub" style="margin-top:10px">${esc(t('noEvents'))}</div>`;
+      : '';
 
   const selectedEv = (events || []).find((e) => e.id === state.selectedEventId);
   const eventDetail = selectedEv
@@ -439,7 +553,6 @@ function renderTrendSvg(trend, events) {
          <div class="v2-bar-sub" style="margin-top:6px">
            ±14d: ${selectedEv.before_rate !== null ? fmtPct(selectedEv.before_rate) : '—'} (n=${selectedEv.before_n})
            → ${selectedEv.after_rate !== null ? fmtPct(selectedEv.after_rate) : '—'} (n=${selectedEv.after_n})
-           ${selectedEv.p_value !== null ? ` · p=${selectedEv.p_value}` : ''}
            ${selectedEv.source_url ? ` · <a href="${esc(selectedEv.source_url)}" target="_blank" rel="noopener noreferrer">${esc(t('openSource'))}</a>` : ''}
          </div>
        </div>`
@@ -460,32 +573,22 @@ function renderTrendSvg(trend, events) {
   `;
 }
 
-function renderComboCard(combo, kind, slotLabel) {
+function renderComboCard(combo, kind) {
   const isRisk = kind === 'risk';
   const dotCls = isRisk ? 'bad' : 'good';
-  if (!combo) {
-    return `<div class="v2-combo-card">
-      <div class="v2-combo-head">
-        <span class="v2-combo-kicker"><span class="v2-signal-dot ${dotCls}"></span>${esc(slotLabel)}</span>
-        <span class="v2-badge">${esc(t('confPending'))}</span>
-      </div>
-      <div class="v2-combo-rate is-muted">—</div>
-      <div class="v2-combo-foot">${esc(isRisk ? t('noRisk') : t('noGolden'))}</div>
-    </div>`;
-  }
   const dimsHtml = Object.entries(combo.dims || {})
     .map(([k, v]) => `<span class="v2-dim-chip">${esc(t('dims')[k] || k)}: ${esc(taxLabel(k, v))}</span>`)
     .join('');
 
   return `
-    <div class="v2-combo-card ${combo.confidence === 'low' ? 'is-low-conf' : ''}">
+    <div class="v2-combo-card">
       <div class="v2-combo-head">
-        <span class="v2-combo-kicker"><span class="v2-signal-dot ${dotCls}"></span>${esc(slotLabel)}</span>
+        <span class="v2-combo-kicker"><span class="v2-signal-dot ${dotCls}"></span>${esc(isRisk ? t('riskTag') : t('goldenTag'))}</span>
         ${confBadge(combo.confidence)}
       </div>
-      <div class="v2-combo-rate ${isRisk ? 'is-bad' : 'is-good'}">${fmtPct(combo.bayes_rate)}</div>
+      <div class="v2-combo-rate ${isRisk ? 'is-bad' : 'is-good'}">${esc(t('comboRawRate')(combo.approved ?? 0, combo.n, fmtPct(combo.raw_rate)))}</div>
       <div class="v2-combo-dims">${dimsHtml}</div>
-      <div class="v2-combo-foot is-mono">n=${combo.n} · raw ${fmtPct(combo.raw_rate)} · lift ${combo.lift >= 0 ? '+' : ''}${Math.round(combo.lift * 100)}%</div>
+      <div class="v2-combo-foot is-mono">${esc(t('comboFoot')(Math.round(combo.lift * 100)))}</div>
     </div>
   `;
 }
@@ -493,83 +596,161 @@ function renderComboCard(combo, kind, slotLabel) {
 function renderOverview() {
   const ins = state.insights;
   const counts = ins?.counts || { initial_signup_cases: 0, cold_start_target: 30, approved: 0, rejected: 0 };
-  const isCold = !ins || ins.mode === 'cold_start';
-  const latestReport = state.reports[0];
+  const initialCases = state.cases.filter((c) => c.outcome === 'approved' || c.outcome === 'rejected');
 
-  const bannerHtml = isCold
-    ? `<div class="v2-banner">
-         <div class="v2-banner-main">
-           <span class="v2-banner-eyebrow">${esc(t('coldStartEyebrow'))}</span>
-           <div class="v2-banner-text">${esc(t('coldStartText')(counts.initial_signup_cases, counts.cold_start_target, counts.approved, counts.rejected))}</div>
-         </div>
-         <div class="v2-progress-wrap">
-           <div class="v2-progress-meta"><span>Progress</span><span>${counts.initial_signup_cases} / ${counts.cold_start_target}</span></div>
-           <div class="v2-progress-track"><div class="v2-progress-fill" style="width:${Math.min(100, Math.round((counts.initial_signup_cases / counts.cold_start_target) * 100))}%"></div></div>
-         </div>
-       </div>`
-    : `<div class="v2-banner">
-         <div class="v2-banner-main">
-           <span class="v2-banner-eyebrow">${esc(t('outlookEyebrow'))}</span>
-           <div class="v2-banner-text">${esc(
-             latestReport
-               ? state.lang === 'zh'
-                 ? latestReport.outlook_zh || latestReport.summary_zh
-                 : latestReport.outlook_en || latestReport.summary_en
-               : t('outlookFallback')
-           )}</div>
-         </div>
-       </div>`;
+  // 1. Recent live cases (top 5)
+  const latestCases = [...state.cases]
+    .sort((a, b) => (Date.parse(b.posted_at) || 0) - (Date.parse(a.posted_at) || 0))
+    .slice(0, 5);
 
+  const recentFeedHtml =
+    latestCases.length > 0
+      ? `<section class="panel v2-section">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">${esc(t('recentTitle'))}</h2>
+              <p class="panel-sub">${esc(t('recentSub'))}</p>
+            </div>
+            <button id="goAllCasesBtn" type="button" class="v2-link-action t-press">${esc(t('viewAllCases')(state.cases.length))}</button>
+          </div>
+          <div class="v2-feed-list">
+            ${latestCases
+              .map((c) => {
+                const tone = c.outcome === 'approved' ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
+                const extraTags = [
+                  c.home_region && c.home_region !== 'unknown' ? c.home_region : null,
+                  c.card_type && c.card_type !== 'unknown' ? taxLabel('card_type', c.card_type) : null,
+                  c.proxy_used === false ? t('netDirect') : c.proxy_used === true ? t('netProxy') : null,
+                ]
+                  .filter(Boolean)
+                  .map((tag) => `<span class="v2-badge">${esc(tag)}</span>`)
+                  .join('');
+                return `<div class="v2-feed-item" data-overview-case="${esc(c.id)}">
+                  <div class="v2-feed-top">
+                    <div class="v2-feed-tags">
+                      <span class="v2-badge ${tone}">${esc(taxLabel('outcome', c.outcome))}</span>
+                      ${extraTags}
+                    </div>
+                    <span class="v2-feed-meta">${esc(c.source_platform)} · ${esc(String(c.posted_at || '').slice(0, 10))}</span>
+                  </div>
+                  <div class="v2-feed-summary">${esc(c.raw_summary || c.key_tips)}</div>
+                </div>`;
+              })
+              .join('')}
+          </div>
+        </section>`
+      : '';
+
+  // 2. Direct 3-column breakdown (always meaningful, even with small N)
+  const regionRows = aggregateDimension(initialCases, (c) => c.home_region, (k) => k);
+  const cardRows = aggregateDimension(
+    initialCases,
+    (c) => (c.card_type && c.card_type !== 'unknown' ? c.card_type : c.card_brand),
+    (k) => (state.taxonomy.card_type?.[k] ? taxLabel('card_type', k) : taxLabel('card_brand', k))
+  );
+  const netRows = aggregateDimension(
+    initialCases,
+    (c) => (c.proxy_used === false ? 'direct' : c.proxy_used === true ? 'proxy' : c.ip_type),
+    (k) => (k === 'direct' ? t('netDirect') : k === 'proxy' ? t('netProxy') : taxLabel('ip_type', k))
+  );
+
+  const breakdownHtml =
+    initialCases.length > 0
+      ? `<section class="v2-three-col">
+          ${renderBreakdownCard(t('dimRegionTitle'), regionRows)}
+          ${renderBreakdownCard(t('dimCardTitle'), cardRows)}
+          ${renderBreakdownCard(t('dimNetTitle'), netRows)}
+        </section>`
+      : '';
+
+  // 3. Only show real combos that actually triggered (zero empty placeholder cards)
   const golden = ins?.module2_combos?.golden_combos || [];
   const risks = ins?.module2_combos?.risk_minefields || [];
+  const comboCards = [
+    ...golden.map((g) => renderComboCard(g, 'golden')),
+    ...risks.map((r) => renderComboCard(r, 'risk')),
+  ];
+  const combosHtml = comboCards.length > 0 ? `<section class="v2-trio-grid">${comboCards.join('')}</section>` : '';
 
-  const clean = ins?.module3_clean_diff || { cohort_type: 'relaxed_legacy', iv_ranking: [], preauth_breakdown: [], failure_stage_breakdown: [] };
-  const maxIv = Math.max(0.05, ...clean.iv_ranking.map((x) => x.iv || 0));
+  // 4. Conditional advanced diagnostics (hide completely when all unknown or empty)
+  const clean = ins?.module3_clean_diff || { cohort_n: 0, cohort_type: 'relaxed_legacy', iv_ranking: [], preauth_breakdown: [], failure_stage_breakdown: [] };
+  const hasRealIv = clean.cohort_n >= 3 && clean.iv_ranking.some((x) => x.distinct_values > 0);
+  const realPreauth = (clean.preauth_breakdown || []).filter((r) => r.value && r.value !== 'unknown');
+  const realFailure = (clean.failure_stage_breakdown || []).filter((r) => r.value && r.value !== 'unknown');
+  const hasRealFunnel = realPreauth.length > 0 || realFailure.length > 0;
 
-  const ivHtml =
-    clean.iv_ranking.length > 0 && clean.iv_ranking.some((x) => x.distinct_values > 0)
-      ? `<div class="v2-bar-list">${clean.iv_ranking
-          .map((item) => {
-            const topStr = (item.top_values || [])
-              .slice(0, 3)
-              .map((v) => `${taxLabel(item.dimension, v.value)} ${fmtPct(v.rate)} (n=${v.n})`)
-              .join(' · ');
-            return `<div class="v2-bar-row">
-              <div class="v2-bar-top">
-                <strong>${esc(t('dims')[item.dimension] || item.dimension)}</strong>
-                <span class="v2-bar-sub">IV ${item.iv.toFixed(3)}</span>
-              </div>
-              <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${Math.min(100, Math.round((item.iv / maxIv) * 100))}%"></div></div>
-              <div class="v2-bar-sub">${esc(topStr || '—')}</div>
-            </div>`;
-          })
-          .join('')}</div>`
-      : `<div class="v2-empty">—</div>`;
-
-  const renderShareList = (rows, field, tone) => {
-    if (!rows || rows.length === 0) return `<div class="v2-bar-sub">—</div>`;
-    return `<div class="v2-bar-list">${rows
+  const renderShareList = (rows, field, tone) =>
+    `<div class="v2-bar-list">${rows
       .slice(0, 5)
       .map(
         (r) => `<div class="v2-bar-row">
           <div class="v2-bar-top">
-            <span>${esc(taxLabel(field, r.value))}</span>
+            <span class="v2-bar-name">${esc(taxLabel(field, r.value))}</span>
             <span class="v2-bar-sub">${r.count} (${fmtPct(r.share)})</span>
           </div>
           <div class="v2-bar-track"><div class="v2-bar-fill ${tone}" style="width:${Math.round(r.share * 100)}%"></div></div>
         </div>`
       )
       .join('')}</div>`;
-  };
+
+  let diagnosticsHtml = '';
+  if (hasRealIv || hasRealFunnel) {
+    const maxIv = Math.max(0.05, ...clean.iv_ranking.map((x) => x.iv || 0));
+    const ivPanel = hasRealIv
+      ? `<div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">${esc(t('cleanTitle'))}</h2>
+              <p class="panel-sub">${esc(clean.cohort_type === 'strict_clean' ? t('cleanSubStrict') : t('cleanSubRelaxed'))}</p>
+            </div>
+          </div>
+          <div class="v2-bar-list">${clean.iv_ranking
+            .filter((item) => item.distinct_values > 0)
+            .map((item) => {
+              const topStr = (item.top_values || [])
+                .slice(0, 3)
+                .map((v) => `${taxLabel(item.dimension, v.value)} ${fmtPct(v.rate)} (${v.n})`)
+                .join(' · ');
+              return `<div class="v2-bar-row">
+                <div class="v2-bar-top">
+                  <strong>${esc(t('dims')[item.dimension] || item.dimension)}</strong>
+                  <span class="v2-bar-sub">${esc(topStr)}</span>
+                </div>
+                <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${Math.min(100, Math.round((item.iv / maxIv) * 100))}%"></div></div>
+              </div>`;
+            })
+            .join('')}</div>
+        </div>`
+      : '';
+
+    const funnelPanel = hasRealFunnel
+      ? `<div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">${esc(t('funnelTitle'))}</h2>
+              <p class="panel-sub">${esc(t('funnelSub'))}</p>
+            </div>
+          </div>
+          ${realPreauth.length ? `<div class="v2-bar-sub" style="margin-bottom:8px;font-weight:600">${esc(t('preauthHeading'))}</div>${renderShareList(realPreauth, 'preauth_status', 'warn')}` : ''}
+          ${realFailure.length ? `<div class="v2-bar-sub" style="margin:14px 0 8px;font-weight:600">${esc(t('failureHeading'))}</div>${renderShareList(realFailure, 'failure_stage', 'bad')}` : ''}
+        </div>`
+      : '';
+
+    diagnosticsHtml = `<section class="v2-two-col">${ivPanel}${funnelPanel}</section>`;
+  }
+
+  const quietNoteHtml =
+    !ins || ins.mode === 'cold_start'
+      ? `<div class="v2-quiet-note">
+           <span>${esc(t('quietColdStart')(counts.initial_signup_cases, counts.cold_start_target, counts.approved, counts.rejected))}</span>
+           <span class="v2-bar-sub">${counts.initial_signup_cases} / ${counts.cold_start_target}</span>
+         </div>`
+      : '';
 
   els.viewContainer.innerHTML = `
-    ${bannerHtml}
-    <section class="v2-trio-grid">
-      ${renderComboCard(golden[0], 'golden', `01 · ${t('goldenTag')}`)}
-      ${renderComboCard(golden[1], 'golden', `02 · ${t('goldenTag')}`)}
-      ${renderComboCard(risks[0], 'risk', `03 · ${t('riskTag')}`)}
-    </section>
-
+    ${recentFeedHtml}
+    ${breakdownHtml}
+    ${combosHtml}
     <section class="panel">
       <div class="panel-header">
         <div>
@@ -579,32 +760,18 @@ function renderOverview() {
       </div>
       ${renderTrendSvg(ins?.module1_radar?.trend || [], ins?.module1_radar?.event_studies || [])}
     </section>
-
-    <section class="v2-two-col">
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title">${esc(t('cleanTitle'))}</h2>
-            <p class="panel-sub">${esc(clean.cohort_type === 'strict_clean' ? t('cleanSubStrict') : t('cleanSubRelaxed'))}</p>
-          </div>
-        </div>
-        ${ivHtml}
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title">${esc(t('funnelTitle'))}</h2>
-            <p class="panel-sub">${esc(t('funnelSub'))}</p>
-          </div>
-        </div>
-        <div class="v2-bar-sub" style="margin-bottom:8px;font-weight:600">${esc(t('preauthHeading'))}</div>
-        ${renderShareList(clean.preauth_breakdown, 'preauth_status', 'warn')}
-        <div class="v2-bar-sub" style="margin:16px 0 8px;font-weight:600">${esc(t('failureHeading'))}</div>
-        ${renderShareList(clean.failure_stage_breakdown, 'failure_stage', 'bad')}
-      </div>
-    </section>
+    ${diagnosticsHtml}
+    ${quietNoteHtml}
   `;
+
+  document.getElementById('goAllCasesBtn')?.addEventListener('click', () => switchTab('cases'));
+
+  els.viewContainer.querySelectorAll('[data-overview-case]').forEach((row) => {
+    row.addEventListener('click', () => {
+      const target = state.cases.find((x) => x.id === row.getAttribute('data-overview-case'));
+      if (target) openDrawer(target);
+    });
+  });
 
   els.viewContainer.querySelectorAll('[data-event-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -620,7 +787,7 @@ function renderReports() {
   const bucketKeys = ['month_start', 'month_mid', 'month_end', 'weekday', 'weekend'];
 
   const periodHtml = `
-    <section class="panel" style="margin-bottom:16px">
+    <section class="panel v2-section">
       <div class="panel-header">
         <div>
           <h2 class="panel-title">${esc(t('periodTitle'))}</h2>
@@ -760,16 +927,15 @@ function renderCases() {
                   <div class="v2-case-top">
                     <div class="v2-case-tags">
                       <span class="v2-badge ${badgeTone}">${esc(taxLabel('outcome', c.outcome))}</span>
-                      <span class="v2-badge">${esc(c.home_region || 'unknown')}</span>
+                      ${c.home_region && c.home_region !== 'unknown' ? `<span class="v2-badge">${esc(c.home_region)}</span>` : ''}
                       ${c.card_issuer && c.card_issuer !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('card_issuer', c.card_issuer))}</span>` : ''}
                       ${c.geo_match && c.geo_match !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('geo_match', c.geo_match))}</span>` : ''}
-                      <span class="v2-badge">${esc(t('completeness'))} ${c.completeness ?? 0}/7</span>
                     </div>
                     <span class="v2-bar-sub">${esc(c.source_platform)} · ${esc(String(c.posted_at || '').slice(0, 10))}</span>
                   </div>
                   <div class="v2-case-summary">${esc(c.raw_summary || c.key_tips)}</div>
                   <div class="v2-case-meta">
-                    <span>${esc(taxLabel('card_type', c.card_type))} · ${esc(taxLabel('ip_type', c.ip_type))} · ${esc(taxLabel('preauth_status', c.preauth_status))}</span>
+                    <span>${esc(taxLabel('card_type', c.card_type))} · ${esc(c.proxy_used === false ? t('netDirect') : c.proxy_used === true ? t('netProxy') : taxLabel('ip_type', c.ip_type))}</span>
                     <a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(t('openSource'))} ↗</a>
                   </div>
                 </article>`;
@@ -845,21 +1011,22 @@ function openDrawer(c) {
   state.selectedCase = c;
   const tone = c.outcome === 'approved' ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
   els.drawerBadge.innerHTML = `<span class="v2-badge ${tone}">${esc(taxLabel('outcome', c.outcome))}</span>`;
-  els.drawerTitle.textContent = `${c.home_region || 'OCI'} · ${c.source_platform}`;
+  els.drawerTitle.textContent = `${c.home_region && c.home_region !== 'unknown' ? c.home_region : 'OCI'} · ${c.source_platform}`;
   els.drawerLink.href = c.source_url || '#';
 
+  const f = t('drawerFields');
   const rows = [
-    ['Posted', c.posted_at],
+    [f.posted, String(c.posted_at || '—').slice(0, 10)],
     [t('dims').card_issuer, taxLabel('card_issuer', c.card_issuer)],
     [t('dims').card_type, `${taxLabel('card_type', c.card_type)} / ${c.card_brand || '—'} (${c.card_region || '—'})`],
     [t('dims').geo_match, taxLabel('geo_match', c.geo_match)],
-    [t('dims').ip_type, `${taxLabel('ip_type', c.ip_type)} (proxy: ${c.proxy_used === null ? '—' : String(c.proxy_used)})`],
+    [t('dims').ip_type, `${taxLabel('ip_type', c.ip_type)} · ${c.proxy_used === false ? t('netDirect') : c.proxy_used === true ? t('netProxy') : '—'}`],
     [t('dims').email_type, taxLabel('email_type', c.email_type)],
-    ['Pre-Auth', `${taxLabel('preauth_status', c.preauth_status)} · ${c.preauth_note || '—'}`],
-    ['Failure Stage', `${taxLabel('failure_stage', c.failure_stage)} · ${c.error_code || '—'}`],
-    ['Summary', c.raw_summary],
-    ['Key Tips', c.key_tips],
-  ];
+    [f.preauth, `${taxLabel('preauth_status', c.preauth_status)}${c.preauth_note ? ` · ${c.preauth_note}` : ''}`],
+    [f.failure, `${taxLabel('failure_stage', c.failure_stage)}${c.error_code ? ` · ${c.error_code}` : ''}`],
+    [f.summary, c.raw_summary],
+    [f.tips, c.key_tips],
+  ].filter(([, v]) => v && v !== '—' && v !== '未说明' && v !== 'Unknown');
 
   els.drawerBody.innerHTML = rows
     .map(
@@ -924,12 +1091,7 @@ async function init() {
   });
 
   els.tabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.activeTab = btn.dataset.tab;
-      els.tabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
-      updateTabIndicator();
-      renderActiveView();
-    });
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
   els.drawerClose.addEventListener('click', closeDrawer);
