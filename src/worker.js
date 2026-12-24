@@ -5,6 +5,7 @@ const KV_KEYS = {
   EVENTS: 'inbox:events',
   TG_CURSOR: 'cursor:tg',
   LAST_RUN: 'meta:last_run',
+  LIKES: 'stats:likes',
 };
 
 const POST_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -393,6 +394,39 @@ export default {
         updated_at: new Date().toISOString(),
         cases: list,
       });
+    }
+
+    if (url.pathname === '/api/likes') {
+      if (request.method === 'GET' || request.method === 'HEAD') {
+        if (!env.INBOX_KV) {
+          return jsonResponse({ ok: true, kv_bound: false, count: 0 }, 200, 'no-store');
+        }
+        const saved = await env.INBOX_KV.get(KV_KEYS.LIKES, 'json');
+        const count = Number.isFinite(Number(saved?.count)) ? Number(saved.count) : 0;
+        return jsonResponse({ ok: true, kv_bound: true, count }, 200, 'no-store');
+      }
+      if (request.method === 'POST') {
+        let delta = 1;
+        try {
+          const body = await request.json();
+          const parsed = Math.floor(Number(body?.delta ?? 1));
+          if (Number.isFinite(parsed)) delta = Math.max(1, Math.min(50, parsed));
+        } catch {
+          delta = 1;
+        }
+        if (!env.INBOX_KV) {
+          return jsonResponse({ ok: true, kv_bound: false, added: delta, count: delta }, 200, 'no-store');
+        }
+        const saved = await env.INBOX_KV.get(KV_KEYS.LIKES, 'json');
+        const prev = Number.isFinite(Number(saved?.count)) ? Number(saved.count) : 0;
+        const next = prev + delta;
+        await env.INBOX_KV.put(
+          KV_KEYS.LIKES,
+          JSON.stringify({ count: next, updated_at: new Date().toISOString() })
+        );
+        return jsonResponse({ ok: true, kv_bound: true, added: delta, count: next }, 200, 'no-store');
+      }
+      return jsonResponse({ error: 'Method Not Allowed' }, 405, 'no-store');
     }
 
     if (url.pathname === '/api/inbox') {

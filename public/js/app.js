@@ -90,6 +90,42 @@ const I18N = {
     recentSub: '点击任意记录查看完整卡种、网络和注册细节',
     viewAllCases: (n) => `查看全部 ${n} 条 →`,
 
+    picksTitle: '实测怎么配更稳',
+    picksSub: (n) => `按 ${n} 条社区反馈自动算出样本最多、通过率最高的组合`,
+    picksTabBest: '高胜率配置',
+    picksTabPitfalls: '避坑提醒',
+    pickKickerCombo: '首选组合',
+    pickKickerBanks: '热门银行',
+    pickKickerTime: '建议时段 · 北京时间',
+    pickKickerPace: '失败后节奏',
+    pickKickerWorstCard: '高频踩坑卡',
+    pickKickerRapid: '连续重试',
+    pickKickerLowTime: '低谷时段 · 北京时间',
+    pickKickerMismatch: '网络与三地',
+    pickTagDirect: '本地直连',
+    pickTagCredit: '实体信用卡',
+    pickTagDebit: '实体借记卡',
+    pickTagFullMatch: '三地一致',
+    pickWaitVal: '隔 1 天+',
+    pickRapidVal: '24h 内连刷',
+    pickComboFoot: (app, n, secPct, secApp, secN) =>
+      secN ? `${app}/${n} 过 · 信用卡+三地一致 ${secPct} (${secApp}/${secN})` : `${app}/${n} 过`,
+    pickBanksFoot: '点卡行看实测案例 · 实体卡优先',
+    pickTimeFoot: (app, n, lowSlot, lowPct) => `${app}/${n} 过 · 避开 ${lowSlot} (${lowPct})`,
+    pickLowTimeFoot: (app, n, bestSlot, bestPct) => `${app}/${n} 过 · 晚间 ${bestSlot} 达 ${bestPct}`,
+    pickPaceFoot: (share) => `${share} 的过审号经过多次重试`,
+    pickCmpWait: '隔1天+',
+    pickCmpRapid: '连刷',
+    pickWorstCardFoot: (app, n) => `${app}/${n} 过 · 大陆地址易卡 AVS 校验`,
+    pickRapidFoot: (app, n, waitPct) => `${app}/${n} 过 · 冷却 1 天以上升至 ${waitPct}`,
+    pickMismatchFoot: (mApp, mN, pPct, pApp, pN) => `三地不符 ${mApp}/${mN} · 挂代理 ${pPct} (${pApp}/${pN})`,
+    pickTagMismatch: '三地不一致',
+    pickTagProxy: '使用代理',
+    slapLabel: '拍龟壳',
+    slapAria: '觉得有用就拍一下龟壳',
+    slapParticles: ['+1', '啪!', '好撬!', '退散ABC!', '稳了!', '拍一下', '手感不错'],
+    slapFeverParticles: ['啪啪啪!', '龟壳松了!', '玄学+10%', '屁股红了!', '必下号!'],
+
     rulesTitle: '常见规律实测对照',
     rulesSub: '用全部社区实测与近 60 天数据对照，看常见做法是否依然管用',
     statusHolding: '依然吻合',
@@ -220,6 +256,42 @@ const I18N = {
     recentSub: 'Click any row to inspect card, network, and signup details',
     viewAllCases: (n) => `View all ${n} →`,
 
+    picksTitle: 'What Works Best Right Now',
+    picksSub: (n) => `Auto-ranked from ${n} community reports by sample size and pass rate`,
+    picksTabBest: 'Top Setup',
+    picksTabPitfalls: 'Watch Out',
+    pickKickerCombo: 'BEST COMBO',
+    pickKickerBanks: 'TOP BANKS',
+    pickKickerTime: 'BEST HOURS · UTC+8',
+    pickKickerPace: 'RETRY PACE',
+    pickKickerWorstCard: 'HIGH-FAIL CARD',
+    pickKickerRapid: 'RAPID RETRY',
+    pickKickerLowTime: 'LOWEST HOURS · UTC+8',
+    pickKickerMismatch: 'PROXY & GEO',
+    pickTagDirect: 'Direct IP',
+    pickTagCredit: 'Credit Card',
+    pickTagDebit: 'Debit Card',
+    pickTagFullMatch: 'Geo Match',
+    pickWaitVal: 'Wait 1d+',
+    pickRapidVal: 'Within 24h',
+    pickComboFoot: (app, n, secPct, secApp, secN) =>
+      secN ? `${app}/${n} pass · Credit+Geo ${secPct} (${secApp}/${secN})` : `${app}/${n} pass`,
+    pickBanksFoot: 'Click any bank to filter cases',
+    pickTimeFoot: (app, n, lowSlot, lowPct) => `${app}/${n} pass · Avoid ${lowSlot} (${lowPct})`,
+    pickLowTimeFoot: (app, n, bestSlot, bestPct) => `${app}/${n} pass · ${bestSlot} hits ${bestPct}`,
+    pickPaceFoot: (share) => `${share} of approved signups took retries`,
+    pickCmpWait: '1d+',
+    pickCmpRapid: '<24h',
+    pickWorstCardFoot: (app, n) => `${app}/${n} pass · Billing AVS check fails`,
+    pickRapidFoot: (app, n, waitPct) => `${app}/${n} pass · Waiting 1d+ jumps to ${waitPct}`,
+    pickMismatchFoot: (mApp, mN, pPct, pApp, pN) => `Geo mismatch ${mApp}/${mN} · Proxy ${pPct} (${pApp}/${pN})`,
+    pickTagMismatch: 'Geo Mismatch',
+    pickTagProxy: 'Proxy / VPN',
+    slapLabel: 'Slap',
+    slapAria: 'Slap the shell if this helped you',
+    slapParticles: ['+1', 'Slap!', 'Boop!', 'No ABC!', 'Nice!', 'Smack!'],
+    slapFeverParticles: ['Combo!', 'Shell loose!', 'Luck +10%!', 'Approved!'],
+
     rulesTitle: 'What Holds Up in Real Reports',
     rulesSub: 'Comparing all-time vs. last 60 days across two-sided community reports',
     statusHolding: 'Holding',
@@ -341,6 +413,7 @@ const state = {
   resources: { items: [] },
   selectedEventId: null,
   selectedReportEventId: null,
+  picksMode: 'best',
   mythsOpen: false,
   selectedCase: null,
   filters: {
@@ -407,6 +480,10 @@ const els = {
   drawerLinkLabel: document.getElementById('drawerLinkLabel'),
   copySourceBtn: document.getElementById('copySourceBtn'),
   copySourceLabel: document.getElementById('copySourceLabel'),
+  slapBtn: document.getElementById('slapBtn'),
+  slapCount: document.getElementById('slapCount'),
+  slapLabel: document.getElementById('slapLabel'),
+  slapParticles: document.getElementById('slapParticles'),
   toast: document.getElementById('toast'),
 };
 
@@ -492,6 +569,8 @@ function syncStaticChrome() {
   els.drawerCloseLabel.textContent = t('drawerClose');
   els.copySourceLabel.textContent = t('copyLink');
   els.drawerLinkLabel.textContent = t('openSource');
+  if (els.slapLabel && !slapState.comboActive) els.slapLabel.textContent = t('slapLabel');
+  if (els.slapBtn) els.slapBtn.setAttribute('aria-label', t('slapAria'));
   syncThemeUI();
 }
 
@@ -838,9 +917,242 @@ function renderTrendSvg(rawTrend, events) {
   `;
 }
 
+const slapState = {
+  count: 0,
+  pendingDelta: 0,
+  sessionSynced: 0,
+  combo: 0,
+  comboActive: false,
+  comboTimer: null,
+  syncTimer: null,
+  kvBound: false,
+};
+
+function updatePicksSegIndicator() {
+  const seg = document.getElementById('picksSeg');
+  const ind = document.getElementById('picksSegIndicator');
+  if (!seg || !ind) return;
+  const active = seg.querySelector('.v2-seg-btn[aria-pressed="true"]');
+  if (!active) return;
+  ind.style.width = `${active.offsetWidth}px`;
+  ind.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+
+function jumpToCasesWithFilter(patch) {
+  state.filters = {
+    search: '',
+    outcome: 'all',
+    region: 'all',
+    issuer: 'all',
+    geo: 'all',
+    preauth: 'all',
+    window: 'all',
+    cleanOnly: false,
+    highComp: false,
+    ...patch,
+  };
+  switchTab('cases');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderMiniSparkline(slots, bestSlotId, worstSlotId) {
+  const shortLbl = { '02_07': '02', '08_13': '08', '14_19': '14', '20_01': '20' };
+  const slotNames = t('timeSlots');
+  return `<div class="v2-mini-spark" aria-hidden="true">
+    ${(slots || [])
+      .map((s) => {
+        const h = Math.max(16, Math.round((s.rate || 0) * 100));
+        const cls = s.slot === worstSlotId ? 'is-dip' : s.slot === bestSlotId ? 'is-peak' : '';
+        return `<div class="v2-spark-col" title="${esc(slotNames[s.slot] || s.slot)}: ${fmtPct(s.rate)} (${s.approved}/${s.total})">
+          <div class="v2-spark-track"><div class="v2-spark-bar ${cls}" style="height:${h}%"></div></div>
+          <span class="v2-spark-lbl">${esc(shortLbl[s.slot] || s.slot)}</span>
+        </div>`;
+      })
+      .join('')}
+  </div>`;
+}
+
+function renderQuickPicksCards(qp, mode) {
+  if (!qp) return '';
+  const slotLabels = t('timeSlots');
+  const tagLabelMap = {
+    direct: t('pickTagDirect'),
+    credit: t('pickTagCredit'),
+    debit: t('pickTagDebit'),
+    full_match: t('pickTagFullMatch'),
+  };
+
+  if (mode === 'pitfalls') {
+    const pf = qp.pitfalls || {};
+    const wc = pf.worst_card;
+    const wcName = wc
+      ? wc.kind === 'product'
+        ? taxLabel('card_product', wc.code)
+        : taxLabel('card_issuer', wc.code)
+      : '—';
+    const wcFilter = wc
+      ? wc.kind === 'issuer'
+        ? JSON.stringify({ issuer: wc.code })
+        : wc.code === 'hsbc_hk_blue'
+          ? JSON.stringify({ issuer: 'hsbc' })
+          : JSON.stringify({ search: wc.code })
+      : '{}';
+
+    const rr = pf.rapid_retry || {};
+    const wt = pf.worst_time;
+    const bt = qp.recommended?.best_time;
+    const mm = pf.mismatch || {};
+    const px = pf.proxy || {};
+
+    return `
+      <div class="v2-pick-card">
+        <div class="v2-pick-kicker"><span>01 · ${esc(t('pickKickerWorstCard'))}</span><span>${wc ? `${wc.approved}/${wc.total}` : ''}</span></div>
+        <div class="v2-pick-num is-bad">${wc ? fmtPct(wc.rate) : '—'}</div>
+        <div class="v2-pick-chips">
+          ${wc ? `<button type="button" class="v2-pick-chip" data-jump-filter='${esc(wcFilter)}'>${esc(wcName)}</button>` : ''}
+        </div>
+        <div class="v2-pick-foot">${wc ? esc(t('pickWorstCardFoot')(wc.approved, wc.total)) : '—'}</div>
+      </div>
+
+      <div class="v2-pick-card">
+        <div class="v2-pick-kicker"><span>02 · ${esc(t('pickKickerRapid'))}</span><span>${rr.b_n ? `${rr.b_pass}/${rr.b_n}` : ''}</span></div>
+        <div class="v2-pick-num is-bad">${fmtPct(rr.b_rate)}</div>
+        <div class="v2-mini-compare">
+          <div class="v2-cmp-row">
+            <span class="v2-cmp-lbl">${esc(t('pickCmpRapid'))}</span>
+            <div class="v2-cmp-track"><div class="v2-cmp-fill bad" style="width:${Math.round((rr.b_rate || 0) * 100)}%"></div></div>
+            <span>${fmtPct(rr.b_rate)}</span>
+          </div>
+          <div class="v2-cmp-row">
+            <span class="v2-cmp-lbl">${esc(t('pickCmpWait'))}</span>
+            <div class="v2-cmp-track"><div class="v2-cmp-fill good" style="width:${Math.round((rr.a_rate || 0) * 100)}%"></div></div>
+            <span>${fmtPct(rr.a_rate)}</span>
+          </div>
+        </div>
+        <div class="v2-pick-foot">${rr.b_n ? esc(t('pickRapidFoot')(rr.b_pass, rr.b_n, fmtPct(rr.a_rate))) : '—'}</div>
+      </div>
+
+      <div class="v2-pick-card">
+        <div class="v2-pick-kicker"><span>03 · ${esc(t('pickKickerLowTime'))}</span><span>${wt ? `${wt.approved}/${wt.total}` : ''}</span></div>
+        <div class="v2-pick-num is-bad">${wt ? esc(slotLabels[wt.slot] || wt.slot) : '—'}</div>
+        ${renderMiniSparkline(pf.slots, bt?.slot, wt?.slot)}
+        <div class="v2-pick-foot">${wt && bt ? esc(t('pickLowTimeFoot')(wt.approved, wt.total, slotLabels[bt.slot] || bt.slot, fmtPct(bt.rate))) : '—'}</div>
+      </div>
+
+      <div class="v2-pick-card">
+        <div class="v2-pick-kicker"><span>04 · ${esc(t('pickKickerMismatch'))}</span><span>${mm.b_n ? `${mm.b_pass}/${mm.b_n}` : ''}</span></div>
+        <div class="v2-pick-num is-warn">${fmtPct(mm.b_rate)}</div>
+        <div class="v2-pick-chips">
+          <button type="button" class="v2-pick-chip" data-jump-filter='${esc(JSON.stringify({ geo: 'mismatch' }))}'>${esc(t('pickTagMismatch'))} <span class="chip-pct">${fmtPct(mm.b_rate)}</span></button>
+          <button type="button" class="v2-pick-chip" data-jump-filter='${esc(JSON.stringify({ outcome: 'rejected' }))}'>${esc(t('pickTagProxy'))} <span class="chip-pct">${fmtPct(px.b_rate)}</span></button>
+        </div>
+        <div class="v2-pick-foot">${mm.b_n && px.b_n ? esc(t('pickMismatchFoot')(mm.b_pass, mm.b_n, fmtPct(px.b_rate), px.b_pass, px.b_n)) : '—'}</div>
+      </div>
+    `;
+  }
+
+  // Default: Best-Working Setup
+  const rec = qp.recommended || {};
+  const bc = rec.best_combo;
+  const sc = rec.secondary_combo;
+  const banks = rec.top_banks || [];
+  const bt = rec.best_time;
+  const wt = rec.worst_time;
+  const cd = rec.cooldown || {};
+
+  const comboFilter = JSON.stringify(bc?.id === 'geo_credit' ? { geo: 'full_match' } : { cleanOnly: true });
+  const topBankMain = banks[0];
+
+  return `
+    <div class="v2-pick-card">
+      <div class="v2-pick-kicker"><span>01 · ${esc(t('pickKickerCombo'))}</span><span>${bc ? `${bc.approved}/${bc.total}` : ''}</span></div>
+      <div class="v2-pick-num is-good">${bc ? fmtPct(bc.rate) : '—'}</div>
+      <div class="v2-pick-chips">
+        ${(bc?.tags || [])
+          .map((tag) => `<button type="button" class="v2-pick-chip" data-jump-filter='${esc(comboFilter)}'>${esc(tagLabelMap[tag] || tag)}</button>`)
+          .join('')}
+      </div>
+      <div class="v2-pick-foot">${bc ? esc(t('pickComboFoot')(bc.approved, bc.total, fmtPct(sc?.rate), sc?.approved || 0, sc?.total || 0)) : '—'}</div>
+    </div>
+
+    <div class="v2-pick-card">
+      <div class="v2-pick-kicker"><span>02 · ${esc(t('pickKickerBanks'))}</span><span>${topBankMain ? `n=${topBankMain.clean_n}` : ''}</span></div>
+      <div class="v2-pick-num">${topBankMain ? fmtPct(topBankMain.clean_rate) : '—'}</div>
+      <div class="v2-pick-chips">
+        ${banks
+          .slice(0, 2)
+          .map(
+            (b) => `<button type="button" class="v2-pick-chip" data-jump-filter='${esc(JSON.stringify({ issuer: b.issuer }))}'>
+              ${esc(taxLabel('card_issuer', b.issuer))} <span class="chip-pct">${fmtPct(b.clean_rate)} (${b.clean_pass}/${b.clean_n})</span>
+            </button>`
+          )
+          .join('')}
+      </div>
+      <div class="v2-pick-foot">${esc(t('pickBanksFoot'))}</div>
+    </div>
+
+    <div class="v2-pick-card">
+      <div class="v2-pick-kicker"><span>03 · ${esc(t('pickKickerTime'))}</span><span>${bt ? fmtPct(bt.rate) : ''}</span></div>
+      <div class="v2-pick-num">${bt ? esc(slotLabels[bt.slot] || bt.slot) : '—'}</div>
+      ${renderMiniSparkline(rec.slots, bt?.slot, wt?.slot)}
+      <div class="v2-pick-foot">${bt && wt ? esc(t('pickTimeFoot')(bt.approved, bt.total, slotLabels[wt.slot] || wt.slot, fmtPct(wt.rate))) : '—'}</div>
+    </div>
+
+    <div class="v2-pick-card">
+      <div class="v2-pick-kicker"><span>04 · ${esc(t('pickKickerPace'))}</span><span>${cd.a_n ? `${cd.a_pass}/${cd.a_n}` : ''}</span></div>
+      <div class="v2-pick-num is-good">${esc(t('pickWaitVal'))}</div>
+      <div class="v2-mini-compare">
+        <div class="v2-cmp-row">
+          <span class="v2-cmp-lbl">${esc(t('pickCmpWait'))}</span>
+          <div class="v2-cmp-track"><div class="v2-cmp-fill good" style="width:${Math.round((cd.a_rate || 0) * 100)}%"></div></div>
+          <span>${fmtPct(cd.a_rate)}</span>
+        </div>
+        <div class="v2-cmp-row">
+          <span class="v2-cmp-lbl">${esc(t('pickCmpRapid'))}</span>
+          <div class="v2-cmp-track"><div class="v2-cmp-fill bad" style="width:${Math.round((cd.b_rate || 0) * 100)}%"></div></div>
+          <span>${fmtPct(cd.b_rate)}</span>
+        </div>
+      </div>
+      <div class="v2-pick-foot">${rec.multi_try_share !== null ? esc(t('pickPaceFoot')(fmtPct(rec.multi_try_share))) : '—'}</div>
+    </div>
+  `;
+}
+
+function renderQuickPicksPanel(qp, communityN) {
+  if (!qp || !qp.recommended?.best_combo) return '';
+  return `<section class="panel v2-section v2-picks-panel">
+    <div class="v2-picks-head">
+      <div>
+        <h2 class="panel-title">${esc(t('picksTitle'))}</h2>
+        <p class="panel-sub">${esc(t('picksSub')(communityN))}</p>
+      </div>
+      <div id="picksSeg" class="v2-seg" role="group" aria-label="Recommendation mode">
+        <div id="picksSegIndicator" class="v2-seg-indicator"></div>
+        <button type="button" class="v2-seg-btn" data-picks-mode="best" aria-pressed="${state.picksMode === 'best' ? 'true' : 'false'}">${esc(t('picksTabBest'))}</button>
+        <button type="button" class="v2-seg-btn" data-picks-mode="pitfalls" aria-pressed="${state.picksMode === 'pitfalls' ? 'true' : 'false'}">${esc(t('picksTabPitfalls'))}</button>
+      </div>
+    </div>
+    <div id="picksGrid" class="v2-picks-grid">${renderQuickPicksCards(qp, state.picksMode)}</div>
+  </section>`;
+}
+
+function bindPickJumpChips(scope) {
+  scope.querySelectorAll('[data-jump-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      try {
+        const patch = JSON.parse(btn.getAttribute('data-jump-filter') || '{}');
+        jumpToCasesWithFilter(patch);
+      } catch {}
+    });
+  });
+}
+
 function renderOverview() {
   const ins = state.insights;
   const communityCases = state.cases.filter((c) => isCommunity(c) && (isPassed(c) || c.outcome === 'rejected'));
+
+  // 0. First-screen Plan A Quick Picks Bento
+  const quickPicksHtml = renderQuickPicksPanel(ins?.quick_picks, ins?.counts?.community_cases || communityCases.length);
 
   // 1. Recent live cases (top 5)
   const latestCases = [...state.cases]
@@ -960,12 +1272,36 @@ function renderOverview() {
       : '';
 
   els.viewContainer.innerHTML = `
+    ${quickPicksHtml}
     ${recentFeedHtml}
     ${rulesHtml}
     ${breakdownHtml}
     ${trendHtml}
     ${funnelHtml}
   `;
+
+  requestAnimationFrame(updatePicksSegIndicator);
+  bindPickJumpChips(els.viewContainer);
+
+  els.viewContainer.querySelectorAll('[data-picks-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-picks-mode');
+      if (!next || next === state.picksMode) return;
+      state.picksMode = next;
+      els.viewContainer.querySelectorAll('[data-picks-mode]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-picks-mode') === next));
+      });
+      updatePicksSegIndicator();
+      const grid = document.getElementById('picksGrid');
+      if (grid && state.insights?.quick_picks) {
+        grid.classList.remove('is-swapping');
+        void grid.offsetWidth;
+        grid.innerHTML = renderQuickPicksCards(state.insights.quick_picks, next);
+        grid.classList.add('is-swapping');
+        bindPickJumpChips(grid);
+      }
+    });
+  });
 
   document.getElementById('goAllCasesBtn')?.addEventListener('click', () => switchTab('cases'));
 
@@ -1348,7 +1684,12 @@ async function init() {
     } catch {}
   });
 
-  window.addEventListener('resize', updateTabIndicator);
+  window.addEventListener('resize', () => {
+    updateTabIndicator();
+    updatePicksSegIndicator();
+  });
+
+  initSlapButton();
 
   const [cases, insights, reports, taxonomy, resources] = await Promise.all([
     fetchJson('./data/cases.json', []),
@@ -1370,7 +1711,120 @@ async function init() {
   try {
     await document.fonts.ready;
     updateTabIndicator();
+    updatePicksSegIndicator();
   } catch {}
+}
+
+function flushSlapSync(useBeacon = false) {
+  if (slapState.pendingDelta <= 0 || !slapState.kvBound) return;
+  const delta = Math.min(50, slapState.pendingDelta);
+  slapState.pendingDelta = 0;
+  const payload = JSON.stringify({ delta });
+  if (useBeacon && navigator.sendBeacon) {
+    try {
+      navigator.sendBeacon('/api/likes', new Blob([payload], { type: 'application/json' }));
+    } catch {}
+    return;
+  }
+  fetch('/api/likes', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: payload,
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((res) => {
+      if (res && typeof res.count === 'number' && res.count > slapState.count) {
+        slapState.count = res.count;
+        if (els.slapCount) els.slapCount.textContent = String(slapState.count);
+        try { localStorage.setItem('oft_likes_count', String(slapState.count)); } catch {}
+      }
+    })
+    .catch(() => {});
+}
+
+function spawnSlapParticle(isFever) {
+  if (!els.slapParticles) return;
+  const pool = isFever ? t('slapFeverParticles') : t('slapParticles');
+  const word = pool[Math.floor(Math.random() * pool.length)];
+  const node = document.createElement('span');
+  node.className = `slap-particle${isFever ? ' is-fever' : ''}`;
+  node.textContent = word;
+  const dx = Math.round((Math.random() - 0.5) * 44);
+  const rot = Math.round((Math.random() - 0.5) * 18);
+  node.style.setProperty('--dx', `${dx}px`);
+  node.style.setProperty('--rot', `${rot}deg`);
+  els.slapParticles.appendChild(node);
+  setTimeout(() => node.remove(), 780);
+}
+
+function initSlapButton() {
+  if (!els.slapBtn || !els.slapCount) return;
+
+  try {
+    const localCount = Number(localStorage.getItem('oft_likes_count'));
+    if (Number.isFinite(localCount) && localCount > 0) slapState.count = localCount;
+    const synced = Number(sessionStorage.getItem('oft_slap_synced'));
+    if (Number.isFinite(synced) && synced > 0) slapState.sessionSynced = synced;
+  } catch {}
+
+  els.slapCount.textContent = String(slapState.count);
+
+  // Hydrate live KV count if running on Cloudflare Workers
+  fetchJson('/api/likes', null).then((res) => {
+    if (!res || !res.ok) return;
+    slapState.kvBound = Boolean(res.kv_bound);
+    if (typeof res.count === 'number' && res.count >= slapState.count) {
+      slapState.count = res.count;
+      els.slapCount.textContent = String(slapState.count);
+      try { localStorage.setItem('oft_likes_count', String(slapState.count)); } catch {}
+    }
+  });
+
+  els.slapBtn.addEventListener('click', () => {
+    slapState.combo += 1;
+    slapState.comboActive = true;
+    const isFever = slapState.combo >= 6;
+
+    // Retrigger elastic turtle-butt squish & hand slap cleanly on every tap
+    els.slapBtn.classList.remove('is-slapped');
+    void els.slapBtn.offsetWidth;
+    els.slapBtn.classList.add('is-slapped');
+    if (isFever) els.slapBtn.classList.add('is-fever');
+
+    // Sync up to 50 taps per session to KV while keeping unlimited playful animation
+    if (slapState.sessionSynced < 50) {
+      slapState.count += 1;
+      slapState.sessionSynced += 1;
+      slapState.pendingDelta += 1;
+      els.slapCount.textContent = String(slapState.count);
+      els.slapCount.classList.remove('is-pop');
+      void els.slapCount.offsetWidth;
+      els.slapCount.classList.add('is-pop');
+      try {
+        localStorage.setItem('oft_likes_count', String(slapState.count));
+        sessionStorage.setItem('oft_slap_synced', String(slapState.sessionSynced));
+      } catch {}
+    }
+
+    if (els.slapLabel) {
+      els.slapLabel.textContent = slapState.combo >= 2 ? `×${slapState.combo}` : t('slapLabel');
+    }
+
+    spawnSlapParticle(isFever);
+
+    clearTimeout(slapState.comboTimer);
+    slapState.comboTimer = setTimeout(() => {
+      slapState.combo = 0;
+      slapState.comboActive = false;
+      els.slapBtn.classList.remove('is-slapped', 'is-fever');
+      if (els.slapLabel) els.slapLabel.textContent = t('slapLabel');
+    }, 1500);
+
+    clearTimeout(slapState.syncTimer);
+    slapState.syncTimer = setTimeout(() => flushSlapSync(false), 1400);
+  });
+
+  window.addEventListener('pagehide', () => flushSlapSync(true));
 }
 
 init();

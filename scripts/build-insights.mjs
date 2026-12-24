@@ -549,6 +549,120 @@ function computeModule4(communityCases, anchorMs) {
   };
 }
 
+// Compute live first-screen Quick Picks (highest-sample & highest-pass-rate combos + top banks + time + cooldown + pitfalls)
+function computeQuickPicks(communityCases, module4) {
+  const evalCombo = (filterFn) => {
+    const sub = communityCases.filter(filterFn);
+    const approved = sub.filter(isPassed).length;
+    return {
+      total: sub.length,
+      approved,
+      rate: sub.length ? round(approved / sub.length) : null,
+    };
+  };
+
+  // Candidate high-volume, high-pass setups
+  const comboCandidates = [
+    {
+      id: 'direct_credit',
+      tags: ['direct', 'credit'],
+      ...evalCombo((c) => c.proxy_used === false && c.card_type === 'credit'),
+    },
+    {
+      id: 'geo_credit',
+      tags: ['full_match', 'credit'],
+      ...evalCombo((c) => c.geo_match === 'full_match' && c.card_type === 'credit'),
+    },
+    {
+      id: 'direct_debit',
+      tags: ['direct', 'debit'],
+      ...evalCombo((c) => c.proxy_used === false && c.card_type === 'debit'),
+    },
+  ].filter((x) => x.total >= 5);
+
+  comboCandidates.sort((a, b) => (b.rate * Math.log2(b.total + 1)) - (a.rate * Math.log2(a.total + 1)));
+  const best_combo = comboCandidates[0] || null;
+  const secondary_combo = comboCandidates.find((x) => x.id !== best_combo?.id) || null;
+
+  // Top banks under clean conditions (preferring largest reliable sample & strong pass rate)
+  const bankMap = new Map();
+  for (const c of communityCases) {
+    if (!c.card_issuer || c.card_issuer === 'unknown' || c.card_issuer === 'other') continue;
+    const isDirect = c.proxy_used === false;
+    const isMatch = c.geo_match === 'full_match';
+    const cur = bankMap.get(c.card_issuer) || {
+      issuer: c.card_issuer,
+      all_n: 0,
+      all_pass: 0,
+      clean_n: 0,
+      clean_pass: 0,
+    };
+    cur.all_n += 1;
+    if (isPassed(c)) cur.all_pass += 1;
+    if (isDirect || isMatch) {
+      cur.clean_n += 1;
+      if (isPassed(c)) cur.clean_pass += 1;
+    }
+    bankMap.set(c.card_issuer, cur);
+  }
+  const top_banks = [...bankMap.values()]
+    .filter((b) => b.clean_n >= 8 || b.all_n >= 15)
+    .map((b) => ({
+      issuer: b.issuer,
+      clean_n: b.clean_n,
+      clean_pass: b.clean_pass,
+      clean_rate: b.clean_n ? round(b.clean_pass / b.clean_n) : null,
+      all_n: b.all_n,
+      all_pass: b.all_pass,
+      all_rate: b.all_n ? round(b.all_pass / b.all_n) : null,
+    }))
+    .sort((a, b) => (b.clean_n >= 10 ? 1 : 0) - (a.clean_n >= 10 ? 1 : 0) || b.clean_n - a.clean_n || (b.clean_rate || 0) - (a.clean_rate || 0))
+    .slice(0, 3);
+
+  // Best & worst BJT time slots (require >= 15 realtime cases for recommendation stability)
+  const slots = module4.time_of_day_bjt?.slots || [];
+  const reliableSlots = slots.filter((s) => s.total >= 15);
+  const best_time = [...reliableSlots].sort((a, b) => (b.rate || 0) - (a.rate || 0) || b.total - a.total)[0] || null;
+  const worst_time = [...reliableSlots].sort((a, b) => (a.rate || 1) - (b.rate || 1) || b.total - a.total)[0] || null;
+
+  const byRule = Object.fromEntries((module4.rules || []).map((r) => [r.id, r]));
+
+  // Worst specific card product or issuer (minefield)
+  const worstProduct = [...(module4.card_products || [])]
+    .filter((p) => p.total >= 3 && p.rate <= 0.35)
+    .sort((a, b) => a.rate - b.rate || b.total - a.total)[0] || null;
+
+  const worstIssuer = [...bankMap.values()]
+    .filter((b) => b.all_n >= 4 && b.all_pass / b.all_n <= 0.25)
+    .map((b) => ({ issuer: b.issuer, total: b.all_n, approved: b.all_pass, rate: round(b.all_pass / b.all_n) }))
+    .sort((a, b) => a.rate - b.rate || b.total - a.total)[0] || null;
+
+  return {
+    recommended: {
+      best_combo,
+      secondary_combo,
+      top_banks,
+      best_time,
+      worst_time,
+      slots,
+      cooldown: byRule.cooldown?.all || null,
+      multi_try_share: module4.approved_retry_mix?.multi_try_share ?? null,
+    },
+    pitfalls: {
+      worst_card: worstProduct
+        ? { kind: 'product', code: worstProduct.product, total: worstProduct.total, approved: worstProduct.approved, rate: worstProduct.rate }
+        : worstIssuer
+          ? { kind: 'issuer', code: worstIssuer.issuer, total: worstIssuer.total, approved: worstIssuer.approved, rate: worstIssuer.rate }
+          : null,
+      rapid_retry: byRule.cooldown?.all || null,
+      worst_time,
+      slots,
+      mismatch: byRule.geo_match?.all || null,
+      proxy: byRule.no_proxy?.all || null,
+    },
+  };
+}
+
 export function buildInsights(cases, events, nowMs = Date.now()) {
   const allInitial = cases.filter((c) => isPassed(c) || c.outcome === 'rejected');
   const communityCases = allInitial.filter((c) => !PURE_TICKET_PLATFORMS.has(c.source_platform));
@@ -569,6 +683,7 @@ export function buildInsights(cases, events, nowMs = Date.now()) {
   const module2 = computeModule2(communityCases, anchorMs);
   const module3 = computeModule3(allInitial, communityCases);
   const module4 = computeModule4(communityCases, anchorMs);
+  const quickPicks = computeQuickPicks(communityCases, module4);
 
   // Compact structured digest for weekly/monthly reports
   const latestMonth = module1.monthly_trend[module1.monthly_trend.length - 1] || null;
@@ -593,6 +708,7 @@ export function buildInsights(cases, events, nowMs = Date.now()) {
     module2_combos: module2,
     module3_clean_diff: module3,
     module4_rules: module4,
+    quick_picks: quickPicks,
     report_context: {
       latest_month: latestMonth,
       prev_month: prevMonth,
