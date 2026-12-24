@@ -1,31 +1,355 @@
 import casesData from '../data/cases.json';
+import keywordsConfig from '../config/keywords.json';
+
+const KV_KEYS = {
+  POSTS: 'inbox:posts',
+  EVENTS: 'inbox:events',
+  TG_CURSOR: 'cursor:tg',
+  LAST_RUN: 'meta:last_run',
+};
+
+const POST_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+const EVENT_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
+const MAX_INBOX_POSTS = 200;
+const MAX_INBOX_EVENTS = 100;
+const EXA_UTC_HOUR = 6;
+
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 /**
- * Cloudflare Worker entrypoint:
- * - Serves static assets from ./public via ASSETS binding
- * - Exposes lightweight read-only /api/cases endpoint backed directly by data/cases.json
- * - Includes an optional D1 adapter stub for future growth
+ * Compile keyword matchers from config/keywords.json:
+ * - Always case-insensitive (/i)
+ * - Short pure-ASCII acronyms (e.g. ABC, OCI) wrapped with (?<![a-z0-9])...(?![a-z0-9])
+ *   so Chinese mixed text ("被abc了", "龟壳oci") matches while English words ("social") do not.
  */
+export function compileTermRegex(term, maxShortLen = 4) {
+  const escaped = escapeRegex(term.trim());
+  const isShortAscii = /^[a-z0-9]+$/i.test(term.trim()) && term.trim().length <= maxShortLen;
+  const pattern = isShortAscii ? `(?<![a-z0-9])${escaped}(?![a-z0-9])` : escaped;
+  return new RegExp(pattern, 'i');
+}
+
+export function compileKeywordMatchers(cfg = keywordsConfig) {
+  const maxShortLen = cfg?.matching?.short_ascii_max_len ?? 4;
+  return {
+    entities: (cfg.entities || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) })),
+    positive: (cfg.positive_actions || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) })),
+    negative: (cfg.negative_actions || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) })),
+    exclude: (cfg.exclude_noise || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) })),
+  };
+}
+
+export function matchPostText(text, matchers) {
+  if (!text) return null;
+  const hitEntities = matchers.entities.filter((m) => m.re.test(text)).map((m) => m.term);
+  if (hitEntities.length === 0) return null;
+
+  const hitPos = matchers.positive.filter((m) => m.re.test(text)).map((m) => m.term);
+  const hitNeg = matchers.negative.filter((m) => m.re.test(text)).map((m) => m.term);
+  if (hitPos.length === 0 && hitNeg.length === 0) return null;
+
+  const hitExclude = matchers.exclude.filter((m) => m.re.test(text)).map((m) => m.term);
+  if (hitExclude.length > 0) return null;
+
+  return {
+    entities: hitEntities,
+    positive: hitPos,
+    negative: hitNeg,
+    signal: hitPos.length > 0 && hitNeg.length > 0 ? 'mixed' : hitPos.length > 0 ? 'positive' : 'negative',
+  };
+}
+
+function decodeHtmlEntities(str) {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#039;/g, "'")
+    .replace(/&nbsp;/g, ' ');
+}
+
+function stripHtmlTags(html) {
+  return decodeHtmlEntities(
+    html
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim()
+  );
+}
+
+/**
+ * Lightweight parser for Telegram public web preview HTML (https://t.me/s/<channel>)
+ * Designed to stay well under Cloudflare Workers Free 10ms CPU budget.
+ */
+export function parseTelegramHtml(html, channelId, platform) {
+  const posts = [];
+  const blocks = html.split('class="tgme_widget_message_wrap');
+  for (let i = 1; i < blocks.length; i += 1) {
+    const block = blocks[i];
+    const postMatch = block.match(/data-post="([^"\/]+)\/(\d+)"/);
+    if (!postMatch) continue;
+    const msgId = Number(postMatch[2]);
+    if (!Number.isFinite(msgId)) continue;
+
+    const timeMatch = block.match(/datetime="([^"]+)"/);
+    const publishedAt = timeMatch ? timeMatch[1] : new Date().toISOString();
+
+    const textMatch = block.match(/class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+    const text = textMatch ? stripHtmlTags(textMatch[1]) : '';
+    if (!text) continue;
+
+    // Extract first external URL inside message if present (e.g. direct nodeseek/linux.do link)
+    const extLinks = [];
+    const hrefRe = /href="(https?:\/\/[^"]+)"/g;
+    let m;
+    while ((m = hrefRe.exec(block)) !== null) {
+      const href = decodeHtmlEntities(m[1]);
+      if (!href.includes('t.me/') && !href.includes('telegram.org')) {
+        extLinks.push(href);
+      }
+    }
+
+    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+    const title = (lines[0] || text).slice(0, 120);
+
+    posts.push({
+      msg_id: msgId,
+      channel: channelId,
+      platform,
+      tg_url: `https://t.me/${channelId}/${msgId}`,
+      external_url: extLinks[0] || null,
+      published_at: publishedAt,
+      title,
+      snippet: text.slice(0, 420),
+    });
+  }
+  return posts.sort((a, b) => a.msg_id - b.msg_id);
+}
+
+async function fetchTelegramChannel(channel, lastCursorId, matchers) {
+  const collected = [];
+  let maxSeenId = Number(lastCursorId) || 0;
+  let nextBefore = null;
+
+  // Fetch up to 2 pages per channel to catch bursts without exceeding 10ms CPU
+  for (let page = 0; page < 2; page += 1) {
+    const targetUrl = nextBefore ? `${channel.url}?before=${nextBefore}` : channel.url;
+    const resp = await fetch(targetUrl, {
+      headers: {
+        'user-agent': 'Mozilla/5.0 (compatible; OracleFreeTracker/2.0)',
+        'accept-language': 'zh-CN,zh;q=0.9,en;q=0.8',
+      },
+    });
+    if (!resp.ok) break;
+    const html = await resp.text();
+    const parsed = parseTelegramHtml(html, channel.id, channel.platform);
+    if (parsed.length === 0) break;
+
+    let reachedCursor = false;
+    for (const p of parsed) {
+      if (p.msg_id > maxSeenId) maxSeenId = p.msg_id;
+      if (lastCursorId && p.msg_id <= lastCursorId) {
+        reachedCursor = true;
+        continue;
+      }
+      const hit = matchPostText(p.snippet, matchers);
+      if (hit) {
+        collected.push({
+          id: `${channel.id}:${p.msg_id}`,
+          channel: channel.id,
+          platform: channel.platform,
+          url: p.external_url || p.tg_url,
+          tg_url: p.tg_url,
+          published_at: p.published_at,
+          collected_at: new Date().toISOString(),
+          title: p.title,
+          snippet: p.snippet,
+          matched: hit,
+        });
+      }
+    }
+
+    if (reachedCursor || !lastCursorId) {
+      // On first cold run without cursor, only scan the latest page to avoid noisy backlog
+      break;
+    }
+    const minIdOnPage = parsed[0]?.msg_id;
+    if (!minIdOnPage || (lastCursorId && minIdOnPage <= lastCursorId)) break;
+    nextBefore = minIdOnPage;
+  }
+
+  return { collected, maxSeenId };
+}
+
+async function fetchExaEvents(apiKey, now) {
+  if (!apiKey) return [];
+  const queries = keywordsConfig.exa_event_queries || [];
+  const startDate = new Date(now.getTime() - 72 * 60 * 60 * 1000).toISOString();
+  const results = [];
+
+  for (const query of queries) {
+    const resp = await fetch('https://api.exa.ai/search', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        query,
+        type: 'fast',
+        numResults: 5,
+        startPublishedDate: startDate,
+        contents: {
+          highlights: { numSentences: 2 },
+        },
+      }),
+    });
+    if (!resp.ok) continue;
+    const json = await resp.json();
+    const items = Array.isArray(json.results) ? json.results : [];
+    for (const item of items) {
+      if (!item.url) continue;
+      results.push({
+        id: item.id || item.url,
+        url: item.url,
+        title: (item.title || '').slice(0, 160),
+        published_at: item.publishedDate || now.toISOString(),
+        collected_at: now.toISOString(),
+        query,
+        snippet: Array.isArray(item.highlights) ? item.highlights.join(' ').slice(0, 360) : '',
+      });
+    }
+  }
+  return results;
+}
+
+function mergeAndTrim(existing, incoming, retentionMs, maxItems, nowMs) {
+  const byKey = new Map();
+  for (const item of existing) {
+    const ts = Date.parse(item.collected_at || item.published_at || 0) || nowMs;
+    if (nowMs - ts <= retentionMs) {
+      byKey.set(item.url || item.id, item);
+    }
+  }
+  let added = 0;
+  for (const item of incoming) {
+    const k = item.url || item.id;
+    if (!byKey.has(k)) {
+      byKey.set(k, item);
+      added += 1;
+    }
+  }
+  const merged = [...byKey.values()]
+    .sort((a, b) => (Date.parse(b.published_at || b.collected_at) || 0) - (Date.parse(a.published_at || a.collected_at) || 0))
+    .slice(0, maxItems);
+  return { merged, added };
+}
+
+async function runScheduledIngest(env, now = new Date()) {
+  if (!env.INBOX_KV) {
+    return { skipped: true, reason: 'INBOX_KV_NOT_BOUND' };
+  }
+
+  const nowMs = now.getTime();
+  const matchers = compileKeywordMatchers(keywordsConfig);
+  const channels = keywordsConfig.telegram_channels || [];
+
+  const cursorRaw = await env.INBOX_KV.get(KV_KEYS.TG_CURSOR, 'json');
+  const cursors = cursorRaw && typeof cursorRaw === 'object' ? { ...cursorRaw } : {};
+  let cursorChanged = false;
+  const newPosts = [];
+
+  for (const ch of channels) {
+    try {
+      const prevId = Number(cursors[ch.id]) || 0;
+      const { collected, maxSeenId } = await fetchTelegramChannel(ch, prevId, matchers);
+      if (maxSeenId > prevId) {
+        cursors[ch.id] = maxSeenId;
+        cursorChanged = true;
+      }
+      newPosts.push(...collected);
+    } catch {
+      // Isolate channel failures so one unreachable channel does not block others
+    }
+  }
+
+  let postsAdded = 0;
+  if (newPosts.length > 0) {
+    const existingPosts = (await env.INBOX_KV.get(KV_KEYS.POSTS, 'json')) || [];
+    const { merged, added } = mergeAndTrim(existingPosts, newPosts, POST_RETENTION_MS, MAX_INBOX_POSTS, nowMs);
+    postsAdded = added;
+    if (added > 0) {
+      await env.INBOX_KV.put(KV_KEYS.POSTS, JSON.stringify(merged));
+    }
+  }
+
+  if (cursorChanged) {
+    await env.INBOX_KV.put(KV_KEYS.TG_CURSOR, JSON.stringify(cursors));
+  }
+
+  // Daily Exa external-event fetch at 06:00 UTC window (reusing the single */30 Cron Trigger)
+  let eventsAdded = 0;
+  const isExaWindow = now.getUTCHours() === EXA_UTC_HOUR && now.getUTCMinutes() < 30;
+  if (isExaWindow && env.EXA_API_KEY) {
+    try {
+      const incomingEvents = await fetchExaEvents(env.EXA_API_KEY, now);
+      if (incomingEvents.length > 0) {
+        const existingEvents = (await env.INBOX_KV.get(KV_KEYS.EVENTS, 'json')) || [];
+        const { merged, added } = mergeAndTrim(existingEvents, incomingEvents, EVENT_RETENTION_MS, MAX_INBOX_EVENTS, nowMs);
+        eventsAdded = added;
+        if (added > 0) {
+          await env.INBOX_KV.put(KV_KEYS.EVENTS, JSON.stringify(merged));
+        }
+      }
+    } catch {
+      // Keep cron resilient if Exa temporarily errors
+    }
+  }
+
+  if (postsAdded > 0 || eventsAdded > 0 || isExaWindow) {
+    await env.INBOX_KV.put(
+      KV_KEYS.LAST_RUN,
+      JSON.stringify({
+        ran_at: now.toISOString(),
+        posts_added: postsAdded,
+        events_added: eventsAdded,
+        exa_ran: isExaWindow && Boolean(env.EXA_API_KEY),
+      })
+    );
+  }
+
+  return { ok: true, posts_added: postsAdded, events_added: eventsAdded, cursor_changed: cursorChanged };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === '/api/health') {
+      return jsonResponse(
+        {
+          ok: true,
+          service: 'oracle-free-tracker',
+          version: '2.0.0',
+          kv_bound: Boolean(env.INBOX_KV),
+          exa_configured: Boolean(env.EXA_API_KEY),
+          timestamp: new Date().toISOString(),
+        },
+        200,
+        'no-store'
+      );
+    }
+
     if (url.pathname === '/api/cases') {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
-        return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
-          status: 405,
-          headers: { 'content-type': 'application/json; charset=utf-8' },
-        });
+        return jsonResponse({ error: 'Method Not Allowed' }, 405, 'no-store');
       }
-
-      // 如未来启用 Cloudflare D1（在 wrangler.toml 中取消 [[d1_databases]] 注释）：
-      // if (env.DB) {
-      //   const { results } = await env.DB.prepare(
-      //     'SELECT * FROM cases ORDER BY posted_at DESC'
-      //   ).all();
-      //   return jsonResponse({ source: 'd1', count: results.length, cases: results });
-      // }
-
       const cases = Array.isArray(casesData) ? casesData : [];
       return jsonResponse({
         source: 'git-json',
@@ -35,20 +359,74 @@ export default {
       });
     }
 
-    if (url.pathname === '/api/health') {
-      return jsonResponse({ ok: true, service: 'oracle-free-tracker' });
+    if (url.pathname === '/api/inbox') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return jsonResponse({ error: 'Method Not Allowed' }, 405, 'no-store');
+      }
+      if (!env.INBOX_KV) {
+        return jsonResponse(
+          {
+            ok: true,
+            kv_bound: false,
+            hint: 'Bind Cloudflare Free KV namespace as INBOX_KV in wrangler.toml to activate staging inbox.',
+            posts_count: 0,
+            events_count: 0,
+            posts: [],
+            events: [],
+          },
+          200,
+          'no-store'
+        );
+      }
+
+      const sinceParam = url.searchParams.get('since');
+      const sinceMs = sinceParam ? Date.parse(sinceParam) : 0;
+
+      const [postsRaw, eventsRaw, lastRun] = await Promise.all([
+        env.INBOX_KV.get(KV_KEYS.POSTS, 'json'),
+        env.INBOX_KV.get(KV_KEYS.EVENTS, 'json'),
+        env.INBOX_KV.get(KV_KEYS.LAST_RUN, 'json'),
+      ]);
+
+      const filterSince = (list) => {
+        const arr = Array.isArray(list) ? list : [];
+        if (!sinceMs || Number.isNaN(sinceMs)) return arr;
+        return arr.filter((item) => (Date.parse(item.collected_at || item.published_at) || 0) >= sinceMs);
+      };
+
+      const posts = filterSince(postsRaw);
+      const events = filterSince(eventsRaw);
+
+      return jsonResponse(
+        {
+          ok: true,
+          kv_bound: true,
+          last_run: lastRun || null,
+          posts_count: posts.length,
+          events_count: events.length,
+          posts,
+          events,
+        },
+        200,
+        'no-store'
+      );
     }
 
     return env.ASSETS.fetch(request);
   },
+
+  async scheduled(controller, env, ctx) {
+    const now = controller?.scheduledTime ? new Date(controller.scheduledTime) : new Date();
+    ctx.waitUntil(runScheduledIngest(env, now));
+  },
 };
 
-function jsonResponse(payload, status = 200) {
+function jsonResponse(payload, status = 200, cacheControl = 'public, max-age=300') {
   return new Response(JSON.stringify(payload, null, 2), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'public, max-age=300',
+      'cache-control': cacheControl,
     },
   });
 }
