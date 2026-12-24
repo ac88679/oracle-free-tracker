@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "id": "oracle-q2-fy27-earnings-20261214",
+    "date": "2026-12-14",
+    "type": "earnings_quarter",
+    "title_zh": "Oracle 发布 Q2 FY27 财报：OCI 营收同比增长 146% 至 100 亿美元",
+    "title_en": "Oracle Q2 FY27 Earnings: OCI Revenue Surges 146% YoY to $10.0B",
+    "summary_zh": "总营收 221 亿美元（+38%），云营收 143 亿美元（+80%），RPO 达 6,380 亿美元；季度新签 Google、Meta 等 420 亿美元云基础设施合同，并提前完工德州阿比林吉瓦级 AI 数据中心。",
+    "summary_en": "Total revenue reached $22.1B (+38% YoY), cloud revenue $14.3B (+80%), and RPO $638B. Oracle signed $42B in new OCI contracts with Google, Meta, and others and completed its gigawatt-scale AI datacenter in Abilene, Texas ahead of schedule.",
+    "source_url": "https://www.oracle.com/news/announcement/q2fy27-earnings-release-2026-12-14/"
+  },
+  {
+    "id": "oracle-a1-free-quota-clarification-20261203",
+    "date": "2026-12-03",
+    "type": "policy_change",
+    "title_zh": "Oracle 官方社区跟进 Ampere A1 免费额度调整（2 OCPU / 12 GB）",
+    "title_en": "Community Clarification on Ampere A1 Free Compute Allocation (2 OCPU / 12 GB)",
+    "summary_zh": "Always Free 文档自 2026 年 6 月起将 Ampere A1 免费额度调至每月 1,500 OCPU-hours 与 9,000 GB-hours（约合 2 OCPU / 12 GB），2026 年 12 月社区仍就新开 PAYG 租户适用口径请求官方澄清。",
+    "summary_en": "Following the Always Free documentation update to 1,500 OCPU-hours and 9,000 GB-hours/month (2 OCPU / 12 GB), OCI users in December 2026 requested official clarification on how the allocation applies to new PAYG tenancies while pricing pages still listed legacy 3K/18K figures.",
+    "source_url": "https://community.oracle.com/customerconnect/discussion/988238/clarification-required-ampere-a1-free-compute-allocation-for-new-payg-tenancies-december-2026"
+  }
+]
