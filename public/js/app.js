@@ -58,11 +58,11 @@ const STATIC_NO_DIFF_CLAIMS = {
 
 const I18N = {
   zh: {
-    docTitle: 'Oracle Free Tracker · 甲骨文免费账号过审记录',
+    docTitle: 'NoABC · 今天龟壳好撬吗？',
     brandTag: 'OCI 永久免费',
     heroEyebrow: 'OCI ALWAYS FREE · 社区实测',
-    heroTitle: '甲骨文免费账号过审记录',
-    heroDesc: '整理 NodeSeek、Linux.do、V2EX、NodeLoc 与 Oracle 官方社区的真实注册反馈，看最近好不好过、哪些做法真管用。',
+    heroTitle: '今天龟壳好撬吗？',
+    heroDesc: '都说撬龟壳全看玄学，这里攒了 NodeSeek、Linux.do、V2EX 等社区的真实反馈，看看最近好不好过、哪些姿势真管用。',
     themeDark: '深色',
     themeLight: '浅色',
     langSwitch: 'EN',
@@ -187,12 +187,12 @@ const I18N = {
     },
   },
   en: {
-    docTitle: 'Oracle Free Tracker · Always Free Signup Log',
-    brandTag: 'ALWAYS FREE',
+    docTitle: 'NoABC · Will OCI Let You In Today?',
+    brandTag: 'OCI FREE',
     heroEyebrow: 'OCI ALWAYS FREE · COMMUNITY LOG',
-    heroTitle: 'Oracle Always Free Signup Tracker',
+    heroTitle: 'Will OCI Let You In Today?',
     heroDesc:
-      'Real signup reports from NodeSeek, Linux.do, V2EX, NodeLoc & Oracle Community — check recent pass rates and what actually holds up.',
+      'People call Oracle Free Tier signups pure luck. Here are real community reports — see if today looks loose or tight, and what actually works.',
     themeDark: 'Dark',
     themeLight: 'Light',
     langSwitch: '中文',
