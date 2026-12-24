@@ -1,5 +1,15 @@
 [
   {
+    "id": "nttdata-oracle-alloy-west-japan-20261224",
+    "date": "2026-12-24",
+    "type": "region_expansion",
+    "title_zh": "NTT DATA 将 OpenCanvas Type-Oracle Alloy 扩展至西日本区域",
+    "title_en": "NTT DATA Expands OpenCanvas Type-Oracle Alloy to Western Japan Region",
+    "summary_zh": "NTT DATA 宣布于 2026 年 12 月在西日本区域启动主权云服务「OpenCanvas Type-Oracle Alloy」，实现日本国内多区域部署与灾备能力，提供 200 余项 Oracle Cloud 服务。",
+    "summary_en": "NTT DATA announced the December 2026 launch of its sovereign cloud service OpenCanvas Type-Oracle Alloy in Western Japan, enabling multi-region domestic data governance and disaster recovery with 200+ Oracle Cloud services.",
+    "source_url": "https://www.nttdata.com/global/ja/news/topics/2026/122400/"
+  },
+  {
     "id": "oracle-q2-fy27-earnings-20261214",
     "date": "2026-12-14",
     "type": "earnings_quarter",
