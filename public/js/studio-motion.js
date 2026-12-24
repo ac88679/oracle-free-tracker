@@ -6,7 +6,7 @@ const UI_GEN_CDN =
 
 let uiGenMod = null;
 let activeGenRuns = [];
-let activeScanRun = null;
+let hasPlayedInitial = false;
 
 async function loadUiGen() {
   if (uiGenMod) return uiGenMod;
@@ -27,18 +27,63 @@ function cancelActive() {
     try { run?.cancel?.(); } catch {}
   }
   activeGenRuns = [];
-  if (activeScanRun) {
-    try { activeScanRun.cancel(); } catch {}
-    activeScanRun = null;
-  }
-  const scanBtn = document.getElementById('matrixScanBtn');
-  if (scanBtn) {
-    scanBtn.classList.remove('is-scanning');
-    scanBtn.textContent = 'SCAN';
-  }
 }
 
-async function playSequence({ includeHero = true } = {}) {
+function collectPageTargets() {
+  const targets = [];
+  const push = (el, opts) => {
+    if (!el || el.hidden) return;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return;
+    targets.push({ el, opts });
+  };
+
+  let delay = 0;
+
+  // 1. Hero copy + status pill
+  push(document.getElementById('heroEyebrow'), { variant: 'small-text', delay: 0, duration: 520 });
+  push(document.getElementById('heroTitle'), { variant: 'small-text', delay: 30, duration: 680 });
+  push(document.getElementById('heroDesc'), { variant: 'small-text', delay: 70, duration: 680 });
+  push(document.getElementById('heroRadarPill'), { variant: 'ui', mode: 'skeleton', delay: 90, duration: 650 });
+
+  // 2. Toolbar (tabs + status)
+  push(document.querySelector('.toolbar'), { variant: 'ui', mode: 'skeleton', delay: 120, duration: 680 });
+
+  // 3. All 4 KPI cards staggered
+  delay = 150;
+  document.querySelectorAll('#kpiGrid .kpi-card').forEach((card) => {
+    push(card, { variant: 'generation', mode: 'skeleton', delay, duration: 820 });
+    delay += 55;
+  });
+
+  // 4. All visible cards/panels inside main viewContainer (recent feed, 3-col breakdowns, combos, trend chart, diagnostics, note)
+  const view = document.getElementById('viewContainer');
+  if (view) {
+    const viewChildren = [...view.children];
+    for (const child of viewChildren) {
+      if (child.matches('.v2-three-col, .v2-trio-grid, .v2-two-col')) {
+        [...child.children].forEach((subCard) => {
+          push(subCard, { variant: 'ui', mode: 'skeleton', delay, duration: 860 });
+          delay += 60;
+        });
+      } else {
+        push(child, { variant: 'ui', mode: 'skeleton', delay, duration: 900 });
+        delay += 75;
+      }
+    }
+  }
+
+  // 5. Curated 3-link strip & footer
+  document.querySelectorAll('#resourcesSection .v2-res-link').forEach((link) => {
+    push(link, { variant: 'ui', mode: 'skeleton', delay, duration: 760 });
+    delay += 50;
+  });
+  push(document.querySelector('.footer-note'), { variant: 'small-text', delay, duration: 600 });
+
+  return targets;
+}
+
+async function playFullPageSequence() {
   if (prefersReducedMotion()) return;
   const mod = await loadUiGen();
   if (!mod || typeof mod.generate !== 'function') return;
@@ -46,78 +91,43 @@ async function playSequence({ includeHero = true } = {}) {
   cancelActive();
   try { await document.fonts.ready; } catch {}
 
-  const title = document.getElementById('heroTitle');
-  const kpiGrid = document.getElementById('kpiGrid');
-  const primaryPanel = document.querySelector('#viewContainer .panel');
-
-  if (includeHero && title) {
-    activeGenRuns.push(mod.generate(title, { variant: 'small-text', duration: 900 }));
-  }
-  if (kpiGrid && !kpiGrid.hidden) {
-    activeGenRuns.push(
-      mod.generate(kpiGrid, { variant: 'generation', mode: 'skeleton', delay: 120, duration: 1100 })
-    );
-  }
-  if (primaryPanel) {
-    activeGenRuns.push(
-      mod.generate(primaryPanel, { variant: 'ui', mode: 'skeleton', delay: 220, duration: 1300 })
-    );
+  const targets = collectPageTargets();
+  for (const { el, opts } of targets) {
+    try {
+      activeGenRuns.push(mod.generate(el, opts));
+    } catch {}
   }
 }
 
-function enhanceMatrixPanel() {
-  const matrixWrap = document.querySelector('#viewContainer .matrix-wrap');
-  if (!matrixWrap) return;
-  const panel = matrixWrap.closest('.panel');
-  const header = panel?.querySelector('.panel-header');
-  if (!panel || !header || header.querySelector('#matrixScanBtn')) return;
-
-  const btn = document.createElement('button');
-  btn.id = 'matrixScanBtn';
-  btn.type = 'button';
-  btn.className = 'btn-scan t-press';
-  btn.title = '使用 transitions-ui-generation 扫描当前矩阵';
-  btn.textContent = 'SCAN';
-  header.appendChild(btn);
-
-  btn.addEventListener('click', async () => {
-    if (activeScanRun) {
-      try { activeScanRun.cancel(); } catch {}
-      activeScanRun = null;
-      btn.classList.remove('is-scanning');
-      btn.textContent = 'SCAN';
-      return;
-    }
-    const mod = await loadUiGen();
-    if (!mod || typeof mod.scan !== 'function') return;
-    cancelActive();
-    btn.classList.add('is-scanning');
-    btn.textContent = 'STOP SCAN';
-    activeScanRun = mod.scan(panel);
+function triggerInitialOnce() {
+  if (hasPlayedInitial) return;
+  hasPlayedInitial = true;
+  requestAnimationFrame(() => {
+    playFullPageSequence();
   });
 }
 
 function initStudioMotion() {
   const themeBtn = document.getElementById('themeToggle');
   if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      cancelActive();
-    });
+    themeBtn.addEventListener('click', () => cancelActive());
   }
 
-  const replayBtn = document.getElementById('replayGenBtn');
-  if (replayBtn) {
-    replayBtn.addEventListener('click', () => playSequence({ includeHero: true }));
+  const langBtn = document.getElementById('langToggle');
+  if (langBtn) {
+    langBtn.addEventListener('click', () => cancelActive());
   }
 
-  const viewContainer = document.getElementById('viewContainer');
-  if (viewContainer) {
-    const observer = new MutationObserver(() => {
-      cancelActive();
-      enhanceMatrixPanel();
-    });
-    observer.observe(viewContainer, { childList: true });
-    enhanceMatrixPanel();
+  document.querySelectorAll('.t-tab').forEach((tab) => {
+    tab.addEventListener('click', () => cancelActive());
+  });
+
+  // Trigger automatically on every page refresh once app.js finishes initial render
+  window.addEventListener('oft:rendered', triggerInitialOnce, { once: true });
+
+  // If app.js already rendered before this module initialized
+  if (window.__oftInitialRendered) {
+    triggerInitialOnce();
   }
 }
 

@@ -10,6 +10,8 @@ const BAYES_M = 6;
 const COLD_START_MIN_TOTAL = 30;
 const COLD_START_MIN_CLASS = 8;
 
+const isPassed = (c) => c.outcome === 'approved' || c.outcome === 'upgraded_payg';
+
 function readJson(filePath, fallback) {
   if (!fs.existsSync(filePath)) return fallback;
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -69,7 +71,7 @@ function computeModule1(initialCases, events, nowMs) {
     .sort((a, b) => parseTs(a.posted_at) - parseTs(b.posted_at));
 
   const total = sorted.length;
-  const approved = sorted.filter((c) => c.outcome === 'approved').length;
+  const approved = sorted.filter(isPassed).length;
   const baseline = total > 0 ? approved / total : 0.5;
 
   // CUSUM on chronological sequence (allow slack k = 0.08, threshold h = 1.6)
@@ -78,7 +80,7 @@ function computeModule1(initialCases, events, nowMs) {
   const k = 0.08;
   const h = 1.6;
   for (const c of sorted) {
-    const y = c.outcome === 'approved' ? 1 : 0;
+    const y = isPassed(c) ? 1 : 0;
     sPos = Math.max(0, sPos + (y - baseline - k));
     sNeg = Math.max(0, sNeg + (baseline - y - k));
   }
@@ -91,7 +93,7 @@ function computeModule1(initialCases, events, nowMs) {
 
   // Recent 14-day window rate
   const recent14 = sorted.filter((c) => nowMs - parseTs(c.posted_at) <= 14 * 86400000);
-  const recent14Approved = recent14.filter((c) => c.outcome === 'approved').length;
+  const recent14Approved = recent14.filter(isPassed).length;
 
   // Weekly trend series
   const byWeek = new Map();
@@ -99,7 +101,7 @@ function computeModule1(initialCases, events, nowMs) {
     const wk = weekKey(parseTs(c.posted_at));
     const cur = byWeek.get(wk) || { week: wk, total: 0, approved: 0, rejected: 0 };
     cur.total += 1;
-    if (c.outcome === 'approved') cur.approved += 1;
+    if (isPassed(c)) cur.approved += 1;
     else cur.rejected += 1;
     byWeek.set(wk, cur);
   }
@@ -119,8 +121,8 @@ function computeModule1(initialCases, events, nowMs) {
       const dt = (parseTs(c.posted_at) - t0) / 86400000;
       return dt >= 0 && dt <= 14;
     });
-    const bApp = before.filter((c) => c.outcome === 'approved').length;
-    const aApp = after.filter((c) => c.outcome === 'approved').length;
+    const bApp = before.filter(isPassed).length;
+    const aApp = after.filter(isPassed).length;
     const test = twoProportionTest(bApp, before.length, aApp, after.length);
     return {
       ...ev,
@@ -151,7 +153,7 @@ function computeModule1(initialCases, events, nowMs) {
     const d = new Date(parseTs(c.posted_at));
     const dom = d.getUTCDate();
     const dow = d.getUTCDay();
-    const ok = c.outcome === 'approved' ? 1 : 0;
+    const ok = isPassed(c) ? 1 : 0;
     const mKey = dom <= 7 ? 'month_start' : dom >= 24 ? 'month_end' : 'month_mid';
     buckets[mKey].total += 1;
     buckets[mKey].approved += ok;
@@ -195,14 +197,13 @@ function computeModule2(initialCases, nowMs) {
     const ts = parseTs(c.posted_at) || nowMs;
     const deltaDays = Math.max(0, (nowMs - ts) / 86400000);
     const w = 0.5 ** (deltaDays / HALF_LIFE_DAYS);
-    return { c, w, y: c.outcome === 'approved' ? 1 : 0 };
+    return { c, w, y: isPassed(c) ? 1 : 0 };
   });
 
   const sumW = weighted.reduce((acc, x) => acc + x.w, 0);
   const sumWY = weighted.reduce((acc, x) => acc + x.w * x.y, 0);
   const prior = sumW > 0 ? sumWY / sumW : 0.5;
 
-  // Candidate 2D subgroup specs (keeps combinations interpretable & non-sparse)
   const specs = [
     { dims: ['card_issuer', 'geo_match'] },
     { dims: ['card_type', 'ip_type'] },
@@ -270,14 +271,13 @@ function computeModule3(initialCases) {
       c.geo_match === 'full_match' &&
       (c.card_type === 'credit' || c.card_type === 'debit')
   );
-  // Fallback when legacy cases haven't populated geo_match yet
   const cohort =
     strictClean.length >= 6
       ? strictClean
       : initialCases.filter((c) => c.proxy_used === false && (c.card_type === 'credit' || c.card_type === 'debit'));
   const cohortType = strictClean.length >= 6 ? 'strict_clean' : 'relaxed_legacy';
 
-  const totalGood = cohort.filter((c) => c.outcome === 'approved').length;
+  const totalGood = cohort.filter(isPassed).length;
   const totalBad = cohort.length - totalGood;
 
   const dims = ['card_issuer', 'email_type', 'home_region', 'card_brand'];
@@ -289,7 +289,7 @@ function computeModule3(initialCases) {
         if (val === 'unknown') continue;
         const cur = counts.get(val) || { value: val, n: 0, approved: 0, rejected: 0 };
         cur.n += 1;
-        if (c.outcome === 'approved') cur.approved += 1;
+        if (isPassed(c)) cur.approved += 1;
         else cur.rejected += 1;
         counts.set(val, cur);
       }
@@ -345,9 +345,8 @@ function computeModule3(initialCases) {
 }
 
 export function buildInsights(cases, events, nowMs = Date.now()) {
-  const initialCases = cases.filter((c) => c.outcome === 'approved' || c.outcome === 'rejected');
-  const paygCases = cases.filter((c) => c.outcome === 'upgraded_payg');
-  const approvedCount = initialCases.filter((c) => c.outcome === 'approved').length;
+  const initialCases = cases.filter((c) => isPassed(c) || c.outcome === 'rejected');
+  const approvedCount = initialCases.filter(isPassed).length;
   const rejectedCount = initialCases.filter((c) => c.outcome === 'rejected').length;
 
   const isColdStart =
@@ -357,14 +356,13 @@ export function buildInsights(cases, events, nowMs = Date.now()) {
 
   return {
     generated_at: new Date(nowMs).toISOString(),
-    version: '2.0.0',
+    version: '2.1.0',
     mode: isColdStart ? 'cold_start' : 'active',
     counts: {
       total_cases: cases.length,
       initial_signup_cases: initialCases.length,
       approved: approvedCount,
       rejected: rejectedCount,
-      upgraded_payg: paygCases.length,
       cold_start_target: COLD_START_MIN_TOTAL,
       cold_start_min_class: COLD_START_MIN_CLASS,
     },
@@ -389,7 +387,7 @@ if (!checkOnly) {
 }
 
 console.log(
-  `OK: built insights (${insights.mode}, initial=${insights.counts.initial_signup_cases}, payg=${insights.counts.upgraded_payg})${
+  `OK: built insights (${insights.mode}, evaluated=${insights.counts.initial_signup_cases}, approved=${insights.counts.approved}, rejected=${insights.counts.rejected})${
     checkOnly ? ' (check only)' : ' -> public/data/insights.json'
   }`
 );
