@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Oracle Free Tracker · 甲骨文永久免费过审情报与风控自检台</title>
+  <title>Oracle Free Tracker · OCI Always Free Intelligence</title>
   <script>
     try {
       const t = localStorage.getItem('oft_theme');
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./styles/ui-generation.css" />
   <link rel="stylesheet" href="./styles/text-image-generation.css" />
   <link rel="stylesheet" href="./styles/app.css" />
+  <link rel="stylesheet" href="./styles/v2.css" />
 </head>
 <body>
   <header class="site-header">
@@ -30,17 +31,20 @@
           </svg>
         </div>
         <span class="brand-name">Oracle Free Tracker</span>
-        <span class="brand-tag">OCI ALWAYS FREE</span>
+        <span class="brand-tag">V2 · OCI ALWAYS FREE</span>
       </div>
 
       <div class="topbar-controls">
-        <button id="replayGenBtn" class="btn-animate t-press" type="button" title="使用 transitions-ui-generation 重播界面生成动效">
+        <button id="langToggle" class="btn-icon-pill btn-lang t-press" type="button" aria-label="Switch language">
+          <span id="langLabel">EN</span>
+        </button>
+        <button id="replayGenBtn" class="btn-animate t-press" type="button">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none" />
           </svg>
-          <span>重播生成</span>
+          <span id="replayLabel">重播生成</span>
         </button>
-        <button id="themeToggle" class="btn-icon-pill t-press" type="button" aria-label="切换深浅主题">
+        <button id="themeToggle" class="btn-icon-pill t-press" type="button" aria-label="Toggle theme">
           <span id="themeIcon" aria-hidden="true"></span>
           <span id="themeLabel">深色</span>
         </button>
@@ -49,128 +53,90 @@
   </header>
 
   <div class="app-shell">
-    <section id="missionStrip" class="hero-section" aria-label="产品概览与快捷入口">
+    <section id="missionStrip" class="hero-section">
       <div class="hero-copy">
         <div id="heroEyebrow" class="hero-eyebrow">00 · ORACLE CLOUD ALWAYS FREE INTELLIGENCE</div>
-        <h1 id="heroTitle" class="hero-title">甲骨文永久免费过审情报台</h1>
-        <p class="hero-desc">
-          聚合 Reddit、NodeSeek、V2EX、Linux.do 与 Oracle Community 真实注册反馈，量化<strong>卡种 × 网络 × 主区域</strong>过审胜率，并在提交前完成风控自检。
+        <h1 id="heroTitle" class="hero-title">甲骨文永久免费过审规律看板</h1>
+        <p id="heroDesc" class="hero-desc">
+          聚合 NodeSeek、Linux.do、Oracle 官方社区、Reddit 与 LowEndTalk 可验证实测案例，结合 CUSUM 放水雷达、外部事件检验与干净资料对照组，一眼看懂当前过审走势。
         </p>
       </div>
       <div class="hero-actions">
-        <button id="quickChecklistBtn" class="btn-primary t-press" type="button">申请前风控自检</button>
+        <div id="heroRadarPill" class="radar-pill radar-normal">
+          <span class="radar-dot"></span>
+          <span id="heroRadarText">常态观察</span>
+        </div>
       </div>
     </section>
 
     <div class="toolbar">
-      <nav class="t-tabs" role="tablist" aria-label="功能视图">
+      <nav class="t-tabs" role="tablist" aria-label="Views">
         <div id="tabIndicator" class="t-tab-indicator"></div>
-        <button class="t-tab" role="tab" type="button" data-tab="analytics" aria-selected="true">
-          <span>胜率分析</span>
+        <button class="t-tab" role="tab" type="button" data-tab="overview" aria-selected="true">
+          <span id="tabOverviewLabel">规律总览</span>
+        </button>
+        <button class="t-tab" role="tab" type="button" data-tab="reports" aria-selected="false">
+          <span id="tabReportsLabel">周报/月报复盘</span>
+          <span id="reportsTabCount" class="tab-count">0</span>
         </button>
         <button class="t-tab" role="tab" type="button" data-tab="cases" aria-selected="false">
-          <span>案例库</span>
+          <span id="tabCasesLabel">可验证案例库</span>
           <span id="casesTabCount" class="tab-count">0</span>
-        </button>
-        <button class="t-tab" role="tab" type="button" data-tab="playbook" aria-selected="false">
-          <span>申请自检 &amp; 排错</span>
         </button>
       </nav>
 
       <div class="meta-status">
         <span id="statusDot" class="status-dot is-empty"></span>
-        <span id="statusText" class="t-shimmer">正在同步 data/cases.json…</span>
+        <span id="statusText" class="t-shimmer">正在加载数据…</span>
       </div>
     </div>
 
-    <section id="filtersWrap" class="filters-wrap" aria-label="样本筛选条件">
-      <div class="filters-bar">
-        <div class="search-box">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-          </svg>
-          <input id="fSearch" type="search" placeholder="搜索区域、报错码 ABC、发卡行、关键词…" aria-label="关键词搜索" />
-        </div>
-        <select id="fOutcome" aria-label="结果状态">
-          <option value="all">全部结果</option>
-          <option value="approved">过审通过</option>
-          <option value="upgraded_payg">升级 PAYG</option>
-          <option value="rejected">拒审 / ABC</option>
-          <option value="unknown">未明确</option>
-        </select>
-        <select id="fRegion" aria-label="主区域">
-          <option value="all">全部主区域</option>
-        </select>
-        <select id="fCard" aria-label="卡类型">
-          <option value="all">全部卡种</option>
-          <option value="credit">信用卡</option>
-          <option value="debit">借记卡</option>
-          <option value="prepaid">预付卡</option>
-          <option value="virtual">虚拟卡</option>
-          <option value="unknown">未提及</option>
-        </select>
-        <select id="fNetwork" aria-label="网络与 IP 类型">
-          <option value="all">全部网络</option>
-          <option value="direct">直连</option>
-          <option value="residential">家宽/住宅</option>
-          <option value="mobile">移动流量</option>
-          <option value="datacenter">机房代理</option>
-          <option value="unknown">未提及</option>
-        </select>
-        <select id="fWindow" aria-label="时间范围">
-          <option value="all">全部时间</option>
-          <option value="7">近 7 天</option>
-          <option value="30">近 30 天</option>
-          <option value="90">近 90 天</option>
-        </select>
-      </div>
-      <div id="activeChips" class="active-chips" aria-label="已选筛选条件"></div>
-    </section>
-
-    <section id="kpiGrid" class="kpi-grid" aria-label="核心胜率指标">
+    <section id="kpiGrid" class="kpi-grid" aria-label="Key Metrics">
       <div class="kpi-card">
         <div class="kpi-head">
-          <span class="kpi-label">01 · 匹配样本数</span>
-          <span id="kpiRecentTag" class="kpi-tag">7d: 0 · 30d: 0</span>
+          <span id="kpiLabel1" class="kpi-label">01 · 初审有效样本</span>
+          <span id="kpiRecentTag" class="kpi-tag">14d: 0</span>
         </div>
         <div id="kpiTotal" class="kpi-value">0</div>
-        <div id="kpiTotalSub" class="kpi-foot">等待真实案例入库</div>
+        <div id="kpiTotalSub" class="kpi-foot">—</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-head">
-          <span class="kpi-label">02 · 综合过审率</span>
-          <span class="kpi-tag">PASS + PAYG</span>
+          <span id="kpiLabel2" class="kpi-label">02 · 近期过审率</span>
+          <span class="kpi-tag">90D DECAY</span>
         </div>
         <div id="kpiPassRate" class="kpi-value">—</div>
-        <div id="kpiPassSub" class="kpi-foot">0 通过 · 0 升级 PAYG</div>
+        <div id="kpiPassSub" class="kpi-foot">—</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-head">
-          <span class="kpi-label">03 · 最佳过审主区域</span>
-          <span class="kpi-tag">WIN RATE</span>
+          <span id="kpiLabel3" class="kpi-label">03 · 放水雷达状态</span>
+          <span class="kpi-tag">CUSUM</span>
         </div>
-        <div id="kpiTopRegion" class="kpi-value">—</div>
-        <div id="kpiTopRegionSub" class="kpi-foot">暂无区域样本</div>
+        <div id="kpiRadarVal" class="kpi-value">—</div>
+        <div id="kpiRadarSub" class="kpi-foot">—</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-head">
-          <span class="kpi-label">04 · 高频拒审特征</span>
-          <span class="kpi-tag">RISK SIGNAL</span>
+          <span id="kpiLabel4" class="kpi-label">04 · 干净资料对照组</span>
+          <span class="kpi-tag">CONTROL</span>
         </div>
-        <div id="kpiRisk" class="kpi-value">—</div>
-        <div id="kpiRiskSub" class="kpi-foot">暂无拒审统计</div>
+        <div id="kpiCleanVal" class="kpi-value">—</div>
+        <div id="kpiCleanSub" class="kpi-foot">—</div>
       </div>
     </section>
 
     <main id="viewContainer"></main>
 
+    <section id="resourcesSection" class="resources-section" aria-label="Curated Tools & Guides"></section>
+
     <footer class="footer-note">
-      <span>数据源：<code>ac88679/oracle-free-tracker</code> → <code>data/cases.json</code>（Cloudflare Workers Free）</span>
-      <span>视觉与动效基于开源库 <a href="https://github.com/Jakubantalik/transitions.dev" target="_blank" rel="noopener noreferrer">transitions.dev</a>（含免费 <code>transitions-ui-generation</code>）</span>
+      <span id="footerData">数据源：<code>ac88679/oracle-free-tracker</code> → <code>data/cases.json</code>（Cloudflare Workers Free + KV）</span>
+      <span id="footerMotion">动效与视觉体系基于 <a href="https://github.com/Jakubantalik/transitions.dev" target="_blank" rel="noopener noreferrer">transitions.dev</a></span>
     </footer>
   </div>
 
-  <!-- Case Detail Drawer (#44 drawer-sheet) -->
+  <!-- Case Detail Drawer -->
   <div id="drawerBackdrop" class="t-drawer-backdrop"></div>
   <aside id="caseDrawer" class="t-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
     <div class="drawer-head">
@@ -178,11 +144,11 @@
         <div id="drawerBadge"></div>
         <h2 id="drawerTitle" class="drawer-title">案例详情</h2>
       </div>
-      <button id="drawerClose" class="btn-secondary btn-sm t-press" type="button" aria-label="关闭抽屉">
+      <button id="drawerClose" class="btn-secondary btn-sm t-press" type="button" aria-label="Close">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 6 6 18" /><path d="m6 6 12 12" />
         </svg>
-        <span>关闭</span>
+        <span id="drawerCloseLabel">关闭</span>
       </button>
     </div>
     <div id="drawerBody" class="drawer-body"></div>
@@ -203,7 +169,7 @@
         <span id="copySourceLabel">复制原帖链接</span>
       </button>
       <a id="drawerLink" class="link-btn" href="#" target="_blank" rel="noopener noreferrer">
-        <span>打开原帖</span>
+        <span id="drawerLinkLabel">打开原帖</span>
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M7 17 17 7" /><path d="M7 7h10v10" />
         </svg>
@@ -211,7 +177,7 @@
     </div>
   </aside>
 
-  <div id="toast" class="t-toast" role="status" aria-live="polite">已复制到剪贴板</div>
+  <div id="toast" class="t-toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="./js/app.js"></script>
   <script type="module" src="./js/studio-motion.js"></script>

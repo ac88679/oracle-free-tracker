@@ -1,14 +1,14 @@
 {
   "name": "oracle-free-tracker",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Oracle Cloud Free Tier 通过案例监控与分析看板（Cloudflare Workers/Pages + transitions.dev 免费动效）",
+  "description": "Oracle Cloud Free Tier 通过案例监控与分析看板（Cloudflare Workers Free + KV + transitions.dev 双语动效）",
   "type": "module",
   "scripts": {
-    "build": "node scripts/sync-data.mjs",
+    "build": "node scripts/sync-data.mjs && node scripts/build-insights.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "check": "node scripts/sync-data.mjs --check && node --check src/worker.js && node --check public/js/app.js"
+    "check": "node scripts/sync-data.mjs --check && node scripts/build-insights.mjs --check && node --check src/worker.js && node --check public/js/app.js && node --check public/js/studio-motion.js"
   },
   "devDependencies": {
     "wrangler": "^4.136.3"

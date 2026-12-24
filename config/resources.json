@@ -1,0 +1,67 @@
+{
+  "version": "2.0.0",
+  "tools": [
+    {
+      "id": "who-1ms-dog",
+      "url": "https://who.1ms.dog/zh-cn/",
+      "name_zh": "Who.1ms.dog（IP / 浏览器环境检测）",
+      "name_en": "Who.1ms.dog (IP & Browser Check)",
+      "desc_zh": "注册前快速查看出口 IP 纯净度、时区、DNS 泄露与浏览器指纹环境。",
+      "desc_en": "Quickly inspect IP reputation, timezone alignment, DNS leaks, and browser environment before signing up.",
+      "tag_zh": "环境检测",
+      "tag_en": "Env Check"
+    },
+    {
+      "id": "ipinfo",
+      "url": "https://ipinfo.io/",
+      "name_zh": "IPinfo（ASN 与住宅/机房属性查询）",
+      "name_en": "IPinfo (ASN & IP Type Lookup)",
+      "desc_zh": "确认当前出口属于家宽、移动网络还是机房段，核对 IP 归属地与账单地址是否一致。",
+      "desc_en": "Verify whether your IP is residential, mobile, or datacenter and check geo alignment with billing details.",
+      "tag_zh": "IP 归属",
+      "tag_en": "IP Lookup"
+    }
+  ],
+  "guides": [
+    {
+      "id": "linuxdo-oracle",
+      "url": "https://t.me/s/linux_do_channel?q=%E7%94%B2%E9%AA%A8%E6%96%87",
+      "name_zh": "Linux.do 官方频道 · 甲骨文实测帖聚合",
+      "name_en": "Linux.do Channel · Oracle Cloud Discussions",
+      "desc_zh": "浏览 Linux.do 社区近期高赞甲骨文注册经验、卡段反馈与避坑讨论。",
+      "desc_en": "Browse recent Linux.do community posts on Oracle Cloud signup tips, card feedback, and lessons learned.",
+      "tag_zh": "社区攻略",
+      "tag_en": "Community"
+    },
+    {
+      "id": "nodeseek-oracle",
+      "url": "https://t.me/s/nodeseekc?q=%E7%94%B2%E9%AA%A8%E6%96%87",
+      "name_zh": "NodeSeek 频道 · 龟壳过审/放水实时动态",
+      "name_en": "NodeSeek Channel · Real-time OCI Updates",
+      "desc_zh": "查看 NodeSeek 网友最新发布的过审、ABC 拒审与区域放水实测帖。",
+      "desc_en": "Follow the latest NodeSeek reports on approvals, ABC rejections, and regional capacity waves.",
+      "tag_zh": "实时动态",
+      "tag_en": "Live Feed"
+    },
+    {
+      "id": "oracle-customer-connect",
+      "url": "https://community.oracle.com/customerconnect/",
+      "name_zh": "Oracle Cloud Customer Connect（官方社区）",
+      "name_en": "Oracle Cloud Customer Connect (Official)",
+      "desc_zh": "官方免费账户注册故障、预授权与账户验证问题的权威反馈渠道。",
+      "desc_en": "Official Oracle forum for Free Tier registration, pre-authorization, and verification troubleshooting.",
+      "tag_zh": "官方社区",
+      "tag_en": "Official"
+    },
+    {
+      "id": "reddit-oraclecloud",
+      "url": "https://www.reddit.com/r/oraclecloud/",
+      "name_zh": "Reddit r/oraclecloud",
+      "name_en": "Reddit r/oraclecloud",
+      "desc_zh": "英文社区全球用户注册经验、海外卡段实测与 Always Free 政策讨论。",
+      "desc_en": "Global user discussions on OCI signups, international cards, and Always Free policy updates.",
+      "tag_zh": "海外社区",
+      "tag_en": "Global"
+    }
+  ]
+}

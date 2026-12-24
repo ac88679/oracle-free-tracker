@@ -1,0 +1,67 @@
+{
+  "version": "2.0.0",
+  "matching": {
+    "case_insensitive": true,
+    "short_ascii_boundary": "(?<![a-z0-9])<term>(?![a-z0-9])",
+    "short_ascii_max_len": 4
+  },
+  "entities": [
+    "甲骨文",
+    "龟壳",
+    "OCI",
+    "Oracle Cloud",
+    "Oracle Free",
+    "Always Free"
+  ],
+  "positive_actions": [
+    "注册成功",
+    "过审",
+    "下号",
+    "秒过",
+    "放水",
+    "成功注册",
+    "approved",
+    "signed up",
+    "account created"
+  ],
+  "negative_actions": [
+    "ABC",
+    "拒审",
+    "Transaction declined",
+    "无法完成注册",
+    "卡验证失败",
+    "declined",
+    "error processing transaction",
+    "could not complete"
+  ],
+  "exclude_noise": [
+    "保活",
+    "抢鸡",
+    "抢机",
+    "脚本",
+    "刷ARM",
+    "升级教程",
+    "出号",
+    "收号",
+    "代注册",
+    "卖号",
+    "出租"
+  ],
+  "telegram_channels": [
+    {
+      "id": "linux_do_channel",
+      "platform": "linuxdo",
+      "url": "https://t.me/s/linux_do_channel"
+    },
+    {
+      "id": "nodeseekc",
+      "platform": "nodeseek",
+      "url": "https://t.me/s/nodeseekc"
+    }
+  ],
+  "exa_event_queries": [
+    "Oracle Cloud OCI quarterly earnings financial results revenue",
+    "Oracle Cloud Always Free policy signup verification change",
+    "Oracle Cloud OCI new cloud region expansion launch"
+  ]
+}

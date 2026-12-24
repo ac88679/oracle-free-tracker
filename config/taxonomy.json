@@ -1,0 +1,117 @@
+{
+  "version": "2.0.0",
+  "outcome": {
+    "approved": { "zh": "过审通过", "en": "Approved" },
+    "rejected": { "zh": "拒审 / ABC", "en": "Rejected / ABC" },
+    "upgraded_payg": { "zh": "升级 PAYG", "en": "Upgraded PAYG" },
+    "unknown": { "zh": "未明确", "en": "Unknown" }
+  },
+  "geo_match": {
+    "full_match": { "zh": "三地完全一致", "en": "Full Match" },
+    "partial": { "zh": "部分一致", "en": "Partial Match" },
+    "mismatch": { "zh": "明显不一致", "en": "Mismatch" },
+    "unknown": { "zh": "未提及", "en": "Unknown" }
+  },
+  "card_type": {
+    "credit": { "zh": "信用卡", "en": "Credit Card" },
+    "debit": { "zh": "借记卡", "en": "Debit Card" },
+    "prepaid": { "zh": "预付卡", "en": "Prepaid Card" },
+    "virtual": { "zh": "虚拟卡", "en": "Virtual Card" },
+    "unknown": { "zh": "未提及", "en": "Unknown" }
+  },
+  "ip_type": {
+    "direct": { "zh": "本地直连", "en": "Direct" },
+    "residential": { "zh": "家宽/住宅", "en": "Residential" },
+    "mobile": { "zh": "移动流量", "en": "Mobile 4G/5G" },
+    "datacenter": { "zh": "机房代理", "en": "Datacenter" },
+    "unknown": { "zh": "未提及", "en": "Unknown" }
+  },
+  "preauth_status": {
+    "passed_refunded": { "zh": "扣款并秒退/正常退", "en": "Charged & Refunded" },
+    "charged_then_abc": { "zh": "已扣预授权仍 ABC", "en": "Charged then ABC" },
+    "no_charge_abc": { "zh": "未扣款直接 ABC", "en": "No Charge (Direct ABC)" },
+    "bank_declined": { "zh": "发卡行侧拒付", "en": "Bank Declined" },
+    "unknown": { "zh": "未提及", "en": "Unknown" }
+  },
+  "failure_stage": {
+    "none": { "zh": "无（已通过）", "en": "None (Passed)" },
+    "email_or_form": { "zh": "邮箱/表单阶段", "en": "Email / Form" },
+    "card_verify": { "zh": "绑卡验证阶段", "en": "Card Verification" },
+    "final_abc": { "zh": "最终 ABC 审核", "en": "Final ABC Review" },
+    "unknown": { "zh": "未提及", "en": "Unknown" }
+  },
+  "email_type": {
+    "labels": {
+      "qq": { "zh": "QQ 邮箱", "en": "QQ Mail" },
+      "163": { "zh": "网易 163/126", "en": "NetEase 163/126" },
+      "gmail": { "zh": "Gmail", "en": "Gmail" },
+      "outlook": { "zh": "Outlook / Hotmail", "en": "Outlook / Hotmail" },
+      "icloud": { "zh": "iCloud", "en": "iCloud" },
+      "custom": { "zh": "自定义域名邮箱", "en": "Custom Domain" },
+      "edu": { "zh": "教育邮箱 (.edu)", "en": "Edu Email" },
+      "other": { "zh": "其他邮箱", "en": "Other Email" },
+      "unknown": { "zh": "未提及", "en": "Unknown" }
+    },
+    "aliases": {
+      "qq": ["qq", "qq.com", "qq邮箱", "foxmail", "foxmail.com"],
+      "163": ["163", "163.com", "126", "126.com", "yeah.net", "网易", "网易邮箱"],
+      "gmail": ["gmail", "gmail.com", "googlemail", "谷歌邮箱"],
+      "outlook": ["outlook", "outlook.com", "hotmail", "hotmail.com", "live.com", "msn.com", "微软邮箱"],
+      "icloud": ["icloud", "icloud.com", "me.com", "苹果邮箱"],
+      "custom": ["custom", "自定义域名", "域名邮箱", "企业邮箱", "cloudflare email", "自建邮箱"],
+      "edu": ["edu", "教育邮箱", "学校邮箱", ".edu"]
+    }
+  },
+  "card_issuer": {
+    "labels": {
+      "cmb": { "zh": "招商银行", "en": "CMB (China Merchants)" },
+      "boc": { "zh": "中国银行", "en": "BOC (Bank of China)" },
+      "icbc": { "zh": "工商银行", "en": "ICBC" },
+      "ccb": { "zh": "建设银行", "en": "CCB" },
+      "abc_bank": { "zh": "农业银行", "en": "ABC (Agricultural Bank)" },
+      "bocom": { "zh": "交通银行", "en": "BoCom" },
+      "citic": { "zh": "中信银行", "en": "CITIC" },
+      "spdb": { "zh": "浦发银行", "en": "SPDB" },
+      "cgb": { "zh": "广发银行", "en": "CGB" },
+      "pab": { "zh": "平安银行", "en": "Ping An Bank" },
+      "ceb": { "zh": "光大银行", "en": "CEB" },
+      "hsbc": { "zh": "汇丰银行", "en": "HSBC" },
+      "bochk": { "zh": "中银香港", "en": "BOCHK" },
+      "wise": { "zh": "Wise", "en": "Wise" },
+      "revolut": { "zh": "Revolut", "en": "Revolut" },
+      "chase": { "zh": "Chase", "en": "Chase" },
+      "amex": { "zh": "American Express", "en": "American Express" },
+      "capital_one": { "zh": "Capital One", "en": "Capital One" },
+      "citi": { "zh": "Citi", "en": "Citi" },
+      "other": { "zh": "其他发卡行", "en": "Other Issuer" },
+      "unknown": { "zh": "未提及", "en": "Unknown" }
+    },
+    "aliases": {
+      "cmb": ["cmb", "招行", "招商", "招商银行", "china merchants", "招行全币种"],
+      "boc": ["boc", "中行", "中国银行", "bank of china", "中行莫奈", "中行长城", "卓隽"],
+      "icbc": ["icbc", "工行", "工商", "工商银行", "宇宙行"],
+      "ccb": ["ccb", "建行", "建设", "建设银行", "muse"],
+      "abc_bank": ["abc_bank", "农行", "农业银行", "agricultural bank"],
+      "bocom": ["bocom", "交行", "交通银行"],
+      "citic": ["citic", "中信", "中信银行"],
+      "spdb": ["spdb", "浦发", "浦发银行"],
+      "cgb": ["cgb", "广发", "广发银行"],
+      "pab": ["pab", "平安", "平安银行"],
+      "ceb": ["ceb", "光大", "光大银行"],
+      "hsbc": ["hsbc", "汇丰", "汇丰银行", "hsbc hk", "hsbc uk", "hsbc us"],
+      "bochk": ["bochk", "中银香港"],
+      "wise": ["wise", "transferwise"],
+      "revolut": ["revolut"],
+      "chase": ["chase", "大通", "摩根大通"],
+      "amex": ["amex", "运通", "美国运通", "american express"],
+      "capital_one": ["capital one", "capital_one", "c1"],
+      "citi": ["citi", "花旗", "花旗银行", "citibank"]
+    }
+  },
+  "event_type": {
+    "earnings_quarter": { "zh": "财报季", "en": "Earnings" },
+    "policy_change": { "zh": "政策/风控变动", "en": "Policy Change" },
+    "region_expansion": { "zh": "新区域/扩容", "en": "Region Expansion" },
+    "promo_campaign": { "zh": "官方活动", "en": "Promo Campaign" }
+  }
+}

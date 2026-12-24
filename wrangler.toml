@@ -6,13 +6,19 @@ compatibility_date = "2026-12-01"
 directory = "./public"
 binding = "ASSETS"
 # 默认 run_worker_first = false：静态资源直接走边缘节点（0 Worker 调用，兼容 Wrangler v4）；
-# /api/cases 与 /api/health 在 public/ 中无同名文件，会自动回落至 src/worker.js 处理。
+# /api/cases、/api/inbox、/api/health 在 public/ 中无同名文件，会自动回落至 src/worker.js 处理。
+
+# 单一 Cron Trigger（仅占 Cloudflare Free 全账号 5 个免费名额中的 1 个）：
+# - 每 30 分钟增量抓取 Telegram 频道（linux_do_channel / nodeseekc）并按 config/keywords.json 正则预筛
+# - 每日固定整点（06:00 UTC）复用同一触发器调用一次 Exa Search Lite 收集 Oracle 外部公开事件
+[triggers]
+crons = ["*/30 * * * *"]
 
 # Cloudflare Workers Builds PR 预览部署必需（可为空块，静态资源与 compatibility_date 保持在顶层）
 [previews]
 
-# 如后续升级为 Cloudflare D1 存储，取消注释并填入真实 database_id：
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "oracle-free-cases"
-# database_id = "YOUR_D1_DATABASE_ID"
+# Cloudflare Free KV 暂存（用于保存 7 天滚动 TG 候选帖与 14 天 Exa 候选事件）
+[[kv_namespaces]]
+binding = "INBOX_KV"
+id = "4f95e9a7731c4074b0a7bcc3a1607c4a"
+preview_id = "4f95e9a7731c4074b0a7bcc3a1607c4a"

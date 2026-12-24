@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/ac88679/oracle-free-tracker/data/schema.json",
-  "title": "Oracle Cloud Free Tier Case Record",
+  "title": "Oracle Cloud Free Tier Case Record (V2)",
   "type": "array",
   "items": {
     "type": "object",
@@ -28,8 +28,8 @@
     ],
     "additionalProperties": false,
     "properties": {
-      "id": { "type": "string", "description": "基于 source_url 生成的唯一去重键（如 SHA-256 前 16 位或规范化 URL slug）" },
-      "source_platform": { "type": "string", "description": "来源平台，如 reddit / nodeseek / v2ex / linuxdo / lowendtalk / hackernews / github / blog" },
+      "id": { "type": "string", "description": "基于 source_url 生成的唯一去重键（多轮尝试支持 #1/#2 后缀）" },
+      "source_platform": { "type": "string", "description": "来源平台，如 reddit / nodeseek / linuxdo / oracle_community / lowendtalk / v2ex / juejin" },
       "source_url": { "type": "string", "format": "uri", "description": "原帖直达链接（必须真实可验证）" },
       "posted_at": { "type": "string", "description": "原帖发布时间（ISO-8601 或 YYYY-MM-DD）" },
       "collected_at": { "type": "string", "description": "监控采集入库时间（ISO-8601）" },
@@ -46,7 +46,13 @@
       "error_code": { "type": "string", "description": "报错代码或提示（如 ABC / Transaction Error / 无，未提及填 '未提'）" },
       "arm_a1_note": { "type": "string", "description": "ARM A1.Flex 开机/抢机/配额说明（未提及填 '未提'）" },
       "key_tips": { "type": "string", "description": "关键经验与避坑提示" },
-      "raw_summary": { "type": "string", "description": "忠实于原帖的中文摘要" }
+      "raw_summary": { "type": "string", "description": "忠实于原帖的中文摘要" },
+      "geo_match": { "type": "string", "enum": ["full_match", "partial", "mismatch", "unknown"], "description": "IP 归属地、账单地址与发卡行国家一致性" },
+      "card_issuer": { "type": "string", "description": "发卡行标准码（按 config/taxonomy.json 归一，未提及为 unknown）" },
+      "email_type": { "type": "string", "enum": ["qq", "163", "gmail", "outlook", "icloud", "custom", "edu", "other", "unknown"], "description": "注册邮箱类型" },
+      "preauth_status": { "type": "string", "enum": ["passed_refunded", "charged_then_abc", "no_charge_abc", "bank_declined", "unknown"], "description": "预授权扣款与风控状态" },
+      "failure_stage": { "type": "string", "enum": ["none", "email_or_form", "card_verify", "final_abc", "unknown"], "description": "失败阶段定位" },
+      "completeness": { "type": "integer", "minimum": 0, "maximum": 7, "description": "构建脚本自动计算的关键字段完整度（0–7）" }
     }
   }
 }
