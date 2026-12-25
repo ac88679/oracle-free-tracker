@@ -46,40 +46,15 @@ People often call Oracle Cloud Infrastructure (OCI) Always Free signups pure luc
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Sources["Public Communities & Official Feeds"]
-        TG["Telegram Channels · linux_do / nodeseekc"]
-        Forums["NodeSeek / V2EX / NodeLoc / LET / Oracle CC"]
-        Exa["Exa Search · Oracle Earnings & Policy News"]
-    end
+<p align="center">
+  <img src="./docs/architecture-en.jpg" alt="NoABC Architecture Diagram (Cloudflare Workers Free + Gemini Agent Scheduled Tasks)" width="100%" />
+</p>
 
-    subgraph Worker["Cloudflare Workers Free · Single Worker"]
-        Cron["Single Cron · Every 30m"]
-        KV[("INBOX_KV · 7d Posts / 14d Events / Likes")]
-        API["Lightweight API · /api/inbox /api/cases /api/likes"]
-        Assets["Edge Static Assets · ./public"]
-    end
-
-    subgraph Pipeline["Git Source of Truth & Offline Build"]
-        Sync["External Sync Task · Verify & Structure"]
-        Repo[("data/cases/YYYY-MM.json · events · reports")]
-        Build["npm run build · sync-data + build-insights"]
-    end
-
-    TG --> Cron
-    Exa --> Cron
-    Cron --> KV
-    KV --> API
-    API --> Sync
-    Forums --> Sync
-    Sync --> Repo
-    Repo --> Build
-    Build --> Assets
-    Assets --> API
-```
-
-> **Security Posture**: The Worker never stores a `GITHUB_TOKEN`; `/api/inbox` is read-only. `POST /api/likes` enforces same-origin `Origin` validation, payload clamping (`1..50`), and per-IP cooldown throttling to protect the Free KV write budget.
+- **Edge Ingestion (Cloudflare Workers Free)**: A single `*/30m` Cron Trigger filters Telegram channels and runs a daily Exa lookup for official Oracle news, staging candidates in `INBOX_KV` and exposing them via read-only `/api/inbox` and `/api/cases?ids=1`.
+- **AI Orchestration (Gemini Agent Scheduled Tasks)**:
+  - **Daily Sync (3x/day)**: Pulls `/api/inbox` plus targeted forum searches, deduplicates, splits multi-round attempts, extracts V2.2 fields, and commits to monthly shards (`data/cases/YYYY-MM.json`) and `data/events.json`.
+  - **Weekly / Monthly Review**: Reads precomputed `insights.json` and official events to publish bilingual reviews into `data/reports.json`.
+- **Zero-DB Build & Security Posture**: GitHub commits trigger `npm run build` to merge shards and deploy static Edge Assets (0 Worker calls). The Worker never stores a `GITHUB_TOKEN`, and `POST /api/likes` enforces same-origin `Origin` checks plus per-IP cooldown throttling to protect Free KV write limits.
 
 ---
 
