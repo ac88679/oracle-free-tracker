@@ -47,40 +47,15 @@
 
 ## 系统架构
 
-```mermaid
-flowchart LR
-    subgraph Sources["公开社区与官方源"]
-        TG["Telegram 频道 · linux_do / nodeseekc"]
-        Forums["NodeSeek / V2EX / NodeLoc / LET / Oracle 社区"]
-        Exa["Exa Search · Oracle 财报与政策动态"]
-    end
+<p align="center">
+  <img src="./docs/architecture-zh.jpg" alt="NoABC 系统架构图（Cloudflare Workers Free + Gemini Agent 定时任务）" width="100%" />
+</p>
 
-    subgraph Worker["Cloudflare Workers Free · 单一 Worker"]
-        Cron["Single Cron · 每 30 分钟"]
-        KV[("INBOX_KV · 7d 候选 / 14d 事件 / 点赞")]
-        API["只读与轻量接口 · /api/inbox /api/cases /api/likes"]
-        Assets["Edge Static Assets · ./public"]
-    end
-
-    subgraph Pipeline["Git 真源与离线构建"]
-        Sync["外部同步任务 · 核验去重抽取"]
-        Repo[("data/cases/YYYY-MM.json · events · reports")]
-        Build["npm run build · sync-data + build-insights"]
-    end
-
-    TG --> Cron
-    Exa --> Cron
-    Cron --> KV
-    KV --> API
-    API --> Sync
-    Forums --> Sync
-    Sync --> Repo
-    Repo --> Build
-    Build --> Assets
-    Assets --> API
-```
-
-> **安全边界**：Worker 全程不持有 `GITHUB_TOKEN`，仅以只读方式通过 `/api/inbox` 提供脱敏候选流；`POST /api/likes` 启用同源 `Origin` 校验与单 IP 冷却节流保护免费 KV 写配额。
+- **前端采集层（Cloudflare Workers Free）**：单一 Cron（每 30 分钟）负责 Telegram 频道正则预筛与每日 Exa 官方动态抓取，结果暂存 `INBOX_KV`，通过只读 `/api/inbox` 与轻量去重索引 `/api/cases?ids=1` 交接。
+- **智能加工层（Gemini Agent 定时任务）**：
+  - **日常同步（每日 3 次）**：拉取 `/api/inbox` 并对主力论坛做补搜，经核验、去重与多轮尝试拆分后，按 V2.2 Schema 写入当月分片 `data/cases/YYYY-MM.json` 与 `data/events.json`。
+  - **周/月复盘任务**：读取离线构建生成的 `insights.json`、月度波段与官方事件，生成中英双语复盘写入 `data/reports.json`。
+- **构建与安全边界**：GitHub 仓库作为唯一真源，提交后自动触发 `npm run build` 离线合并分片并生成边缘静态站点（0 Worker 请求消耗）；Worker 全程不持有 `GITHUB_TOKEN`，`POST /api/likes` 启用同源 `Origin` 校验与单 IP 冷却节流保护免费 KV 写配额。
 
 ---
 
@@ -174,6 +149,8 @@ oracle-free-tracker/
 ├── docs/
 │   ├── DATA_SCHEMA.md         # 字段定义、统计口径与关键词矩阵
 │   ├── DESIGN_V2.md           # V2 / V2.2 架构与演进设计文档
+│   ├── architecture-zh.jpg    # 系统架构图（中文）
+│   ├── architecture-en.jpg    # 系统架构图（英文）
 │   └── logo.svg               # 项目极简徽标
 ├── scripts/
 │   ├── sync-data.mjs          # 合并去重 data/cases/*.json、校验归一并输出 public/data/
