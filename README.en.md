@@ -7,11 +7,13 @@
 **Community-driven Oracle Cloud Always Free signup tracker, empirical checks & monthly waves**
 
 <p>
+  <a href="https://oci.ac88679.gv.uy/"><strong>🌐 Live Site ↗</strong></a> ·
   <a href="./README.md">简体中文</a> ·
   <a href="./README.en.md"><strong>English</strong></a>
 </p>
 
 <p>
+  <a href="https://oci.ac88679.gv.uy/"><img src="https://img.shields.io/badge/demo-oci.ac88679.gv.uy-15803d?style=flat-square" alt="Live Site" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d0d0d?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Cloudflare_Workers-Free_Tier-f38020?style=flat-square&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers Free" />
   <img src="https://img.shields.io/badge/runtime_deps-0-15803d?style=flat-square" alt="Zero Runtime Dependencies" />
@@ -115,7 +117,7 @@ npm run dev
 | `/api/health` | `GET` | Service version, KV binding, and secret configuration status |
 | `/api/cases` | `GET` | Full merged & deduplicated case list served from built Assets |
 | `/api/cases?ids=1&days=60` | `GET` | Compact dedup index (`id`, `source_url`, `posted_at`) for the last N days |
-| `/api/inbox?since=<ISO>` | `GET` | Read-only 7-day Telegram candidates, cursors & 14-day official event candidates |
+| `/api/inbox?since=<ISO>&pending=1` | `GET` | Read-only 7d Telegram candidates & 14d events dynamically tagged with `ingested` (`pending=1` filters to uningested items only) |
 | `/api/likes` | `GET / POST` | Read or increment the turtle-shell slap counter (`POST` requires same-origin + cooldown) |
 
 ---

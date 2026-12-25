@@ -234,40 +234,106 @@ async function fetchExaEvents(apiKey, now) {
   const startDate = new Date(now.getTime() - 72 * 60 * 60 * 1000).toISOString();
   const results = [];
 
-  for (const query of queries) {
+  for (const entry of queries) {
+    const cfg = typeof entry === 'string' ? { query: entry } : entry;
+    if (!cfg || !cfg.query) continue;
+
+    // Exa API forbids sending both includeDomains and excludeDomains together
+    const payload = {
+      query: cfg.query,
+      type: 'fast',
+      numResults: cfg.numResults || 4,
+      startPublishedDate: startDate,
+      contents: {
+        highlights: { numSentences: 2 },
+      },
+    };
+    if (Array.isArray(cfg.includeDomains) && cfg.includeDomains.length > 0) {
+      payload.includeDomains = cfg.includeDomains;
+    } else if (Array.isArray(cfg.excludeDomains) && cfg.excludeDomains.length > 0) {
+      payload.excludeDomains = cfg.excludeDomains;
+    }
+
     const resp = await fetch('https://api.exa.ai/search', {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         'x-api-key': apiKey,
       },
-      body: JSON.stringify({
-        query,
-        type: 'fast',
-        numResults: 5,
-        startPublishedDate: startDate,
-        contents: {
-          highlights: { numSentences: 2 },
-        },
-      }),
+      body: JSON.stringify(payload),
     });
     if (!resp.ok) continue;
     const json = await resp.json();
     const items = Array.isArray(json.results) ? json.results : [];
     for (const item of items) {
       if (!item.url) continue;
+      // Exclude individual Customer Connect support tickets from official event feed
+      if (/community\.oracle\.com/i.test(item.url)) continue;
       results.push({
         id: item.id || item.url,
         url: item.url,
         title: (item.title || '').slice(0, 160),
         published_at: item.publishedDate || now.toISOString(),
         collected_at: now.toISOString(),
-        query,
+        query: cfg.query,
         snippet: Array.isArray(item.highlights) ? item.highlights.join(' ').slice(0, 360) : '',
       });
     }
   }
   return results;
+}
+
+function normUrlKey(raw) {
+  return String(raw || '').trim().toLowerCase().replace(/\/+$/, '');
+}
+
+function canonicalThreadKey(raw) {
+  const s = String(raw || '');
+  let m = s.match(/linux\.do\/t\/(?:[^/]+\/)?(\d+)/i);
+  if (m) return `linuxdo:${m[1]}`;
+  m = s.match(/nodeseek\.com\/post-(\d+)/i);
+  if (m) return `nodeseek:${m[1]}`;
+  m = s.match(/nodeloc\.com\/(?:[a-z-]+\/)?[td]\/(\d+)/i);
+  if (m) return `nodeloc:${m[1]}`;
+  m = s.match(/v2ex\.com\/t\/(\d+)/i);
+  if (m) return `v2ex:${m[1]}`;
+  m = s.match(/community\.oracle\.com\/[^/]+\/discussion\/(\d+)/i);
+  if (m) return `oracle_cc:${m[1]}`;
+  return normUrlKey(s);
+}
+
+async function loadIngestedSets(env, origin) {
+  const caseUrls = new Set();
+  const caseThreads = new Set();
+  const eventUrls = new Set();
+  if (!env.ASSETS) return { caseUrls, caseThreads, eventUrls };
+
+  const readAssetJson = async (assetPath) => {
+    try {
+      const resp = await env.ASSETS.fetch(new Request(new URL(assetPath, origin).toString(), { method: 'GET' }));
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const [caseIndex, eventsList] = await Promise.all([
+    readAssetJson('/data/case-index.json'),
+    readAssetJson('/data/events.json'),
+  ]);
+
+  for (const c of caseIndex) {
+    if (!c?.source_url) continue;
+    caseUrls.add(normUrlKey(c.source_url));
+    caseThreads.add(canonicalThreadKey(c.source_url));
+  }
+  for (const e of eventsList) {
+    if (!e?.source_url) continue;
+    eventUrls.add(normUrlKey(e.source_url));
+  }
+  return { caseUrls, caseThreads, eventUrls };
 }
 
 function mergeAndTrim(existing, incoming, retentionMs, maxItems, nowMs) {
@@ -502,12 +568,15 @@ export default {
 
       const sinceParam = url.searchParams.get('since');
       const sinceMs = sinceParam ? Date.parse(sinceParam) : 0;
+      const pendingOnly =
+        url.searchParams.get('pending') === '1' || url.searchParams.get('unprocessed') === '1';
 
-      const [postsRaw, eventsRaw, lastRun, tgCursors] = await Promise.all([
+      const [postsRaw, eventsRaw, lastRun, tgCursors, ingested] = await Promise.all([
         env.INBOX_KV.get(KV_KEYS.POSTS, 'json'),
         env.INBOX_KV.get(KV_KEYS.EVENTS, 'json'),
         env.INBOX_KV.get(KV_KEYS.LAST_RUN, 'json'),
         env.INBOX_KV.get(KV_KEYS.TG_CURSOR, 'json'),
+        loadIngestedSets(env, url.origin),
       ]);
 
       const filterSince = (list) => {
@@ -516,17 +585,33 @@ export default {
         return arr.filter((item) => (Date.parse(item.collected_at || item.published_at) || 0) >= sinceMs);
       };
 
-      const posts = filterSince(postsRaw);
-      const events = filterSince(eventsRaw);
+      const taggedPosts = filterSince(postsRaw).map((item) => {
+        const isIngested =
+          ingested.caseUrls.has(normUrlKey(item.url)) ||
+          ingested.caseThreads.has(canonicalThreadKey(item.url));
+        return { ...item, ingested: isIngested };
+      });
+      const taggedEvents = filterSince(eventsRaw).map((item) => ({
+        ...item,
+        ingested: ingested.eventUrls.has(normUrlKey(item.url)),
+      }));
+
+      const pendingPostsCount = taggedPosts.filter((p) => !p.ingested).length;
+      const pendingEventsCount = taggedEvents.filter((e) => !e.ingested).length;
+      const posts = pendingOnly ? taggedPosts.filter((p) => !p.ingested) : taggedPosts;
+      const events = pendingOnly ? taggedEvents.filter((e) => !e.ingested) : taggedEvents;
 
       return jsonResponse(
         {
           ok: true,
           kv_bound: true,
+          pending_only: pendingOnly,
           last_run: lastRun || null,
           tg_cursors: tgCursors && typeof tgCursors === 'object' ? tgCursors : {},
           posts_count: posts.length,
+          pending_posts_count: pendingPostsCount,
           events_count: events.length,
+          pending_events_count: pendingEventsCount,
           posts,
           events,
         },

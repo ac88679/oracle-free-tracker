@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0",
+  "version": "2.2.1",
   "matching": {
     "case_insensitive": true,
     "short_ascii_boundary": "(?<![a-z0-9])<term>(?![a-z0-9])",
@@ -92,8 +92,32 @@
     }
   ],
   "exa_event_queries": [
-    "Oracle Cloud OCI quarterly earnings financial results revenue",
-    "Oracle Cloud Always Free policy signup verification change",
-    "Oracle Cloud OCI new cloud region expansion launch"
+    {
+      "query": "Oracle Announces Fiscal Financial Results OCI cloud infrastructure revenue",
+      "includeDomains": ["www.oracle.com", "investor.oracle.com"],
+      "numResults": 4
+    },
+    {
+      "query": "Oracle Cloud Always Free policy quota Ampere A1 signup verification update",
+      "includeDomains": ["www.oracle.com", "docs.oracle.com", "blogs.oracle.com"],
+      "numResults": 4
+    },
+    {
+      "query": "Oracle Cloud OCI new cloud region expansion Oracle Alloy launch",
+      "excludeDomains": [
+        "community.oracle.com",
+        "fool.com",
+        "freetierfinder.com",
+        "ximilo.com",
+        "wakusai.com",
+        "verityrank.com",
+        "morfit.com",
+        "futuremarketinsights.com",
+        "dialectica.xyz",
+        "tools.centerlight.net",
+        "minichart.com.sg"
+      ],
+      "numResults": 4
+    }
   ]
 }
