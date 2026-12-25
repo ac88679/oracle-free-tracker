@@ -8,11 +8,13 @@
 *Real-world community signup telemetry, empirical checks & monthly waves for Oracle Cloud Free Tier*
 
 <p>
+  <a href="https://oci.ac88679.gv.uy/"><strong>🌐 在线访问 Live Site ↗</strong></a> ·
   <a href="./README.md"><strong>简体中文</strong></a> ·
   <a href="./README.en.md">English</a>
 </p>
 
 <p>
+  <a href="https://oci.ac88679.gv.uy/"><img src="https://img.shields.io/badge/demo-oci.ac88679.gv.uy-15803d?style=flat-square" alt="Live Site" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d0d0d?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Cloudflare_Workers-Free_Tier-f38020?style=flat-square&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers Free" />
   <img src="https://img.shields.io/badge/runtime_deps-0-15803d?style=flat-square" alt="Zero Runtime Dependencies" />
@@ -128,7 +130,7 @@ npm run dev
 | `/api/health` | `GET` | 服务版本、KV 绑定与 Secret 就绪状态检查 |
 | `/api/cases` | `GET` | 返回合并去重后的全部结构化案例（从静态 Assets 读取） |
 | `/api/cases?ids=1&days=60` | `GET` | 轻量去重索引，仅返回近 N 天的 `id / source_url / posted_at` |
-| `/api/inbox?since=<ISO>` | `GET` | 返回 KV 暂存的 7 天 TG 候选帖、游标与 14 天官方事件候选 |
+| `/api/inbox?since=<ISO>&pending=1` | `GET` | 返回 KV 暂存的 7 天 TG 候选帖与 14 天事件，动态标注入库状态 `ingested`，支持 `?pending=1` 仅看未入库项 |
 | `/api/likes` | `GET / POST` | 读取或防抖累加「拍龟壳」互动计数（`POST` 限同源 + 单 IP 冷却） |
 
 ---
