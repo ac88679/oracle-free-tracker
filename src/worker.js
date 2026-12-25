@@ -14,6 +14,46 @@ const MAX_INBOX_POSTS = 200;
 const MAX_INBOX_EVENTS = 100;
 const MAX_TG_PAGES = 6;
 const EXA_UTC_HOUR = 6;
+const LIKE_IP_COOLDOWN_MS = 3000;
+const likeRateMap = new Map();
+
+function isSameOriginPost(request, url) {
+  const origin = request.headers.get('origin');
+  if (origin) {
+    try {
+      return new URL(origin).origin === url.origin;
+    } catch {
+      return false;
+    }
+  }
+  const referer = request.headers.get('referer');
+  if (referer) {
+    try {
+      return new URL(referer).origin === url.origin;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function checkLikeThrottle(request, nowMs = Date.now()) {
+  const ip =
+    request.headers.get('cf-connecting-ip') ||
+    (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
+    'unknown';
+  const lastMs = likeRateMap.get(ip) || 0;
+  if (nowMs - lastMs < LIKE_IP_COOLDOWN_MS) {
+    return false;
+  }
+  if (likeRateMap.size > 500) {
+    for (const [k, ts] of likeRateMap.entries()) {
+      if (nowMs - ts > LIKE_IP_COOLDOWN_MS * 4) likeRateMap.delete(k);
+    }
+  }
+  likeRateMap.set(ip, nowMs);
+  return true;
+}
 
 function escapeRegex(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -406,6 +446,16 @@ export default {
         return jsonResponse({ ok: true, kv_bound: true, count }, 200, 'no-store');
       }
       if (request.method === 'POST') {
+        if (!isSameOriginPost(request, url)) {
+          return jsonResponse({ ok: false, error: 'Forbidden: cross-origin or missing origin' }, 403, 'no-store');
+        }
+        const ct = (request.headers.get('content-type') || '').toLowerCase();
+        if (ct && !ct.includes('application/json') && !ct.includes('text/plain')) {
+          return jsonResponse({ ok: false, error: 'Unsupported Media Type' }, 415, 'no-store');
+        }
+        if (!checkLikeThrottle(request)) {
+          return jsonResponse({ ok: false, error: 'Too Many Requests' }, 429, 'no-store');
+        }
         let delta = 1;
         try {
           const body = await request.json();

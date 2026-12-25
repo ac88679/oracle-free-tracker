@@ -1,8 +1,12 @@
 {
   "name": "oracle-free-tracker",
-  "version": "2.0.0",
-  "private": true,
-  "description": "Oracle Cloud Free Tier 通过案例监控与分析看板（Cloudflare Workers Free + KV + transitions.dev 双语动效）",
+  "version": "2.2.0",
+  "license": "MIT",
+  "description": "NoABC — Oracle Cloud Always Free signup tracker & empirical insights dashboard on Cloudflare Workers Free",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ac88679/oracle-free-tracker.git"
+  },
   "type": "module",
   "scripts": {
     "build": "node scripts/sync-data.mjs && node scripts/build-insights.mjs",

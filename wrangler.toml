@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 directory = "./public"
 binding = "ASSETS"
 # 默认 run_worker_first = false：静态资源直接走边缘节点（0 Worker 调用，兼容 Wrangler v4）；
-# /api/cases、/api/inbox、/api/health 在 public/ 中无同名文件，会自动回落至 src/worker.js 处理。
+# /api/cases、/api/inbox、/api/likes、/api/health 在 public/ 中无同名文件，会自动回落至 src/worker.js 处理。
 
 # 单一 Cron Trigger（仅占 Cloudflare Free 全账号 5 个免费名额中的 1 个）：
 # - 每 30 分钟增量抓取 Telegram 频道（linux_do_channel / nodeseekc）并按 config/keywords.json 正则预筛
@@ -17,7 +17,9 @@ crons = ["*/30 * * * *"]
 # Cloudflare Workers Builds PR 预览部署必需（可为空块，静态资源与 compatibility_date 保持在顶层）
 [previews]
 
-# Cloudflare Free KV 暂存（用于保存 7 天滚动 TG 候选帖与 14 天 Exa 候选事件）
+# Cloudflare Free KV 暂存（保存 7 天滚动 TG 候选帖、14 天 Exa 事件与「拍龟壳」点赞计数）
+# 注：KV Namespace ID 非密钥，无法在无 Cloudflare 凭证下读写；
+# 若你 Fork 本仓库自部署，请执行 `npx wrangler kv namespace create INBOX_KV` 并将下方 id / preview_id 替换为自己的 ID。
 [[kv_namespaces]]
 binding = "INBOX_KV"
 id = "4f95e9a7731c4074b0a7bcc3a1607c4a"
