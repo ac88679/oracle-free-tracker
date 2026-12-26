@@ -1,0 +1,32 @@
+[
+  {
+    "id": "linuxdo-3434349-1",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3434349/1",
+    "posted_at": "2026-12-26T09:56:21+00:00",
+    "collected_at": "2026-12-26T10:02:00Z",
+    "outcome": "approved",
+    "home_region": "unknown",
+    "proxy_used": null,
+    "proxy_region": "unknown",
+    "ip_type": "unknown",
+    "card_type": "unknown",
+    "card_brand": "unknown",
+    "card_region": "CN",
+    "preauth_note": "未提",
+    "info_fill_notes": "当日收到首张外币卡（2233 卡），参考站内教程 topic/2912833 尝试一次过审",
+    "error_code": "无",
+    "arm_a1_note": "未提",
+    "key_tips": "2233 卡首次到卡即尝试，按站内教程一次过审（发卡行与网络环境未以文字披露）",
+    "raw_summary": "Linux.do 用户 牛叮当 (@91_cry) 于 2026-12-26 反馈当日收到 2233 外币卡后，参照站内教程首次尝试即成功过审。",
+    "geo_match": "unknown",
+    "card_issuer": "unknown",
+    "card_product": "bilibili_2233",
+    "email_type": "unknown",
+    "preauth_status": "unknown",
+    "failure_stage": "none",
+    "attempt_bucket": "first",
+    "cooldown_mentioned": "unknown",
+    "is_realtime_post": true
+  }
+]
