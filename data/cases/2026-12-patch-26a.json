@@ -1,0 +1,32 @@
+[
+  {
+    "id": "linuxdo-3432390-1",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3432390/1",
+    "posted_at": "2026-12-26T02:09:49+00:00",
+    "collected_at": "2026-12-26T04:13:00Z",
+    "outcome": "rejected",
+    "home_region": "unknown",
+    "proxy_used": true,
+    "proxy_region": "unknown",
+    "ip_type": "residential",
+    "card_type": "unknown",
+    "card_brand": "Visa",
+    "card_region": "unknown",
+    "preauth_note": "未提",
+    "info_fill_notes": "每周注册一次，切换不同家宽节点与不同资料，但沿用同一账号与同一张 Visa 卡",
+    "error_code": "ABC",
+    "arm_a1_note": "未提",
+    "key_tips": "每周尝试一次、更换不同家宽节点与资料但未更换银行卡，仍持续触发 ABC 报错",
+    "raw_summary": "Linux.do 用户 rui (@ruiwenya) 于 2026-12-26 反馈每周注册一次甲骨文（换不同家宽节点与资料，同一张 Visa 卡）仍一直 ABC，转而求推荐其他高性价比年付 VPS。",
+    "geo_match": "unknown",
+    "card_issuer": "unknown",
+    "card_product": "unknown",
+    "email_type": "unknown",
+    "preauth_status": "unknown",
+    "failure_stage": "final_abc",
+    "attempt_bucket": "multiple_unspecified",
+    "cooldown_mentioned": "4_to_7d",
+    "is_realtime_post": true
+  }
+]
