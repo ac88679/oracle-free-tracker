@@ -1,0 +1,32 @@
+[
+  {
+    "id": "linuxdo-3436729-1",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3436729/1",
+    "posted_at": "2026-12-27T01:39:38+00:00",
+    "collected_at": "2026-12-27T04:53:00Z",
+    "outcome": "rejected",
+    "home_region": "unknown",
+    "proxy_used": null,
+    "proxy_region": "unknown",
+    "ip_type": "unknown",
+    "card_type": "credit",
+    "card_brand": "unknown",
+    "card_region": "CN",
+    "preauth_note": "未提",
+    "info_fill_notes": "隔几周尝试一次，手里信用卡均已尝试过（文中提及 2233 卡）仍多次 ABC",
+    "error_code": "ABC",
+    "arm_a1_note": "未提",
+    "key_tips": "即便保持隔几周尝试一次的较长冷却周期并轮换多张信用卡，仍可能连续多次遭遇 ABC",
+    "raw_summary": "Linux.do 用户 @langbai 于 2026-12-27 发帖反馈隔几周尝试一次仍多次触发 ABC，手里信用卡均已用过，咨询同一张 2233 卡或其他卡冷却后是否还有机会。",
+    "geo_match": "unknown",
+    "card_issuer": "unknown",
+    "card_product": "bilibili_2233",
+    "email_type": "unknown",
+    "preauth_status": "unknown",
+    "failure_stage": "final_abc",
+    "attempt_bucket": "multiple_unspecified",
+    "cooldown_mentioned": "over_7d",
+    "is_realtime_post": true
+  }
+]
