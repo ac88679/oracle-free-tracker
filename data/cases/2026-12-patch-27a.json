@@ -27,6 +27,10 @@
     "failure_stage": "final_abc",
     "attempt_bucket": "multiple_unspecified",
     "cooldown_mentioned": "over_7d",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "linuxdo:langbai",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   }
 ]

@@ -26,7 +26,7 @@
     "preauth_status": "unknown",
     "failure_stage": "final_abc",
     "attempt_bucket": "multiple_unspecified",
-    "cooldown_mentioned": "unknown",
+    "cooldown_mentioned": "none_rapid",
     "is_realtime_post": true,
     "author_key": "linuxdo:yelvon"
   },
