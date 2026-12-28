@@ -74,7 +74,7 @@ const I18N = {
     kpiPassTip: '单看主帖偏高（过了更爱发新帖），把评论区跟风算进来更接近真实难度',
     kpiPassSplit: (postPct, cmtPct) => `主帖 ${postPct} · 跟风 ${cmtPct}`,
     kpiRadarTitle: '近期风控',
-    kpiRadarFoot: (r14Pct, basePct) => (r14Pct ? `近14天 ${r14Pct} · 历史均值 ${basePct}` : `历史均值 ${basePct}`),
+    kpiRadarFoot: (r14Pct, basePct) => (r14Pct ? `近14天主帖 ${r14Pct} · 历史均值 ${basePct}` : `历史均值 ${basePct}`),
     kpiRegionTitle: '热门过审地区',
     radarShortSurge: '偏松',
     radarShortNormal: '常态',
@@ -248,7 +248,7 @@ const I18N = {
     kpiPassTip: 'Main posts skew higher (approved users post more); including reply tries reflects realistic odds.',
     kpiPassSplit: (postPct, cmtPct) => `Posts ${postPct} · Replies ${cmtPct}`,
     kpiRadarTitle: 'Risk Signal',
-    kpiRadarFoot: (r14Pct, basePct) => (r14Pct ? `14d ${r14Pct} · Avg ${basePct}` : `Historical avg ${basePct}`),
+    kpiRadarFoot: (r14Pct, basePct) => (r14Pct ? `14d posts ${r14Pct} · Avg ${basePct}` : `Historical avg ${basePct}`),
     kpiRegionTitle: 'Top Approved Region',
     radarShortSurge: 'Looser',
     radarShortNormal: 'Normal',
@@ -1145,7 +1145,7 @@ function renderOverviewKpiTrio() {
     ? t('kpiPassSplit')(fmtPct(combos.global_weighted_rate), fmtPct(dual.comment_only?.all_rate))
     : t('kpiRadarFoot')(radar.recent_14d_rate !== null ? fmtPct(radar.recent_14d_rate) : '', fmtPct(radar.baseline_rate));
 
-  const r14Rate = hasDual && dual.combined?.recent_14d_rate !== null ? dual.combined.recent_14d_rate : radar.recent_14d_rate;
+  const r14PostRate = radar.recent_14d_rate;
   const radarCls = radar.status === 'surge' ? 'is-surge' : radar.status === 'tight' ? 'is-tight' : '';
 
   const regionMap = new Map();
@@ -1173,7 +1173,7 @@ function renderOverviewKpiTrio() {
     <div class="v2-kpi-cell">
       <span class="v2-kpi-label">${esc(t('kpiRadarTitle'))}</span>
       <span class="v2-kpi-val ${radarCls}"><span class="radar-dot"></span>${esc(radarLabel(radar.status))}</span>
-      <span class="v2-kpi-sub">${esc(t('kpiRadarFoot')(r14Rate !== null ? fmtPct(r14Rate) : '', fmtPct(radar.baseline_rate)))}</span>
+      <span class="v2-kpi-sub">${esc(t('kpiRadarFoot')(r14PostRate !== null ? fmtPct(r14PostRate) : '', fmtPct(radar.baseline_rate)))}</span>
     </div>
     <div class="v2-kpi-cell ${topRegion ? 'is-clickable' : ''}" ${topRegion ? `data-jump-boot-region="${esc(regName)}"` : ''}>
       <span class="v2-kpi-label">${esc(t('kpiRegionTitle'))}</span>

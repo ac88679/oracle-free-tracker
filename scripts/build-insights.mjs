@@ -112,21 +112,24 @@ function computeModule1(communityPosts, communityComments, events, anchorMs, now
   let sPos = 0;
   let sNeg = 0;
   const k = 0.08;
-  const h = 1.6;
+  const h = 2.4;
   for (const c of cusumSlice) {
     const y = isPassed(c) ? 1 : 0;
     sPos = Math.max(0, sPos + (y - baseline - k));
     sNeg = Math.max(0, sNeg + (baseline - y - k));
   }
 
-  let status = 'normal';
-  if (cusumSlice.length >= 10) {
-    if (sPos >= h && sPos > sNeg) status = 'surge';
-    else if (sNeg >= h && sNeg > sPos) status = 'tight';
-  }
-
   const recent14Posts = sortedPosts.filter((c) => anchorMs - parseTs(c.posted_at) <= 14 * 86400000);
   const recent14Approved = recent14Posts.filter(isPassed).length;
+  const recent14Rate = recent14Posts.length > 0 ? recent14Approved / recent14Posts.length : null;
+  const recent14Delta = recent14Rate !== null ? recent14Rate - baseline : 0;
+
+  let status = 'normal';
+  if (cusumSlice.length >= 10 && recent14Posts.length >= 10) {
+    if (sPos >= h && sPos > sNeg && recent14Delta >= 0.08) status = 'surge';
+    else if (sNeg >= h && sNeg > sPos && recent14Delta <= -0.08) status = 'tight';
+  }
+
   const recent14Comments = sortedComments.filter((c) => anchorMs - parseTs(c.posted_at) <= 14 * 86400000);
 
   // Dual-rate overlap calibration (compute combined rate inside active overlap window so older post-only months don't distort it)
