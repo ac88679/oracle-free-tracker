@@ -424,8 +424,9 @@
 }
 .v2-report-card p {
   margin: 0 0 8px;
+  max-width: 74ch;
   font-size: 14px;
-  line-height: 1.65;
+  line-height: 1.75;
   color: var(--text-muted);
 }
 
@@ -1367,25 +1368,106 @@
   line-height: 1.5;
 }
 
-/* Compact 2-column summary for Boot Tab ("各区开机") */
-.v2-prov-duo {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 11px;
-  margin-top: 12px;
-}
-.v2-boot-picks {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.v2-boot-pick-row {
+/* Compact Boot Tab ("各区开机"): Slim Tier Bar + 2x2 Active Region Cards + Low-N Strip */
+.v2-tier-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 13px 16px;
+  margin-top: 12px;
+  border-radius: var(--radius-md);
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
 }
-.v2-boot-pick-lbl {
+.v2-tier-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(170px, 240px));
+  gap: 10px 24px;
+  flex: 1 1 380px;
+}
+.v2-tier-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 340px;
+}
+
+.v2-region-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 12px;
+}
+.v2-region-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border-strong);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+}
+.v2-region-card:hover {
+  border-color: var(--ink-primary);
+  background: var(--stage-bg);
+}
+.v2-region-card.is-selected {
+  border-color: var(--ink-primary);
+  background: var(--stage-bg);
+  box-shadow: inset 0 0 0 1px var(--ink-primary);
+}
+.v2-region-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v2-region-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.015em;
+}
+.v2-region-card-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.v2-region-tier-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.v2-region-tier-lbl {
+  width: 44px;
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.v2-region-spec-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-cold-regions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+}
+.v2-cold-lbl {
   font-size: 12px;
   color: var(--text-muted);
   margin-right: 2px;
@@ -1395,36 +1477,21 @@
   color: var(--ink-on-primary);
   border-color: var(--ink-primary);
 }
-.v2-pick-chip.is-good-chip {
-  border-color: var(--good-border);
-  color: var(--good);
-  background: var(--good-bg);
-}
-.v2-pick-chip.is-good-chip.is-active {
-  background: var(--good);
-  color: #fff;
-  border-color: var(--good);
-}
-.v2-pick-chip.is-bad-chip {
-  border-color: var(--bad-border);
-  color: var(--bad);
-  background: var(--bad-bg);
-}
-.v2-pick-chip.is-bad-chip.is-active {
-  background: var(--bad);
-  color: #fff;
-  border-color: var(--bad);
+.v2-pick-chip.is-active .chip-pct {
+  color: var(--ink-on-primary);
+  opacity: 0.78;
 }
 
 /* Cleaner report outlook callout */
 .v2-report-outlook {
   margin-top: 10px;
+  max-width: 74ch;
   padding: 9px 12px;
   border-left: 2px solid var(--card-border-strong);
   background: var(--stage-bg);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--text);
 }
 .v2-report-outlook strong {
@@ -1597,7 +1664,8 @@
 @media (max-width: 900px) {
   .v2-three-col,
   .v2-kpi-trio,
-  .v2-prov-duo,
+  .v2-region-grid,
+  .v2-tier-bars,
   .v2-prov-summary-grid,
   .v2-res-strip,
   .v2-myth-list {

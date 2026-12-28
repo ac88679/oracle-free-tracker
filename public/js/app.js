@@ -150,18 +150,12 @@ const I18N = {
     noTrend: '带日期的注册记录还不够，暂无法绘制走势图。',
 
     bootTitle: '号下来了，好开机器吗？',
-    bootTile2Label: '免费号 vs 升级按量',
-    bootTile2Foot: '升级预扣 $100 验证后退回，不超免费额度不扣费',
+    bootTile2Foot: '升级按量预扣 $100 验证后退回，不超免费额度不扣费',
     bootCmpFree: '免费号',
     bootCmpPayg: '升级号',
-    bootTile3Label: '选区一眼看（点地区筛选）',
-    bootEasyPrefix: '较好开',
-    bootHardPrefix: '免费号难开',
-    bootColRegion: '区域',
-    bootColFreeArm: '免费号 ARM (A1)',
-    bootColFreeAmd: '免费号 AMD (1C1G)',
-    bootColPayg: '升级按量 (PAYG)',
-    bootColCount: '反馈',
+    bootRegionCount: (n) => `${n} 条反馈`,
+    bootColdPrefix: '样本较少区域',
+    bootColdChipStat: (ok, tot) => (ok > 0 ? `${ok}/${tot} 开出` : `${tot} 条缺货`),
     bootFeedTitle: '开机实测',
     bootAllRegions: '全部区域',
     bootAllTiers: '全部账号',
@@ -329,18 +323,12 @@ const I18N = {
     noTrend: 'Not enough dated signup reports yet to plot a weekly trend.',
 
     bootTitle: 'Got In — Can You Launch a Free VM?',
-    bootTile2Label: 'Free Tier vs. PAYG',
     bootTile2Foot: 'PAYG places a refundable $100 hold; staying within Always Free limits costs $0',
     bootCmpFree: 'Free',
     bootCmpPayg: 'PAYG',
-    bootTile3Label: 'Quick Region Picks (click to filter)',
-    bootEasyPrefix: 'Easier',
-    bootHardPrefix: 'Tight on Free',
-    bootColRegion: 'Region',
-    bootColFreeArm: 'Free ARM (A1)',
-    bootColFreeAmd: 'Free AMD (1C1G)',
-    bootColPayg: 'PAYG Upgraded',
-    bootColCount: 'Total',
+    bootRegionCount: (n) => `${n} reports`,
+    bootColdPrefix: 'Few reports',
+    bootColdChipStat: (ok, tot) => (ok > 0 ? `${ok}/${tot} ok` : `${tot} full`),
     bootFeedTitle: 'VM Reports',
     bootAllRegions: 'All Regions',
     bootAllTiers: 'All Tiers',
@@ -1353,21 +1341,9 @@ function renderOverview() {
   });
 }
 
-function renderProvCellHtml(cell) {
-  if (!cell || cell.total === 0) {
-    return `<span class="v2-bar-sub">—</span>`;
-  }
-  return `<div class="v2-prov-cell-inner">
-    ${provStatusBadge(cell.status)}
-    <span class="v2-prov-cell-cnt">${cell.success}/${cell.total}</span>
-  </div>`;
-}
-
 function renderBoot() {
   const mod5 = state.insights?.module5_provisions || {
     tier_comparison: { free: { total: 0, success_rate: null }, payg: { total: 0, success_rate: null } },
-    scarce_regions: [],
-    available_regions: [],
     regions: [],
   };
 
@@ -1387,8 +1363,53 @@ function renderBoot() {
   const provRegions = [...new Set(state.provisions.map((p) => p.region).filter((r) => r && r !== 'unknown'))].sort();
   const opt = (val, label, cur) => `<option value="${esc(val)}" ${val === cur ? 'selected' : ''}>${esc(label)}</option>`;
 
-  const easyList = mod5.available_regions || [];
-  const hardList = mod5.scarce_regions || [];
+  const allRegs = mod5.regions || [];
+  const activeRegions = allRegs.filter((r) => r.total + (r.ticket_out_count || 0) >= 3);
+  const coldRegions = allRegs.filter((r) => r.total + (r.ticket_out_count || 0) < 3);
+
+  const renderRegionCard = (r) => {
+    const tot = r.total + (r.ticket_out_count || 0);
+    const freeParts = [];
+    if (r.free_arm?.total > 0) freeParts.push(`ARM ${r.free_arm.success}/${r.free_arm.total}`);
+    if (r.free_amd?.total > 0) freeParts.push(`AMD ${r.free_amd.success}/${r.free_amd.total}`);
+    const hasFree = r.free_overall?.total > 0 || (r.ticket_out_count || 0) > 0;
+    const hasPayg = r.payg?.total > 0;
+
+    return `<button type="button" class="v2-region-card ${bf.region === r.region ? 'is-selected' : ''}" data-boot-row-region="${esc(r.region)}">
+      <div class="v2-region-card-head">
+        <span class="v2-region-card-name">${esc(r.region)}</span>
+        <span class="v2-bar-sub">${esc(t('bootRegionCount')(tot))}</span>
+      </div>
+      <div class="v2-region-card-rows">
+        ${
+          hasFree
+            ? `<div class="v2-region-tier-row">
+                <span class="v2-region-tier-lbl">${esc(t('bootCmpFree'))}</span>
+                ${provStatusBadge(r.free_overall.status)}
+                ${freeParts.length ? `<span class="v2-region-spec-meta">${esc(freeParts.join(' · '))}</span>` : ''}
+              </div>`
+            : ''
+        }
+        ${
+          hasPayg
+            ? `<div class="v2-region-tier-row">
+                <span class="v2-region-tier-lbl">${esc(t('bootCmpPayg'))}</span>
+                ${provStatusBadge(r.payg.status)}
+                <span class="v2-region-spec-meta">${r.payg.success}/${r.payg.total}</span>
+              </div>`
+            : ''
+        }
+      </div>
+    </button>`;
+  };
+
+  const renderColdChip = (r) => {
+    const ok = (r.free_overall?.success || 0) + (r.payg?.success || 0);
+    const tot = r.total + (r.ticket_out_count || 0);
+    return `<button type="button" class="v2-pick-chip ${bf.region === r.region ? 'is-active' : ''}" data-boot-row-region="${esc(r.region)}">
+      ${esc(r.region)} <span class="chip-pct">${esc(t('bootColdChipStat')(ok, tot))}</span>
+    </button>`;
+  };
 
   els.viewContainer.innerHTML = `
     <section class="panel v2-section">
@@ -1401,82 +1422,29 @@ function renderBoot() {
         }
       </div>
 
-      <div class="v2-prov-duo">
-        <div class="v2-pick-card">
-          <div class="v2-pick-kicker"><span>${esc(t('bootTile2Label'))}</span></div>
-          <div class="v2-mini-compare" style="margin-top:2px">
-            <div class="v2-cmp-row">
-              <span class="v2-cmp-lbl">${esc(t('bootCmpFree'))}</span>
-              <div class="v2-cmp-track"><div class="v2-cmp-fill warn" style="width:${Math.round((freeTier.success_rate || 0) * 100)}%"></div></div>
-              <span>${fmtPct(freeTier.success_rate)}</span>
-            </div>
-            <div class="v2-cmp-row">
-              <span class="v2-cmp-lbl">${esc(t('bootCmpPayg'))}</span>
-              <div class="v2-cmp-track"><div class="v2-cmp-fill good" style="width:${Math.round((paygTier.success_rate || 0) * 100)}%"></div></div>
-              <span>${fmtPct(paygTier.success_rate)}</span>
-            </div>
+      <div class="v2-tier-strip">
+        <div class="v2-tier-bars">
+          <div class="v2-cmp-row">
+            <span class="v2-cmp-lbl">${esc(t('bootCmpFree'))}</span>
+            <div class="v2-cmp-track"><div class="v2-cmp-fill warn" style="width:${Math.round((freeTier.success_rate || 0) * 100)}%"></div></div>
+            <span>${fmtPct(freeTier.success_rate)}</span>
           </div>
-          <div class="v2-pick-foot">${esc(t('bootTile2Foot'))}</div>
-        </div>
-
-        <div class="v2-pick-card">
-          <div class="v2-pick-kicker"><span>${esc(t('bootTile3Label'))}</span></div>
-          <div class="v2-boot-picks">
-            <div class="v2-boot-pick-row">
-              <span class="v2-boot-pick-lbl">${esc(t('bootEasyPrefix'))}</span>
-              ${
-                easyList.length
-                  ? easyList
-                      .map(
-                        (reg) => `<button type="button" class="v2-pick-chip is-good-chip ${bf.region === reg ? 'is-active' : ''}" data-boot-row-region="${esc(reg)}">${esc(reg)}</button>`
-                      )
-                      .join('')
-                  : '<span class="v2-bar-sub">—</span>'
-              }
-            </div>
-            <div class="v2-boot-pick-row">
-              <span class="v2-boot-pick-lbl">${esc(t('bootHardPrefix'))}</span>
-              ${
-                hardList.length
-                  ? hardList
-                      .map(
-                        (reg) => `<button type="button" class="v2-pick-chip is-bad-chip ${bf.region === reg ? 'is-active' : ''}" data-boot-row-region="${esc(reg)}">${esc(reg)}</button>`
-                      )
-                      .join('')
-                  : '<span class="v2-bar-sub">—</span>'
-              }
-            </div>
+          <div class="v2-cmp-row">
+            <span class="v2-cmp-lbl">${esc(t('bootCmpPayg'))}</span>
+            <div class="v2-cmp-track"><div class="v2-cmp-fill good" style="width:${Math.round((paygTier.success_rate || 0) * 100)}%"></div></div>
+            <span>${fmtPct(paygTier.success_rate)}</span>
           </div>
         </div>
+        <span class="v2-tier-note">${esc(t('bootTile2Foot'))}</span>
       </div>
 
+      ${activeRegions.length > 0 ? `<div class="v2-region-grid">${activeRegions.map(renderRegionCard).join('')}</div>` : ''}
+
       ${
-        (mod5.regions || []).length > 0
-          ? `<div class="v2-prov-table-wrap" style="margin-top:14px">
-              <table class="v2-prov-table">
-                <thead>
-                  <tr>
-                    <th>${esc(t('bootColRegion'))}</th>
-                    <th>${esc(t('bootColFreeArm'))}</th>
-                    <th>${esc(t('bootColFreeAmd'))}</th>
-                    <th>${esc(t('bootColPayg'))}</th>
-                    <th>${esc(t('bootColCount'))}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${mod5.regions
-                    .map(
-                      (r) => `<tr class="${bf.region === r.region ? 'is-selected' : ''}" data-boot-row-region="${esc(r.region)}">
-                        <td class="v2-prov-region-cell">${esc(r.region)}</td>
-                        <td>${renderProvCellHtml(r.free_arm)}</td>
-                        <td>${renderProvCellHtml(r.free_amd)}</td>
-                        <td>${renderProvCellHtml(r.payg)}</td>
-                        <td class="v2-prov-cell-cnt">${r.total + (r.ticket_out_count || 0)}</td>
-                      </tr>`
-                    )
-                    .join('')}
-                </tbody>
-              </table>
+        coldRegions.length > 0
+          ? `<div class="v2-cold-regions">
+              <span class="v2-cold-lbl">${esc(t('bootColdPrefix'))}</span>
+              ${coldRegions.map(renderColdChip).join('')}
             </div>`
           : ''
       }

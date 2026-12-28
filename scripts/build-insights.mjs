@@ -775,7 +775,7 @@ function computeModule5(provisions = [], anchorMs) {
     .filter((r) => {
       if (r.free_overall.status === 'available' || r.free_amd.status === 'available') return true;
       const allCell = summarizeProvCell(pool.filter((p) => p.region === r.region));
-      return allCell.total >= 2 && allCell.instant / allCell.total >= 0.5 && allCell.out / allCell.total <= 0.35;
+      return allCell.total >= 3 && allCell.instant / allCell.total >= 0.5 && allCell.out / allCell.total <= 0.35;
     })
     .map((r) => r.region)
     .slice(0, 3);
