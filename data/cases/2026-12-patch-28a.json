@@ -1,0 +1,32 @@
+[
+  {
+    "id": "linuxdo-3442078-1",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3442078/1",
+    "posted_at": "2026-12-28T03:59:21+00:00",
+    "collected_at": "2026-12-28T04:42:00Z",
+    "outcome": "approved",
+    "home_region": "Phoenix",
+    "proxy_used": false,
+    "proxy_region": "unknown",
+    "ip_type": "residential",
+    "card_type": "unknown",
+    "card_brand": "unknown",
+    "card_region": "CN",
+    "preauth_note": "未提",
+    "info_fill_notes": "2233 卡（未说明银行）+ 手机 Chrome + 家宽直连 + 英文地址，主区域选美国凤凰城",
+    "error_code": "无",
+    "arm_a1_note": "凤凰城 AD2 可配 1C1G，4C24G 暂抢不到",
+    "key_tips": "2233 卡 + 手机 Chrome + 家宽无代理直连 + 英文地址首次尝试即过审凤凰城",
+    "raw_summary": "Linux.do 用户 キノコ (@roxymigurdia) 于 2026-12-28 早上使用 2233 卡、手机 Chrome、家宽直连与英文地址一次成功过审美国凤凰城，AD2 可配 1C1G 但 4C24G 暂缺货，发帖询问是否升级。",
+    "geo_match": "unknown",
+    "card_issuer": "unknown",
+    "card_product": "bilibili_2233",
+    "email_type": "unknown",
+    "preauth_status": "unknown",
+    "failure_stage": "none",
+    "attempt_bucket": "first",
+    "cooldown_mentioned": "unknown",
+    "is_realtime_post": true
+  }
+]
