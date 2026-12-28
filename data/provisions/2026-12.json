@@ -1,5 +1,22 @@
 [
   {
+    "id": "prov-ld-3442459-20261228#c7",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3442459/1",
+    "posted_at": "2026-12-28T05:23:36+00:00",
+    "collected_at": "2026-12-28T07:30:30.000Z",
+    "related_case_id": null,
+    "region": "unknown",
+    "account_tier": "free",
+    "shape_family": "unknown",
+    "spec_label": "unknown",
+    "provision_outcome": "out_of_capacity",
+    "wait_bucket": "unknown",
+    "method": "script",
+    "author_key": "linuxdo:hellom",
+    "raw_summary": "用户使用自动化脚本尝试开第二台机器但失败。"
+  },
+  {
     "id": "prov-ld-3441080-20261228",
     "source_platform": "linuxdo",
     "source_url": "https://linux.do/t/topic/3441080/1",
