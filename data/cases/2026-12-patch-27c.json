@@ -77,7 +77,7 @@
     "ip_type": "direct",
     "card_type": "unknown",
     "card_brand": "Mastercard",
-    "card_region": "unknown",
+    "card_region": "CN",
     "preauth_note": "未提",
     "info_fill_notes": "无代理直连，地址与 Mastercard 下卡地址一致，其余如实填写，主区域选东京",
     "error_code": "无",
@@ -85,13 +85,17 @@
     "key_tips": "不挂代理直连 + 地址与万事达下卡地址一致 + 全部如实填写，首次尝试即拿下日本东京区",
     "raw_summary": "Linux.do 用户 Rin douz 于 2026-12-27 反馈无代理直连、填写 Mastercard 下卡地址并如实填写其余资料，一次过审日本东京区。",
     "geo_match": "full_match",
-    "card_issuer": "unknown",
+    "card_issuer": "cmb",
     "card_product": "unknown",
     "email_type": "unknown",
-    "preauth_status": "unknown",
+    "preauth_status": "passed_refunded",
     "failure_stage": "none",
     "attempt_bucket": "first",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "none_rapid",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:rin_douz",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   }
 ]

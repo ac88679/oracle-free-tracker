@@ -83,7 +83,7 @@
     "card_issuer": "other",
     "card_product": "绿卡通",
     "email_type": "unknown",
-    "preauth_status": "unknown",
+    "preauth_status": "no_charge_abc",
     "failure_stage": "final_abc",
     "attempt_bucket": "first",
     "cooldown_mentioned": "none_rapid",

@@ -29,6 +29,12 @@ export function canonicalThreadKey(raw) {
   if (m) return `nodeloc:${m[1]}`;
   m = s.match(/v2ex\.com\/t\/(\d+)/i);
   if (m) return `v2ex:${m[1]}`;
+  m = s.match(/reddit\.com\/r\/[^/]+\/comments\/([a-z0-9]+)/i);
+  if (m) return `reddit:${m[1].toLowerCase()}`;
+  m = s.match(/lowendtalk\.com\/discussion\/(\d+)/i);
+  if (m) return `let:${m[1]}`;
+  m = s.match(/lowendspirit\.com\/discussion\/(\d+)/i);
+  if (m) return `les:${m[1]}`;
   m = s.match(/community\.oracle\.com\/[^/]+\/discussion\/(\d+)/i);
   if (m) return `oracle_cc:${m[1]}`;
   return normUrl(s);
@@ -57,8 +63,20 @@ const REGION_RULES = [
   [/sa-saopaulo|s[aã]o\s*paulo|圣保罗/i, 'Sao Paulo'],
   [/sa-vinhedo|vinhedo/i, 'Vinhedo'],
   [/ca-toronto|toronto|多伦多/i, 'Toronto'],
+  [/ca-montreal|montreal|蒙特利尔/i, 'Montreal'],
+  [/eu-stockholm|stockholm|斯德哥尔摩/i, 'Stockholm'],
+  [/eu-zurich|zurich|苏黎世/i, 'Zurich'],
+  [/eu-madrid|madrid|马德里/i, 'Madrid'],
+  [/eu-milan|milan|米兰/i, 'Milan'],
+  [/uk-cardiff|cardiff|newport|卡迪夫/i, 'Cardiff'],
   [/me-jeddah|jeddah|吉达/i, 'Jeddah'],
   [/me-dubai|dubai|迪拜/i, 'Dubai'],
+  [/il-jerusalem|jerusalem|耶路撒冷/i, 'Jerusalem'],
+  [/sa-santiago|santiago|圣地亚哥/i, 'Santiago'],
+  [/sa-bogota|bogota|波哥大/i, 'Bogota'],
+  [/af-johannesburg|johannesburg|约翰内斯堡/i, 'Johannesburg'],
+  [/ap-batam|batam|巴淡/i, 'Batam'],
+  [/ap-kul|kuala\s*lumpur|吉隆坡/i, 'Kuala Lumpur'],
 ];
 
 export function normalizeRegion(raw) {

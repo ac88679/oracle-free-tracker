@@ -742,8 +742,9 @@ function computeModule5(provisions = [], anchorMs) {
     const paygList = rComm.filter((p) => p.account_tier === 'payg');
 
     const overallFree = summarizeProvCell(nonPayg);
-    if (overallFree.status === 'low_n' && nonPayg.length + rTickets.length >= 2 && overallFree.out + rTickets.length >= 2 && overallFree.success === 0) {
-      overallFree.status = 'scarce';
+    if (overallFree.status === 'low_n' && nonPayg.length + rTickets.length >= 2 && overallFree.out + rTickets.length >= 2) {
+      const combinedRate = overallFree.success / (nonPayg.length + rTickets.length);
+      overallFree.status = combinedRate >= 0.34 ? 'waitable' : 'scarce';
     }
 
     const row = {

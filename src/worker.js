@@ -49,8 +49,20 @@ const REGION_ALIASES = [
   [/sa-saopaulo|s[aã]o\s*paulo|圣保罗/i, 'Sao Paulo'],
   [/sa-vinhedo|vinhedo/i, 'Vinhedo'],
   [/ca-toronto|toronto|多伦多/i, 'Toronto'],
+  [/ca-montreal|montreal|蒙特利尔/i, 'Montreal'],
+  [/eu-stockholm|stockholm|斯德哥尔摩/i, 'Stockholm'],
+  [/eu-zurich|zurich|苏黎世/i, 'Zurich'],
+  [/eu-madrid|madrid|马德里/i, 'Madrid'],
+  [/eu-milan|milan|米兰/i, 'Milan'],
+  [/uk-cardiff|cardiff|newport|卡迪夫/i, 'Cardiff'],
   [/me-jeddah|jeddah|吉达/i, 'Jeddah'],
   [/me-dubai|dubai|迪拜/i, 'Dubai'],
+  [/il-jerusalem|jerusalem|耶路撒冷/i, 'Jerusalem'],
+  [/sa-santiago|santiago|圣地亚哥/i, 'Santiago'],
+  [/sa-bogota|bogota|波哥大/i, 'Bogota'],
+  [/af-johannesburg|johannesburg|约翰内斯堡/i, 'Johannesburg'],
+  [/ap-batam|batam|巴淡/i, 'Batam'],
+  [/ap-kul|kuala\s*lumpur|吉隆坡/i, 'Kuala Lumpur'],
 ];
 
 export function normalizeRegionName(raw) {
@@ -127,8 +139,11 @@ export function compileKeywordMatchers(cfg = keywordsConfig) {
   };
 }
 
+const TRADE_PREFIX_RE = /^\s*(?:【|\[\s*)?(?:出|收|卖|求购|转让|拼车|合租)(?:】|\]|\s+|$)/;
+
 export function matchPostText(text, matchers) {
   if (!text) return null;
+  if (TRADE_PREFIX_RE.test(text)) return null;
   const hitEntities = matchers.entities.filter((m) => m.re.test(text)).map((m) => m.term);
   if (hitEntities.length === 0) return null;
 
@@ -190,6 +205,8 @@ export function normalizeThreadUrl(rawUrl) {
   if (ld) return `${ld[1]}/1`;
   const ns = s.match(/^(https?:\/\/(?:www\.)?nodeseek\.com\/post-\d+)-\d+/i);
   if (ns) return `${ns[1]}-1`;
+  const rd = s.match(/^(https?:\/\/(?:www\.|old\.)?reddit\.com\/r\/[^/]+\/comments\/[a-z0-9]+(?:\/[^/?#]+)?)/i);
+  if (rd) return rd[1].replace(/^https?:\/\/old\.reddit\.com/i, 'https://www.reddit.com');
   return s;
 }
 
@@ -914,9 +931,84 @@ function canonicalThreadKey(raw) {
   if (m) return `nodeloc:${m[1]}`;
   m = s.match(/v2ex\.com\/t\/(\d+)/i);
   if (m) return `v2ex:${m[1]}`;
+  m = s.match(/reddit\.com\/r\/[^/]+\/comments\/([a-z0-9]+)/i);
+  if (m) return `reddit:${m[1].toLowerCase()}`;
+  m = s.match(/lowendtalk\.com\/discussion\/(\d+)/i);
+  if (m) return `let:${m[1]}`;
+  m = s.match(/lowendspirit\.com\/discussion\/(\d+)/i);
+  if (m) return `les:${m[1]}`;
   m = s.match(/community\.oracle\.com\/[^/]+\/discussion\/(\d+)/i);
   if (m) return `oracle_cc:${m[1]}`;
   return normUrlKey(s);
+}
+
+function detectPlatformFromUrl(url) {
+  if (/linux\.do/i.test(url)) return 'linuxdo';
+  if (/nodeseek\.com/i.test(url)) return 'nodeseek';
+  if (/nodeloc\.com/i.test(url)) return 'nodeloc';
+  if (/v2ex\.com/i.test(url)) return 'v2ex';
+  if (/reddit\.com/i.test(url)) return 'reddit';
+  if (/lowendtalk\.com/i.test(url)) return 'lowendtalk';
+  if (/lowendspirit\.com/i.test(url)) return 'lowendspirit';
+  if (/community\.oracle\.com/i.test(url)) return 'oracle_community';
+  return 'other';
+}
+
+async function fetchExaCommunityPosts(apiKey, now, matchers) {
+  const queries = keywordsConfig.exa_community_queries || [];
+  if (!apiKey || queries.length === 0) return [];
+
+  const startDate = new Date(now.getTime() - 48 * 3600 * 1000).toISOString();
+  const collected = [];
+  for (const cfg of queries) {
+    const payload = {
+      query: cfg.query,
+      type: 'fast',
+      numResults: cfg.numResults || 5,
+      startPublishedDate: startDate,
+      contents: {
+        highlights: { numSentences: 2 },
+      },
+    };
+    if (Array.isArray(cfg.includeDomains) && cfg.includeDomains.length > 0) {
+      payload.includeDomains = cfg.includeDomains;
+    }
+
+    const resp = await fetch('https://api.exa.ai/search', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) continue;
+    const json = await resp.json();
+    for (const item of Array.isArray(json.results) ? json.results : []) {
+      if (!item?.url) continue;
+      if (/reddit\.com\/r\/(?!oraclecloud\b)/i.test(item.url)) continue;
+      const snippet = `${item.title || ''}\n${Array.isArray(item.highlights) ? item.highlights.join(' ') : ''}`.trim();
+      const hit = matchPostText(snippet, matchers);
+      if (!hit) continue;
+      const normUrl = normalizeThreadUrl(item.url);
+      collected.push({
+        id: `exa:${canonicalThreadKey(normUrl)}`,
+        channel: 'exa_community',
+        platform: detectPlatformFromUrl(normUrl),
+        url: normUrl,
+        tg_url: null,
+        title: (item.title || '').slice(0, 140),
+        snippet: snippet.slice(0, 420),
+        published_at: item.publishedDate || now.toISOString(),
+        collected_at: now.toISOString(),
+        matched: hit,
+        category: hit.category,
+        enrich_state: 'queued',
+        needs_followup: false,
+      });
+    }
+  }
+  return collected;
 }
 
 async function loadIngestedSets(env, origin) {
@@ -1037,7 +1129,7 @@ async function runScheduledIngest(env, now = new Date()) {
     await env.INBOX_KV.put(KV_KEYS.TG_CURSOR, JSON.stringify(cursors));
   }
 
-  // Daily Exa external-event fetch at 06:00 UTC window
+  // Daily Exa external-event + cross-community (V2EX/Reddit/LowEndTalk) fetch at 06:00 UTC window
   let eventsAdded = 0;
   let newOfficialEventDrafts = [];
   const isExaWindow = now.getUTCHours() === EXA_UTC_HOUR && now.getUTCMinutes() < 30;
@@ -1056,6 +1148,18 @@ async function runScheduledIngest(env, now = new Date()) {
     } catch {
       // Keep cron resilient if Exa temporarily errors
     }
+
+    try {
+      const exaCommPosts = await fetchExaCommunityPosts(env.EXA_API_KEY, now, matchers);
+      if (exaCommPosts.length > 0) {
+        const { merged, added } = mergeAndTrim(allPosts, exaCommPosts, POST_RETENTION_MS, MAX_INBOX_POSTS, nowMs);
+        allPosts = merged;
+        postsAdded += added;
+        if (added > 0) postsDirty = true;
+      }
+    } catch {
+      // Keep cron resilient if Exa community search temporarily errors
+    }
   }
 
   // Delayed thread + screenshot enrichment via Exa /contents + Workers AI Gemma 4 (max 2 posts per 30m tick)
@@ -1065,7 +1169,7 @@ async function runScheduledIngest(env, now = new Date()) {
     const candidates = [];
     for (const p of allPosts) {
       if (candidates.length >= MAX_ENRICH_PER_TICK) break;
-      if (!/^https?:\/\/(?:linux\.do|(?:www\.)?nodeseek\.com)\//i.test(p.url || '')) continue;
+      if (!/^https?:\/\/(?:linux\.do|(?:www\.)?(?:nodeseek|nodeloc|v2ex|reddit|lowendtalk|lowendspirit)\.com)\//i.test(p.url || '')) continue;
       const pubMs = Date.parse(p.published_at) || 0;
       const ageMs = nowMs - pubMs;
       const state = p.enrich_state || 'queued';

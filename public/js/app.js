@@ -154,6 +154,7 @@ const I18N = {
     bootCmpFree: '免费号',
     bootCmpPayg: '升级号',
     bootRegionCount: (n) => `${n} 条反馈`,
+    bootTicketShort: (n) => `工单缺货 ${n}`,
     bootColdPrefix: '样本较少区域',
     bootColdChipStat: (ok, tot) => (ok > 0 ? `${ok}/${tot} 开出` : `${tot} 条缺货`),
     bootFeedTitle: '开机实测',
@@ -327,6 +328,7 @@ const I18N = {
     bootCmpFree: 'Free',
     bootCmpPayg: 'PAYG',
     bootRegionCount: (n) => `${n} reports`,
+    bootTicketShort: (n) => `${n} OOC tickets`,
     bootColdPrefix: 'Few reports',
     bootColdChipStat: (ok, tot) => (ok > 0 ? `${ok}/${tot} ok` : `${tot} full`),
     bootFeedTitle: 'VM Reports',
@@ -1372,6 +1374,7 @@ function renderBoot() {
     const freeParts = [];
     if (r.free_arm?.total > 0) freeParts.push(`ARM ${r.free_arm.success}/${r.free_arm.total}`);
     if (r.free_amd?.total > 0) freeParts.push(`AMD ${r.free_amd.success}/${r.free_amd.total}`);
+    if (r.ticket_out_count > 0) freeParts.push(t('bootTicketShort')(r.ticket_out_count));
     const hasFree = r.free_overall?.total > 0 || (r.ticket_out_count || 0) > 0;
     const hasPayg = r.payg?.total > 0;
 
