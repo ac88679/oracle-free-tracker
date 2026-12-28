@@ -2,8 +2,8 @@ name: Sync Enriched Inbox Drafts
 
 on:
   schedule:
-    # Twice daily at 08:15 & 20:15 BJT (00:15 & 12:15 UTC) — 100% free on public repos, zero LLM tokens
-    - cron: '15 0,12 * * *'
+    # Every 4 hours at :15 (00:15, 04:15, 08:15, 12:15, 16:15, 20:15 BJT / UTC) — 100% free on public repos, zero LLM tokens
+    - cron: '15 */4 * * *'
   workflow_dispatch:
 
 permissions:

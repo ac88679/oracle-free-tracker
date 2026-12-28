@@ -56,7 +56,7 @@
 
 - **边缘采集与免费多模态抽取（Cloudflare Workers Free + Workers AI）**：单一 Cron（每 30 分钟）双轨扫描 Telegram 频道（注册帖 + 开机帖），发帖满 2 小时后调 Exa `/contents` 拉取前 20 楼评论与过滤后截图，调用免费 `@cf/google/gemma-4-26b-a4b-it`（`enable_thinking: false`）完成楼主自回补全、跟风去重、截图硬信息提取与开机/官方事件抽取，标准草稿存入 `INBOX_KV` 并通过 `/api/inbox?drafts=1` 暴露。
 - **全自动合库与复盘分工**：
-  - **日常自动合库（Public 免费 GitHub Actions，0 AI）**：`.github/workflows/sync-inbox.yml` 每日定时 2 次运行纯 Node 脚本 `scripts/ingest-drafts.mjs`，拉取草稿执行字段回填、同人 24h 去重与全量 `npm run check` 校验后自动提交 `data/cases/`、`data/provisions/` 与 `data/events.json`。
+  - **日常自动合库（Public 免费 GitHub Actions，0 AI）**：`.github/workflows/sync-inbox.yml` 每 4 小时运行一次纯 Node 脚本 `scripts/ingest-drafts.mjs`，拉取草稿执行字段回填、同人 24h 去重与全量 `npm run check` 校验后自动提交 `data/cases/`、`data/provisions/` 与 `data/events.json`（无新草稿时自动跳过）。
   - **周/月复盘（Gemini Agent 定时任务）**：读取离线构建好的 `insights.json`（双口径过审率、月度波段、官方事件与各区开机小结），撰写中英双语复盘提交 `data/reports.json`。
 - **构建与安全边界**：GitHub 仓库作为唯一真源，提交后自动触发 `npm run build` 离线合并分片并部署边缘静态站点（0 Worker 请求消耗）；Worker 全程不持有 `GITHUB_TOKEN`，`POST /api/likes` 启用同源 `Origin` 校验与单 IP 冷却节流。
 

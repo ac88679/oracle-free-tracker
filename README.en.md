@@ -55,7 +55,7 @@ People often call Oracle Cloud Infrastructure (OCI) Always Free signups pure luc
 
 - **Edge Ingestion & Free VLM Extraction (Cloudflare Workers Free + Workers AI)**: A single `*/30m` Cron Trigger runs dual-track Telegram filtering (signups + VM capacity), fetches top-20 thread comments & filtered images via Exa `/contents` after a 2h maturity delay, and uses free `@cf/google/gemma-4-26b-a4b-it` (`enable_thinking: false`, ~9 Neurons/image, ~26 Neurons/thread) to backfill author replies, read console/bank screenshots, deduplicate follow-up tries, and stage clean drafts in `INBOX_KV` (`/api/inbox?drafts=1`).
 - **Automated Repo Merge & Reviews**:
-  - **Daily Sync (Free Public GitHub Actions, 0 LLM)**: `.github/workflows/sync-inbox.yml` runs `scripts/ingest-drafts.mjs` twice daily to backfill existing posts, apply 24h user-day comment deduplication, merge VM launch logs & official events, and push after `npm run check` passes.
+  - **Automated Sync (Free Public GitHub Actions, 0 LLM)**: `.github/workflows/sync-inbox.yml` runs `scripts/ingest-drafts.mjs` every 4 hours to backfill existing posts, apply 24h user-day comment deduplication, merge VM launch logs & official events, and push after `npm run check` passes (no-op when no new drafts arrive).
   - **Weekly / Monthly Reviews (Gemini Agent)**: Reads precomputed `insights.json` (dual pass rates, monthly waves, official events, and VM launch summaries) to publish bilingual reviews into `data/reports.json`.
 - **Zero-DB Build & Security Posture**: GitHub commits trigger `npm run build` to merge shards and deploy static Edge Assets (0 Worker calls). The Worker never stores a `GITHUB_TOKEN`, and `POST /api/likes` enforces same-origin `Origin` checks plus per-IP cooldown throttling.
 

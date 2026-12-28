@@ -31,7 +31,7 @@
           ┌─────────────────────────┴─────────────────────────┐
           ▼                                                   ▼
 ┌───────────────────────────────────────┐   ┌───────────────────────────────────┐
-│ Public 免费 GitHub Actions（每日 2 次）│   │   外部 Gemini 周/月复盘定时任务    │
+│ Public 免费 GitHub Actions（每 4 小时）│   │   外部 Gemini 周/月复盘定时任务    │
 │ .github/workflows/sync-inbox.yml      │   │                                   │
 │  ├─ 拉取 /api/inbox?drafts=1（0 LLM） │   │  ├─ 每周/每月读取 insights.json   │
 │  ├─ scripts/ingest-drafts.mjs         │   │  │  （双口径过审率 + 月度波段 +    │
@@ -59,7 +59,7 @@
 | Cron Triggers | 5 个/账号 | 仅占 **1 个**（`*/30 * * * *` 复用 TG、延迟富化与每日 Exa 事件） |
 | Workers AI | **10,000 Neurons / 天** | `@cf/google/gemma-4-26b-a4b-it`（关思考）：看图 `~8.9 Neurons/张`、抽全楼 `~26 Neurons/帖`，日耗 `< 800 Neurons`（`< 8%`） |
 | Workers KV (`INBOX_KV`) | 读 100,000 / 写 1,000 次/天 | 约 20–40 次写/天（`< 4%`） |
-| GitHub Actions | Public 仓库**无限免费** | 纯 Node 脚本每日运行 2 次（每次 `< 20s`，0 大模型调用） |
+| GitHub Actions | Public 仓库**无限免费** | 纯 Node 脚本每 4 小时运行一次（每次 `< 20s`，无新数据跳过，0 大模型调用） |
 
 ---
 
