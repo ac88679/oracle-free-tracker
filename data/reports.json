@@ -1,19 +1,37 @@
 [
   {
+    "id": "weekly-2026-12-27",
+    "period_type": "weekly",
+    "period_label": "2026-12-21 ~ 12-27",
+    "published_at": "2026-12-27",
+    "month_wave": "normal",
+    "linked_event_ids": [
+      "nttdata-oracle-alloy-west-japan-20261224",
+      "oracle-q2-fy27-earnings-20261214"
+    ],
+    "title_zh": "12 月第 4 周周报：圣诞前后过审率回暖至 50%，直连与冷却继续管用",
+    "title_en": "Dec Week 4 Review: Pass Rate Rebounds to 50% Around Christmas; Direct IP & Cooldown Hold",
+    "summary_zh": "本周社区实测明显增多，带动 12 月整体从前半月的偏紧（13/33，39%）拉回到正常水位（36/72，50%），但仍低于 11 月的高位（16/21，76%）。12 月 24 日 NTT DATA 在西日本启动 Oracle Alloy 后，前后两周通过率从 35%（n=23）升至 59%（n=44），同期 Q2 FY27 财报（12 月 14 日）前后则从 48%（n=21）微升至 54%（n=56），两者样本差异目前均未达到明显确认的程度，但圣诞节前后不少网友反馈一次过审。近 60 天里，不挂代理直连（25/29，86%）仍大幅高于挂代理（2/5，40%），失败后冷却 1 天以上（9/14，64%）也稳稳领先连刷（3/10，30%），首试通过率（12/16，75%）高于重试（27/56，48%）；不过“信用卡优于借记卡”近 60 天出现波动（信用卡 9/10，借记卡 4/4，借记卡样本太少暂下不了结论）。时段方面，上午 08:00–13:59（北京时间）依然偏低（全量 18/51，35%，近 60 天 7/15，47%），晚间 20:00–01:59 最稳（近 60 天 16/25，64%）。近期具体案例里值得注意几点：一是家宽直连+真实账单地址（中行长城、中行 2233、招行全币种、建行运通）依然是主流过审路径，部分用户切换手机端或 Chrome 无痕后顺利下号；二是同日连续重试、二开沿用相同姓名仍会直接触发拦截；三是有多起东京区新号过审后暂开不出免费 1C1G 实例，另有预授权扣款约 7 元或半个月至 1 个月未退的情况，建议先确认银行卡跨境预授权状态并在长期未退时联系发卡行。",
+    "summary_en": "A surge in community reports around Christmas lifted December's overall pass rate from an earlier dip (13/33, 39%) back to a normal level (36/72, 50%), though still below November's high (16/21, 76%). Around NTT DATA's Dec 24 Oracle Alloy expansion in Western Japan, pass rates moved from 35% (n=23) before to 59% (n=44) after; around Oracle's Dec 14 Q2 FY27 earnings, rates shifted from 48% (n=21) to 54% (n=56). Neither jump is conclusive yet, though multiple users reported first-try approvals during Christmas week. Over the last 60 days, direct IPs (25/29, 86%) strongly beat proxies (2/5, 40%), waiting 1+ day after a failure (9/14, 64%) outperformed rapid retries (3/10, 30%), and first attempts (12/16, 75%) beat retries (27/56, 48%). The credit-over-debit rule shifted in the 60-day window (9/10 credit vs. 4/4 debit, too few debit cases to conclude). Morning BJT hours (08:00–13:59) remained the weakest slot (18/51, 35% all-time; 7/15, 47% last 60 days), while 20:00–01:59 stayed strongest (16/25, 64% last 60 days). Notable case tips this week: clean residential IPs with real billing addresses (BOC Great Wall, BOC 2233, CMB All-Currency, CCB Amex) led approvals, and switching devices or using Chrome Incognito helped some repeat attempts; rapid same-day retries and reusing the same name for a second account triggered immediate blocks; several newly approved Tokyo accounts could not yet launch free 1C1G instances, and a few failed signups saw preauth holds linger for weeks (contact the issuing bank if unresolved).",
+    "outlook_zh": "下周跨年进入 2027 年 1 月，重点关注 3 件事：1）圣诞这波回暖在元旦后能否站稳 50% 以上；2）借记卡样本（尤其是中行 2233 卡 9/16，56%）增加后，“信用卡优于借记卡”是否重新拉开差距；3）东京区新号开不出 1C1G 实例以及预授权长期未退的反馈是否继续增加。避坑上仍建议避开香港汇丰蓝狮子卡（0/4）和上午 08:00–13:59 时段。",
+    "outlook_en": "Heading into January 2027, watch three things: (1) whether the holiday rebound holds above 50% after New Year's; (2) whether credit cards pull ahead of debit cards again once more debit reports arrive (BOC 2233 sits at 9/16, 56%); and (3) whether Tokyo 1C1G capacity shortages or delayed preauth refunds become more frequent. Still avoid HSBC HK Blue Lion debit cards (0/4) and the BJT 08:00–13:59 window."
+  },
+  {
     "id": "monthly-2026-12",
     "period_type": "monthly",
     "period_label": "2026-12",
-    "published_at": "2026-12-24",
-    "month_wave": "tighter",
+    "published_at": "2026-12-27",
+    "month_wave": "normal",
     "linked_event_ids": [
+      "nttdata-oracle-alloy-west-japan-20261224",
       "oracle-q2-fy27-earnings-20261214",
       "oracle-a1-free-quota-clarification-20261203"
     ],
-    "title_zh": "2026 年 12 月过审回落：11 月放宽后收紧至 39%，冷却与直连依然有效",
-    "title_en": "Dec 2026 Review: Pass Rate Tightens to 39% After Nov Peak; Cooldown & Direct IP Still Hold",
-    "summary_zh": "12 月共收录社区实测 33 条（13 过 / 20 拒，通过率 39%），较 11 月的高位（76%，16/21）明显回落，也低于全年均值（50%）。12 月 14 日 Oracle 发布 Q2 FY27 财报（OCI 营收增 146%）前后两周未出现放水，通过率反而从 48% 小幅滑落至 41%。不过核心条件在近 60 天依然稳定：冷却 1 天以上重试过审率 80%（连刷仅 33%），不挂代理直连 81%（挂代理 33%），晚间 20:00–01:59 通过率高于上午 08:00–13:59。",
-    "summary_en": "December logged 33 community signup reports (13 approved / 20 rejected, 39%), pulling back sharply from November's 76% wave (16/21) and sitting below the 50% yearly baseline. No signup easing followed Oracle's Dec 14 Q2 FY27 earnings release (48% before vs. 41% after). Core patterns held steady over the last 60 days: waiting 1+ day after a failure passed at 80% vs. 33% for rapid retries, direct IPs passed at 81% vs. 33% on proxies, and evening BJT hours outperformed the 08:00–13:59 slot.",
-    "outlook_zh": "下阶段重点看 1 月初是否回暖、中行 2233 卡过审率变化，以及上午 08–13 点偏低的现象在新样本里是否延续；香港汇丰蓝狮子卡因大陆地址 AVS 校验问题仍保持 0/4 过审，建议避开。",
-    "outlook_en": "Watch whether January rebounds, how BOC 2233 Mastercard debit fares, and if the BJT 08:00–13:59 dip persists; HSBC HK debit cards remain 0/4 due to billing AVS mismatches."
+    "title_zh": "2026 年 12 月复盘：先紧后松收于 50%，直连与冷却依然是最稳条件",
+    "title_en": "Dec 2026 Review: Tight Start Gives Way to 50% Rebound; Direct IP & Cooldown Still Lead",
+    "summary_zh": "截至 12 月 27 日，本月共收录社区实测 72 条（36 过 / 36 拒，通过率 50%），较 11 月的高位（16/21，76%）有所回落，整体回到全年正常水位。本月走势明显“先紧后松”：12 月 3 日社区跟进 Ampere A1 免费额度（2C12G）澄清后，前后两周通过率一度从 69%（n=16）跌至 40%（n=15）；12 月 14 日 Q2 FY27 财报前后平稳微升（48% → 54%）；到 12 月 24 日 NTT DATA 在西日本启动 Oracle Alloy 及圣诞前后，通过率回升至 59%（n=44）。从近 60 天和全量对照看，核心做法依然有效：不挂代理直连+实体信用卡是最稳组合（35/37，95%），招行（24/33，73%）与中行（14/17，82%）干净条件下表现靠前，招行全币种（9/12，75%）和长城卡（4/5，80%）通过率较高；而连续重试、挂代理和香港汇丰蓝狮子卡（0/4）依然是主要踩坑点。",
+    "summary_en": "As of Dec 27, December recorded 72 community signup reports (36 approved / 36 rejected, 50%), cooling from November's peak (16/21, 76%) back to a normal baseline. The month swung from tight to looser: after the Dec 3 Ampere A1 (2C12G) free-quota clarification thread, pass rates dipped from 69% (n=16) to 40% (n=15); around Dec 14 Q2 FY27 earnings they stayed steady (48% to 54%); and around Dec 24 (NTT DATA Oracle Alloy expansion in Western Japan and Christmas), pass rates bounced back to 59% (n=44). Direct IP plus a credit card remained the top setup (35/37, 95%). Under clean conditions, CMB (24/33, 73%) and BOC (14/17, 82%) led banks, with CMB All-Currency (9/12, 75%) and BOC Great Wall (4/5, 80%) performing best; rapid retries, proxies, and HSBC HK Blue Lion debit cards (0/4) remained the main pitfalls.",
+    "outlook_zh": "1 月重点观察新年后样本能否延续 12 月下旬的回暖、中行 2233 等借记卡样本扩充后的表现，以及上午 08:00–13:59 偏低时段（全量 18/51，35%，近 60 天 7/15，47%）是否继续存在。",
+    "outlook_en": "In January, watch whether the late-December rebound carries into the new year, how debit cards such as BOC 2233 hold up as samples grow, and whether the BJT 08:00–13:59 dip (18/51, 35% all-time; 7/15, 47% last 60 days) persists."
   }
 ]
