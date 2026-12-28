@@ -1539,6 +1539,25 @@ function renderBoot() {
   });
 }
 
+function splitReportParagraphs(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return [];
+  if (raw.includes('\n')) {
+    return raw.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  }
+  const hasZhPunct = /[。！？]/.test(raw);
+  const sentences =
+    (hasZhPunct
+      ? raw.match(/[^。！？]+[。！？]+|[^。！？]+$/g)
+      : raw.match(/[^.!?]+[.!?]+(?=\s|$)|.+$/g)) || [raw];
+  if (sentences.length <= 2) return [raw];
+  const out = [];
+  for (let i = 0; i < sentences.length; i += 2) {
+    out.push(sentences.slice(i, i + 2).join('').trim());
+  }
+  return out;
+}
+
 function renderReports() {
   const months = state.insights?.module1_radar?.monthly_trend || [];
   const events = state.insights?.module1_radar?.event_studies || [];
@@ -1571,7 +1590,9 @@ function renderReports() {
       ? state.reports
           .map((r) => {
             const typeLbl = r.period_type === 'monthly' ? t('reportTypeMonthly') : t('reportTypeWeekly');
+            const summaryTxt = state.lang === 'zh' ? r.summary_zh : r.summary_en;
             const outlookTxt = state.lang === 'zh' ? r.outlook_zh : r.outlook_en;
+            const paras = splitReportParagraphs(summaryTxt);
             return `<article class="v2-report-card">
               <div class="v2-case-tags">
                 <span class="v2-badge">${esc(typeLbl)}</span>
@@ -1579,8 +1600,19 @@ function renderReports() {
                 <span class="v2-bar-sub">${esc(r.period_label)}</span>
               </div>
               <h3>${esc(state.lang === 'zh' ? r.title_zh || r.period_label : r.title_en || r.period_label)}</h3>
-              <p>${esc(state.lang === 'zh' ? r.summary_zh : r.summary_en)}</p>
-              ${outlookTxt ? `<div class="v2-report-outlook"><strong>${esc(t('reportOutlookLabel'))}</strong>${esc(outlookTxt)}</div>` : ''}
+              <div class="v2-report-body ${outlookTxt ? '' : 'is-single'}">
+                <div class="v2-report-prose">
+                  ${paras.map((p) => `<p>${esc(p)}</p>`).join('')}
+                </div>
+                ${
+                  outlookTxt
+                    ? `<aside class="v2-report-outlook">
+                        <div class="v2-report-outlook-head">${esc(t('reportOutlookLabel'))}</div>
+                        <div>${esc(outlookTxt)}</div>
+                      </aside>`
+                    : ''
+                }
+              </div>
             </article>`;
           })
           .join('')
