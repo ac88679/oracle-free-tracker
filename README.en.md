@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Cloudflare_Workers-Free_Tier-f38020?style=flat-square&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers Free" />
   <img src="https://img.shields.io/badge/runtime_deps-0-15803d?style=flat-square" alt="Zero Runtime Dependencies" />
   <img src="https://img.shields.io/badge/i18n-ZH_%2F_EN-52525b?style=flat-square" alt="Bilingual ZH / EN" />
-  <img src="https://img.shields.io/badge/data-370%2B_cases_%2B_VM_logs-0d0d0d?style=flat-square" alt="Verified Cases" />
+  <img src="https://img.shields.io/badge/data-420%2B_cases_%2B_125%2B_VM_logs-0d0d0d?style=flat-square" alt="Verified Cases" />
 </p>
 
 </div>
@@ -38,11 +38,11 @@ People often call Oracle Cloud Infrastructure (OCI) Always Free signups pure luc
 
 ## Highlights
 
-- **🎯 First-Screen Recommendation Bento**: Automatically surfaces the top-performing card/network setup, top banks, UTC+8 time-of-day sparkline, and retry pacing, with a sliding segmented pill switching between **Top Setup** and **Watch Out** — click any chip to jump straight to filtered source posts.
-- **🔬 Live Pattern Checks + Collapsed Myths**: Tracks 5 high-signal rules (`cooldown`, `direct IP`, `geo match`, `credit vs. debit`, `attempt count`) and 4-slot live-post timing across all-time and last-60d windows; collapses 6 debunked claims behind a single-line accordion.
-- **📈 Monthly Waves × Official Oracle Events**: Links monthly pass rates to Oracle quarterly earnings and Always Free quota changes with interactive ±14-day before/after comparisons.
-- **🗂️ Monthly Shards & Zero Runtime Dependencies**: Cases are stored in clean monthly shards (`data/cases/YYYY-MM.json`), auto-merged and deduplicated at build time into static JSON + precomputed `insights.json`.
-- **⚡ Cloudflare Workers Free Friendly**: Static files serve directly from edge Assets (0 Worker invocations), a single `*/30` Cron Trigger handles both Telegram channel scanning and daily official event lookups, and KV writes stay under 3% of the free daily cap.
+- **🎯 First-Screen Recommendation Bento**: Automatically surfaces the top-performing card/network setup, top banks, UTC+8 time-of-day sparkline, and retry pacing, with a sliding segmented pill switching between **Top Setup** and **Watch Out** — plus 6 statistically flat myths tucked behind a single-line accordion.
+- **💬 Reply Bias Correction + Free Screenshot VLM**: After a 2-hour delay, the Worker fetches top-20 thread comments and filtered images via Exa `/contents` and runs free Cloudflare Workers AI (`gemma-4-26b-a4b-it`, non-thinking mode) to backfill OP replies, read console/bank screenshots, and compute realistic dual pass rates with 24h user-day deduplication.
+- **🖥️ Post-Signup VM Launch View (`Instances`)**: Tracks 125+ real ARM (`A1.Flex`) and AMD (`E2.1.Micro`) provisioning reports with a Free vs. PAYG comparison bar, 2-column active region cards, and clickable low-sample region chips linked directly from Overview.
+- **📈 Monthly Waves × Official Oracle Events**: Links monthly pass rates to Oracle earnings and Always Free policy changes, paired with balanced two-column bilingual reviews.
+- **⚡ 100% Free-Tier Automation**: Single `*/30` Cloudflare Workers Free Cron + KV + 10k free daily Workers AI Neurons handle ingestion & enrichment; free Public GitHub Actions (`sync-inbox.yml`) syncs verified drafts every 4 hours with zero LLM usage; external Gemini runs only weekly/monthly for editorial reviews.
 - **🌓 Studio Monochrome UI**: Built with [`transitions.dev`](https://github.com/Jakubantalik/transitions.dev) free CSS motion tokens, auto `ZH / EN` switching, Light/Dark themes, and a floating monochrome turtle-shell slap upvote widget backed by KV.
 
 ---
@@ -50,10 +50,10 @@ People often call Oracle Cloud Infrastructure (OCI) Always Free signups pure luc
 ## Architecture
 
 <p align="center">
-  <img src="./docs/architecture-en.jpg" alt="NoABC Architecture Diagram (Cloudflare Workers Free + Gemini Agent Scheduled Tasks)" width="100%" />
+  <img src="./docs/architecture-en.jpg" alt="NoABC V2.3 Architecture Diagram (Cloudflare Workers Free + Workers AI + GitHub Actions)" width="100%" />
 </p>
 
-- **Edge Ingestion & Free VLM Extraction (Cloudflare Workers Free + Workers AI)**: A single `*/30m` Cron Trigger runs dual-track Telegram filtering (signups + VM capacity), fetches top-20 thread comments & filtered images via Exa `/contents` after a 2h maturity delay, and uses free `@cf/google/gemma-4-26b-a4b-it` (`enable_thinking: false`, ~9 Neurons/image, ~26 Neurons/thread) to backfill author replies, read console/bank screenshots, deduplicate follow-up tries, and stage clean drafts in `INBOX_KV` (`/api/inbox?drafts=1`).
+- **Edge Ingestion & Free VLM Extraction (Cloudflare Workers Free + Workers AI)**: A single `*/30m` Cron Trigger runs dual-track Telegram filtering (signups + VM capacity, excluding account-trading & ban/ops noise) plus daily 06:00 UTC Exa lookups across V2EX, NodeLoc, Reddit `r/oraclecloud`, LowEndTalk, and Oracle official news. After a 2h maturity delay, Exa `/contents` + free `@cf/google/gemma-4-26b-a4b-it` (`enable_thinking: false`, ~9 Neurons/image, ~26 Neurons/thread) backfill author replies, read screenshots, deduplicate follow-up tries, and stage drafts in `INBOX_KV` (`/api/inbox?drafts=1`).
 - **Automated Repo Merge & Reviews**:
   - **Automated Sync (Free Public GitHub Actions, 0 LLM)**: `.github/workflows/sync-inbox.yml` runs `scripts/ingest-drafts.mjs` every 4 hours to backfill existing posts, apply 24h user-day comment deduplication, merge VM launch logs & official events, and push after `npm run check` passes (no-op when no new drafts arrive).
   - **Weekly / Monthly Reviews (Gemini Agent)**: Reads precomputed `insights.json` (dual pass rates, monthly waves, official events, and VM launch summaries) to publish bilingual reviews into `data/reports.json`.
@@ -72,6 +72,7 @@ Derived from verifiable first-hand reports plus 18 within-user before/after pair
 | **Geo Match** | ✅ Strong signal | Matching IP, billing address & issuer country (~81%) beats mismatched profiles (~45%) |
 | **Time of Day (UTC+8)** | 🔍 Watching | Live posts during `08:00–13:59` trail (~35%) vs. `14:00–01:59` (~60%) |
 | **High-Fail Cards** | ⚠️ Watch out | HSBC HK debit cards with Mainland CN addresses consistently fail card AVS verification |
+| **Post-Signup VM Launches** | 🖥️ Sharp gap | Across 125+ capacity logs, Free Tier launches succeed ~21% vs. ~72% on PAYG (stays $0 within Always Free limits); Tokyo, Osaka & San Jose are mostly out of Free capacity |
 | **No Clear Difference** | 🧊 Debunked | Specific minutes (`p=0.30`), month-start/end (`p=0.93`), mobile vs. broadband (`p=0.92`), card network (`p=0.86`), mandatory incognito (`p=0.18`) |
 
 ---
@@ -107,7 +108,7 @@ npm run dev
 3. Connect your forked repo in **Cloudflare Dashboard → Workers & Pages → Create**:
    - **Build command**: `npm run build`
    - **Deploy command**: `npx wrangler deploy`
-4. *(Optional)* Add an encrypted Worker Secret named `EXA_API_KEY` to enable the daily 06:00 UTC official Oracle event fetcher.
+4. *(Recommended)* Add an encrypted Worker Secret named `EXA_API_KEY` to enable delayed thread/screenshot enrichment (paired with the built-in free `[ai] binding = "AI"` in `wrangler.toml`) plus the daily 06:00 UTC cross-community and official Oracle event fetcher.
 
 ---
 
@@ -127,6 +128,6 @@ npm run dev
 ## Documentation & License
 
 - Schema & statistical definitions: [`docs/DATA_SCHEMA.md`](./docs/DATA_SCHEMA.md)
-- Architecture & V2.2 design notes: [`docs/DESIGN_V2.md`](./docs/DESIGN_V2.md)
+- Architecture & V2.3 design notes: [`docs/DESIGN_V2.md`](./docs/DESIGN_V2.md)
 - Motion & UI credits: Free CSS transition tokens and patterns from [`Jakubantalik/transitions.dev`](https://github.com/Jakubantalik/transitions.dev)
 - License: Released under the [**MIT License**](./LICENSE). All records link back to public community posts and are provided for informational reference only.
