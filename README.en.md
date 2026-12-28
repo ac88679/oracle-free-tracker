@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Cloudflare_Workers-Free_Tier-f38020?style=flat-square&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers Free" />
   <img src="https://img.shields.io/badge/runtime_deps-0-15803d?style=flat-square" alt="Zero Runtime Dependencies" />
   <img src="https://img.shields.io/badge/i18n-ZH_%2F_EN-52525b?style=flat-square" alt="Bilingual ZH / EN" />
-  <img src="https://img.shields.io/badge/data-290%2B_verified_cases-0d0d0d?style=flat-square" alt="Verified Cases" />
+  <img src="https://img.shields.io/badge/data-370%2B_cases_%2B_VM_logs-0d0d0d?style=flat-square" alt="Verified Cases" />
 </p>
 
 </div>
@@ -29,9 +29,10 @@
 
 People often call Oracle Cloud Infrastructure (OCI) Always Free signups pure luck. **NoABC** aggregates verifiable first-hand approval and `ABC` rejection reports across NodeSeek, Linux.do, V2EX, NodeLoc, LowEndTalk, and Oracle Cloud Customer Connect into a zero-database analytics dashboard running entirely on **Cloudflare Workers Free**:
 
-- **Live Risk Pulse**: Recent pass rates, CUSUM looseness/tightness signal, and monthly signup waves
-- **Actionable Picks**: Auto-ranked highest-sample & highest-pass combinations, top card issuers, best hours, and retry cooldowns
-- **Fact vs. Folklore**: Continuously compares all-time vs. rolling 60-day reports to see which rules still hold, while collapsing statistically flat myths out of the way
+- **Live Risk Pulse**: Dual-view pass rates (combining main posts and deduplicated comment follow-up tries), CUSUM signal, and monthly signup waves
+- **Actionable Picks**: Auto-ranked combos, top banks, best hours, and retry cooldowns — enriched by author follow-up replies and free screenshot VLM extraction
+- **Post-Signup VM Launches**: Tracks real community reports on launching Always Free ARM (`A1.Flex`) and AMD (`E2.1.Micro`) instances by region and Free vs. PAYG tier
+- **Fact vs. Folklore**: Continuously compares all-time vs. rolling 60-day reports while collapsing statistically flat myths out of the way
 
 ---
 
@@ -52,11 +53,11 @@ People often call Oracle Cloud Infrastructure (OCI) Always Free signups pure luc
   <img src="./docs/architecture-en.jpg" alt="NoABC Architecture Diagram (Cloudflare Workers Free + Gemini Agent Scheduled Tasks)" width="100%" />
 </p>
 
-- **Edge Ingestion (Cloudflare Workers Free)**: A single `*/30m` Cron Trigger filters Telegram channels and runs a daily Exa lookup for official Oracle news, staging candidates in `INBOX_KV` and exposing them via read-only `/api/inbox` and `/api/cases?ids=1`.
-- **AI Orchestration (Gemini Agent Scheduled Tasks)**:
-  - **Daily Sync (3x/day)**: Pulls `/api/inbox` plus targeted forum searches, deduplicates, splits multi-round attempts, extracts V2.2 fields, and commits to monthly shards (`data/cases/YYYY-MM.json`) and `data/events.json`.
-  - **Weekly / Monthly Review**: Reads precomputed `insights.json` and official events to publish bilingual reviews into `data/reports.json`.
-- **Zero-DB Build & Security Posture**: GitHub commits trigger `npm run build` to merge shards and deploy static Edge Assets (0 Worker calls). The Worker never stores a `GITHUB_TOKEN`, and `POST /api/likes` enforces same-origin `Origin` checks plus per-IP cooldown throttling to protect Free KV write limits.
+- **Edge Ingestion & Free VLM Extraction (Cloudflare Workers Free + Workers AI)**: A single `*/30m` Cron Trigger runs dual-track Telegram filtering (signups + VM capacity), fetches top-20 thread comments & filtered images via Exa `/contents` after a 2h maturity delay, and uses free `@cf/google/gemma-4-26b-a4b-it` (`enable_thinking: false`, ~9 Neurons/image, ~26 Neurons/thread) to backfill author replies, read console/bank screenshots, deduplicate follow-up tries, and stage clean drafts in `INBOX_KV` (`/api/inbox?drafts=1`).
+- **Automated Repo Merge & Reviews**:
+  - **Daily Sync (Free Public GitHub Actions, 0 LLM)**: `.github/workflows/sync-inbox.yml` runs `scripts/ingest-drafts.mjs` twice daily to backfill existing posts, apply 24h user-day comment deduplication, merge VM launch logs & official events, and push after `npm run check` passes.
+  - **Weekly / Monthly Reviews (Gemini Agent)**: Reads precomputed `insights.json` (dual pass rates, monthly waves, official events, and VM launch summaries) to publish bilingual reviews into `data/reports.json`.
+- **Zero-DB Build & Security Posture**: GitHub commits trigger `npm run build` to merge shards and deploy static Edge Assets (0 Worker calls). The Worker never stores a `GITHUB_TOKEN`, and `POST /api/likes` enforces same-origin `Origin` checks plus per-IP cooldown throttling.
 
 ---
 
@@ -116,8 +117,9 @@ npm run dev
 | --- | --- | --- |
 | `/api/health` | `GET` | Service version, KV binding, and secret configuration status |
 | `/api/cases` | `GET` | Full merged & deduplicated case list served from built Assets |
-| `/api/cases?ids=1&days=60` | `GET` | Compact dedup index (`id`, `source_url`, `posted_at`) for the last N days |
-| `/api/inbox?since=<ISO>&pending=1` | `GET` | Read-only 7d Telegram candidates & 14d events dynamically tagged with `ingested` (`pending=1` filters to uningested items only) |
+| `/api/cases?ids=1&days=60` | `GET` | Compact dedup index (`id`, `source_url`, `posted_at`, `sample_tier`, `completeness`) |
+| `/api/provisions` | `GET` | Post-signup VM launch & capacity reports (`?ids=1&days=N` supported) |
+| `/api/inbox?pending=1&drafts=1` | `GET` | Read-only candidates, events, and Gemma 4 structured drafts tagged with `ingested` |
 | `/api/likes` | `GET / POST` | Read or increment the turtle-shell slap counter (`POST` requires same-origin + cooldown) |
 
 ---

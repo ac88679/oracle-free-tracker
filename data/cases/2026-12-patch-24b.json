@@ -9,7 +9,7 @@
     "home_region": "unknown",
     "proxy_used": null,
     "proxy_region": "unknown",
-    "ip_type": "unknown",
+    "ip_type": "mobile",
     "card_type": "unknown",
     "card_brand": "unknown",
     "card_region": "unknown",
@@ -26,8 +26,12 @@
     "preauth_status": "unknown",
     "failure_stage": "none",
     "attempt_bucket": "multiple_unspecified",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "none_rapid",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:pigif",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   },
   {
     "id": "linuxdo-3424803-1",
@@ -56,8 +60,12 @@
     "preauth_status": "no_charge_abc",
     "failure_stage": "card_verify",
     "attempt_bucket": "first",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "none_rapid",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:hiseven",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   },
   {
     "id": "linuxdo-3424483-1",
@@ -70,7 +78,7 @@
     "proxy_used": false,
     "proxy_region": "unknown",
     "ip_type": "mobile",
-    "card_type": "unknown",
+    "card_type": "debit",
     "card_brand": "unknown",
     "card_region": "CN",
     "preauth_note": "未提",
@@ -85,9 +93,13 @@
     "email_type": "163",
     "preauth_status": "unknown",
     "failure_stage": "none",
-    "attempt_bucket": "unknown",
+    "attempt_bucket": "multiple_unspecified",
     "cooldown_mentioned": "unknown",
-    "is_realtime_post": false
+    "is_realtime_post": false,
+    "author_key": "linuxdo:user510",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   },
   {
     "id": "linuxdo-3423906-1#1",

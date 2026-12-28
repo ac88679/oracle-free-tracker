@@ -1,0 +1,43 @@
+name: Sync Enriched Inbox Drafts
+
+on:
+  schedule:
+    # Twice daily at 08:15 & 20:15 BJT (00:15 & 12:15 UTC) — 100% free on public repos, zero LLM tokens
+    - cron: '15 0,12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-inbox-drafts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ingest & validate enriched drafts from Cloudflare Worker
+        run: |
+          node scripts/ingest-drafts.mjs
+          npm run check
+
+      - name: Commit & push if new data arrived
+        run: |
+          if [ -n "$(git status --porcelain -- data/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/
+            git commit -m "data(auto): sync enriched cases, comments, and VM launch records"
+            git push
+          else
+            echo "No new drafts to merge."
+          fi

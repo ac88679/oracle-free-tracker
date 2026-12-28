@@ -10,7 +10,7 @@
     "proxy_used": null,
     "proxy_region": "unknown",
     "ip_type": "unknown",
-    "card_type": "unknown",
+    "card_type": "credit",
     "card_brand": "unknown",
     "card_region": "CN",
     "preauth_note": "未提",
@@ -21,13 +21,14 @@
     "raw_summary": "Linux.do 用户 awake (@awake_25) 于 2026-12-26 深夜反馈使用交通银行太平洋双币卡和无痕模式成功注册日本区。",
     "geo_match": "unknown",
     "card_issuer": "bocom",
-    "card_product": "unknown",
+    "card_product": "太平洋双币卡",
     "email_type": "unknown",
     "preauth_status": "unknown",
     "failure_stage": "none",
     "attempt_bucket": "unknown",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "none_rapid",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:awake_25"
   },
   {
     "id": "linuxdo-3436173-1#1",
@@ -100,7 +101,7 @@
     "proxy_used": null,
     "proxy_region": "unknown",
     "ip_type": "unknown",
-    "card_type": "unknown",
+    "card_type": "credit",
     "card_brand": "Mastercard",
     "card_region": "CN",
     "preauth_note": "未提",
@@ -117,7 +118,11 @@
     "failure_stage": "none",
     "attempt_bucket": "multiple_unspecified",
     "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "linuxdo:realhimerope",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   },
   {
     "id": "linuxdo-3434991-1",
@@ -156,7 +161,7 @@
     "posted_at": "2026-12-26T12:32:40+00:00",
     "collected_at": "2026-12-26T22:22:00Z",
     "outcome": "approved",
-    "home_region": "unknown",
+    "home_region": "Tokyo",
     "proxy_used": null,
     "proxy_region": "unknown",
     "ip_type": "unknown",
@@ -176,8 +181,9 @@
     "preauth_status": "unknown",
     "failure_stage": "none",
     "attempt_bucket": "unknown",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "none_rapid",
+    "is_realtime_post": true,
+    "author_key": "nodeseek:raynick"
   },
   {
     "id": "linuxdo-3434812-1",
@@ -189,10 +195,10 @@
     "home_region": "unknown",
     "proxy_used": null,
     "proxy_region": "unknown",
-    "ip_type": "unknown",
-    "card_type": "unknown",
-    "card_brand": "unknown",
-    "card_region": "unknown",
+    "ip_type": "mobile",
+    "card_type": "debit",
+    "card_brand": "Mastercard",
+    "card_region": "CN",
     "preauth_note": "未提",
     "info_fill_notes": "电脑端多次失败后改用手机端注册成功（含截图）",
     "error_code": "无",
@@ -200,14 +206,18 @@
     "key_tips": "电脑端多次失败后切换手机端成功下号",
     "raw_summary": "Linux.do 用户 @TMDW 于 2026-12-26 反馈电脑上怎么搞都不行，改用手机端成功注册甲骨云。",
     "geo_match": "unknown",
-    "card_issuer": "unknown",
+    "card_issuer": "cmb",
     "card_product": "unknown",
-    "email_type": "unknown",
+    "email_type": "qq",
     "preauth_status": "unknown",
     "failure_stage": "none",
     "attempt_bucket": "multiple_unspecified",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "none_rapid",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:tmdw",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   },
   {
     "id": "linuxdo-3434715-1",
@@ -220,7 +230,7 @@
     "proxy_used": null,
     "proxy_region": "unknown",
     "ip_type": "unknown",
-    "card_type": "unknown",
+    "card_type": "credit",
     "card_brand": "Visa",
     "card_region": "CN",
     "preauth_note": "未提",
@@ -237,7 +247,8 @@
     "failure_stage": "final_abc",
     "attempt_bucket": "first",
     "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "linuxdo:leo0806"
   },
   {
     "id": "linuxdo-3434440-1#1",
@@ -327,6 +338,7 @@
     "failure_stage": "final_abc",
     "attempt_bucket": "2_to_3",
     "cooldown_mentioned": "none_rapid",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "nodeseek:kimiko-"
   }
 ]

@@ -27,7 +27,8 @@
     "failure_stage": "final_abc",
     "attempt_bucket": "multiple_unspecified",
     "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "linuxdo:anmaiuuoa"
   },
   {
     "id": "linuxdo-3426804-1",
@@ -35,14 +36,14 @@
     "source_url": "https://linux.do/t/topic/3426804/1",
     "posted_at": "2026-12-25T03:03:46+00:00",
     "collected_at": "2026-12-25T04:40:00Z",
-    "outcome": "approved",
-    "home_region": "unknown",
+    "outcome": "upgraded_payg",
+    "home_region": "Singapore",
     "proxy_used": null,
     "proxy_region": "unknown",
-    "ip_type": "unknown",
-    "card_type": "unknown",
+    "ip_type": "direct",
+    "card_type": "credit",
     "card_brand": "unknown",
-    "card_region": "unknown",
+    "card_region": "CN",
     "preauth_note": "未提",
     "info_fill_notes": "未提（含截图）",
     "error_code": "无",
@@ -52,12 +53,17 @@
     "geo_match": "unknown",
     "card_issuer": "unknown",
     "card_product": "unknown",
-    "email_type": "unknown",
-    "preauth_status": "unknown",
+    "email_type": "gmail",
+    "preauth_status": "passed_refunded",
     "failure_stage": "none",
     "attempt_bucket": "first",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "none_rapid",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:elevenitsme",
+    "enrichment_sources": [
+      "op_reply",
+      "vlm_image"
+    ]
   },
   {
     "id": "nodeseek-1154805-1",
@@ -66,13 +72,13 @@
     "posted_at": "2026-12-25T02:27:59+00:00",
     "collected_at": "2026-12-25T04:40:00Z",
     "outcome": "approved",
-    "home_region": "unknown",
+    "home_region": "Osaka",
     "proxy_used": null,
     "proxy_region": "unknown",
     "ip_type": "unknown",
-    "card_type": "unknown",
-    "card_brand": "unknown",
-    "card_region": "unknown",
+    "card_type": "credit",
+    "card_brand": "Visa",
+    "card_region": "CN",
     "preauth_note": "未提",
     "info_fill_notes": "未提（原帖仅标题索引可见）",
     "error_code": "无",
@@ -80,13 +86,14 @@
     "key_tips": "持续尝试约两年后最终过审下号",
     "raw_summary": "NodeSeek 用户 TONYUNTURN 于 2026-12-25 发帖表示尝试两年后终于成功注册甲骨文。",
     "geo_match": "unknown",
-    "card_issuer": "unknown",
+    "card_issuer": "cmb",
     "card_product": "unknown",
     "email_type": "unknown",
     "preauth_status": "unknown",
     "failure_stage": "none",
     "attempt_bucket": "multiple_unspecified",
     "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "nodeseek:tonyunturn"
   }
 ]

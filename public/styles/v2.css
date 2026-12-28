@@ -418,14 +418,32 @@
   box-shadow: var(--card-shadow);
   margin-bottom: 14px;
 }
-.v2-report-card h3 {
-  margin: 6px 0 8px;
-  font-size: 16px;
+.v2-report-card:last-child {
+  margin-bottom: 0;
 }
-.v2-report-card p {
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 1.65;
+.v2-report-card h3 {
+  margin: 8px 0 12px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.v2-report-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+  gap: 16px 24px;
+  align-items: start;
+}
+.v2-report-body.is-single {
+  grid-template-columns: 1fr;
+}
+.v2-report-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v2-report-prose p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.72;
   color: var(--text-muted);
 }
 
@@ -1058,6 +1076,7 @@
   background: var(--ink-primary);
 }
 .v2-cmp-fill.good { background: var(--good); }
+.v2-cmp-fill.warn { background: var(--warn); }
 .v2-cmp-fill.bad { background: var(--bad); }
 
 /* ============================================================
@@ -1279,6 +1298,340 @@
   white-space: nowrap;
 }
 
+/* Compact Hero Override */
+.hero-section.hero-compact {
+  padding: 2px 0 20px;
+  margin-bottom: 18px;
+}
+.hero-section.hero-compact .hero-desc {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+/* Overview-only 3-column summary strip */
+.v2-kpi-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+.v2-kpi-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 18px;
+  border-right: 1px solid var(--card-border);
+  transition: background-color 140ms ease;
+}
+.v2-kpi-cell:last-child {
+  border-right: none;
+}
+.v2-kpi-cell.is-clickable {
+  cursor: pointer;
+}
+.v2-kpi-cell.is-clickable:hover {
+  background: var(--stage-bg);
+}
+.v2-kpi-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.v2-kpi-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.v2-kpi-val.is-surge { color: var(--good); }
+.v2-kpi-val.is-tight { color: var(--bad); }
+.v2-kpi-val .radar-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+}
+.v2-kpi-val.is-surge .radar-dot {
+  background: var(--good);
+  box-shadow: 0 0 0 4px var(--good-bg);
+}
+.v2-kpi-val.is-tight .radar-dot {
+  background: var(--bad);
+  box-shadow: 0 0 0 4px var(--bad-bg);
+}
+.v2-kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Subtle 1-line notice only shown if a rule recently shifted */
+.v2-shift-note {
+  margin: -4px 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Compact Boot Tab ("各区开机"): Slim Tier Bar + 2x2 Active Region Cards + Low-N Strip */
+.v2-tier-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 13px 16px;
+  margin-top: 12px;
+  border-radius: var(--radius-md);
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+}
+.v2-tier-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(170px, 240px));
+  gap: 10px 24px;
+  flex: 1 1 380px;
+}
+.v2-tier-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 340px;
+}
+
+.v2-region-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 12px;
+}
+.v2-region-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border-strong);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+}
+.v2-region-card:hover {
+  border-color: var(--ink-primary);
+  background: var(--stage-bg);
+}
+.v2-region-card.is-selected {
+  border-color: var(--ink-primary);
+  background: var(--stage-bg);
+  box-shadow: inset 0 0 0 1px var(--ink-primary);
+}
+.v2-region-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v2-region-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.015em;
+}
+.v2-region-card-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.v2-region-tier-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.v2-region-tier-lbl {
+  width: 44px;
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.v2-region-spec-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-cold-regions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+}
+.v2-cold-lbl {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+.v2-pick-chip.is-active {
+  background: var(--ink-primary);
+  color: var(--ink-on-primary);
+  border-color: var(--ink-primary);
+}
+.v2-pick-chip.is-active .chip-pct {
+  color: var(--ink-on-primary);
+  opacity: 0.78;
+}
+
+/* Right-hand outlook sidebar inside report card */
+.v2-report-outlook {
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-border);
+  font-size: 13px;
+  line-height: 1.68;
+  color: var(--text);
+}
+.v2-report-outlook-head {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+/* Collapsible secondary filters row in Cases tab */
+.v2-filter-more {
+  padding-top: 10px;
+  border-top: 1px solid var(--card-border);
+}
+.v2-more-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-primary);
+  color: var(--ink-on-primary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.v2-toggle-pill.is-active .v2-more-badge {
+  background: var(--ink-on-primary);
+  color: var(--ink-primary);
+}
+
+/* Legend inline note for monthly wave */
+.v2-inline-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   V2.3 Region VM Launch View ("各区开机") & Region Link Pills
+   ============================================================ */
+.v2-prov-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 14px;
+}
+
+.v2-region-link-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+}
+.v2-region-link-btn .v2-badge {
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 140ms ease;
+}
+.v2-region-link-btn:hover .v2-badge {
+  border-color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+
+.v2-prov-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 8px;
+}
+.v2-prov-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.v2-prov-table th {
+  padding: 9px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--card-border-strong);
+  white-space: nowrap;
+}
+.v2-prov-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--card-border);
+  vertical-align: middle;
+}
+.v2-prov-table tbody tr {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.v2-prov-table tbody tr:hover {
+  background: var(--stage-bg);
+}
+.v2-prov-table tbody tr.is-selected {
+  background: var(--stage-bg);
+}
+.v2-prov-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.v2-prov-region-cell {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.v2-prov-cell-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.v2-prov-cell-cnt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Below 1340px, dock neatly to bottom-right horizontal pill so it never overlaps content */
 @media (max-width: 1340px) {
   .slap-dock {
@@ -1326,9 +1679,21 @@
 
 @media (max-width: 900px) {
   .v2-three-col,
+  .v2-kpi-trio,
+  .v2-region-grid,
+  .v2-tier-bars,
+  .v2-report-body,
+  .v2-prov-summary-grid,
   .v2-res-strip,
   .v2-myth-list {
     grid-template-columns: 1fr;
+  }
+  .v2-kpi-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .v2-kpi-cell:last-child {
+    border-bottom: none;
   }
   .v2-period-grid,
   .v2-time-grid {

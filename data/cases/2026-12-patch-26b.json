@@ -10,7 +10,7 @@
     "proxy_used": null,
     "proxy_region": "unknown",
     "ip_type": "unknown",
-    "card_type": "unknown",
+    "card_type": "credit",
     "card_brand": "unknown",
     "card_region": "CN",
     "preauth_note": "未提",
@@ -20,13 +20,17 @@
     "key_tips": "2233 卡首次到卡即尝试，按站内教程一次过审（发卡行与网络环境未以文字披露）",
     "raw_summary": "Linux.do 用户 牛叮当 (@91_cry) 于 2026-12-26 反馈当日收到 2233 外币卡后，参照站内教程首次尝试即成功过审。",
     "geo_match": "unknown",
-    "card_issuer": "unknown",
+    "card_issuer": "boc",
     "card_product": "bilibili_2233",
     "email_type": "unknown",
-    "preauth_status": "unknown",
+    "preauth_status": "passed_refunded",
     "failure_stage": "none",
     "attempt_bucket": "first",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "none_rapid",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:91_cry",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   }
 ]

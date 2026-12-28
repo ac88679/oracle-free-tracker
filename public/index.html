@@ -47,19 +47,12 @@
   </header>
 
   <div class="app-shell">
-    <section id="missionStrip" class="hero-section">
+    <section id="missionStrip" class="hero-section hero-compact">
       <div class="hero-copy">
-        <div id="heroEyebrow" class="hero-eyebrow">OCI ALWAYS FREE · 社区实测</div>
         <h1 id="heroTitle" class="hero-title">今天龟壳好撬吗？</h1>
         <p id="heroDesc" class="hero-desc">
-          都说撬龟壳全看玄学，这里攒了 NodeSeek、Linux.do、V2EX 等社区的真实反馈，看看最近好不好过、哪些姿势真管用。
+          攒了 NodeSeek、Linux.do、V2EX 等社区实测，看最近好不好过、怎么配更稳。
         </p>
-      </div>
-      <div class="hero-actions">
-        <div id="heroRadarPill" class="radar-pill radar-normal">
-          <span class="radar-dot"></span>
-          <span id="heroRadarText">近期常态</span>
-        </div>
       </div>
     </section>
 
@@ -68,6 +61,10 @@
         <div id="tabIndicator" class="t-tab-indicator"></div>
         <button class="t-tab" role="tab" type="button" data-tab="overview" aria-selected="true">
           <span id="tabOverviewLabel">总览</span>
+        </button>
+        <button class="t-tab" role="tab" type="button" data-tab="boot" aria-selected="false">
+          <span id="tabBootLabel">各区开机</span>
+          <span id="bootTabCount" class="tab-count">0</span>
         </button>
         <button class="t-tab" role="tab" type="button" data-tab="reports" aria-selected="false">
           <span id="tabReportsLabel">周/月复盘</span>
@@ -84,41 +81,6 @@
         <span id="statusText" class="t-shimmer">加载中…</span>
       </div>
     </div>
-
-    <section id="kpiGrid" class="kpi-grid kpi-strip" aria-label="Key Metrics">
-      <div class="kpi-card">
-        <div class="kpi-head">
-          <span id="kpiLabel1" class="kpi-label">01 · 社区实测样本</span>
-          <span id="kpiRecentTag" class="kpi-tag">近14天 0</span>
-        </div>
-        <div id="kpiTotal" class="kpi-value">0</div>
-        <div id="kpiTotalSub" class="kpi-foot">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-head">
-          <span id="kpiLabel2" class="kpi-label">02 · 近期过审率</span>
-          <span id="kpiTag2" class="kpi-tag">近90天</span>
-        </div>
-        <div id="kpiPassRate" class="kpi-value">—</div>
-        <div id="kpiPassSub" class="kpi-foot">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-head">
-          <span id="kpiLabel3" class="kpi-label">03 · 风控体感</span>
-          <span id="kpiTag3" class="kpi-tag">趋势</span>
-        </div>
-        <div id="kpiRadarVal" class="kpi-value">—</div>
-        <div id="kpiRadarSub" class="kpi-foot">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-head">
-          <span id="kpiLabel4" class="kpi-label">04 · 热门过审地区</span>
-          <span id="kpiTag4" class="kpi-tag">实测</span>
-        </div>
-        <div id="kpiTopRegion" class="kpi-value">—</div>
-        <div id="kpiTopRegionSub" class="kpi-foot">—</div>
-      </div>
-    </section>
 
     <main id="viewContainer"></main>
 

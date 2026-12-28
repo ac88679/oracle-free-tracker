@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/ac88679/oracle-free-tracker/data/schema.json",
-  "title": "Oracle Cloud Free Tier Case Record (V2.2)",
+  "title": "Oracle Cloud Free Tier Case Record (V2.3)",
   "type": "array",
   "items": {
     "type": "object",
@@ -28,7 +28,7 @@
     ],
     "additionalProperties": false,
     "properties": {
-      "id": { "type": "string", "description": "基于 source_url 生成的唯一去重键（多轮尝试支持 #1/#2 后缀）" },
+      "id": { "type": "string", "description": "基于 source_url 生成的唯一去重键（多轮拆分用 #2，评论跟风用 #c<楼层>）" },
       "source_platform": { "type": "string", "description": "来源平台，如 reddit / nodeseek / linuxdo / nodeloc / oracle_community / lowendtalk / lowendspirit / v2ex / juejin" },
       "source_url": { "type": "string", "format": "uri", "description": "原帖直达链接（必须真实可验证）" },
       "posted_at": { "type": "string", "description": "原帖发布时间（优先完整 ISO-8601 含时分秒与时区，兼容 YYYY-MM-DD）" },
@@ -56,6 +56,13 @@
       "attempt_bucket": { "type": "string", "enum": ["first", "2_to_3", "4_plus", "multiple_unspecified", "unknown"], "description": "申请/重试次数分档（首次 / 2-3次 / 4次以上 / 多次未明 / 未提）" },
       "cooldown_mentioned": { "type": "string", "enum": ["none_rapid", "within_24h", "1_to_3d", "4_to_7d", "over_7d", "unknown"], "description": "重试冷却间隔（连续重试 / 24小时内 / 1-3天 / 4-7天 / 7天以上 / 未提）" },
       "is_realtime_post": { "type": ["boolean", "null"], "description": "是否刚操作完实时发帖（true 实时 / false 事后回顾 / null 无法判断）" },
+      "sample_tier": { "type": "string", "enum": ["post", "comment"], "description": "V2.3 样本层级：主帖(post) 或 评论区实时跟风(comment)" },
+      "author_key": { "type": ["string", "null"], "description": "V2.3 归一化作者键（如 linuxdo:username），用于同人 24h 去重" },
+      "enrichment_sources": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "V2.3 字段补全来源（如 op_reply / vlm_image / comment_followup）"
+      },
       "completeness": { "type": "integer", "minimum": 0, "maximum": 9, "description": "构建脚本自动计算的关键字段完整度（0–9）" }
     }
   }

@@ -10,9 +10,9 @@
     "proxy_used": true,
     "proxy_region": "unknown",
     "ip_type": "residential",
-    "card_type": "unknown",
+    "card_type": "credit",
     "card_brand": "Visa",
-    "card_region": "unknown",
+    "card_region": "CN",
     "preauth_note": "未提",
     "info_fill_notes": "每周注册一次，切换不同家宽节点与不同资料，但沿用同一账号与同一张 Visa 卡",
     "error_code": "ABC",
@@ -27,6 +27,10 @@
     "failure_stage": "final_abc",
     "attempt_bucket": "multiple_unspecified",
     "cooldown_mentioned": "4_to_7d",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "linuxdo:ruiwenya",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   }
 ]

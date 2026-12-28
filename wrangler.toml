@@ -17,6 +17,10 @@ crons = ["*/30 * * * *"]
 # Cloudflare Workers Builds PR 预览部署必需（可为空块，静态资源与 compatibility_date 保持在顶层）
 [previews]
 
+# Cloudflare Workers AI 免费多模态与结构化抽取（每日 10,000 Neurons 永久免费额度，无需配置 Token）
+[ai]
+binding = "AI"
+
 # Cloudflare Free KV 暂存（保存 7 天滚动 TG 候选帖、14 天 Exa 事件与「拍龟壳」点赞计数）
 # 注：KV Namespace ID 非密钥，无法在无 Cloudflare 凭证下读写；
 # 若你 Fork 本仓库自部署，请执行 `npx wrangler kv namespace create INBOX_KV` 并将下方 id / preview_id 替换为自己的 ID。
