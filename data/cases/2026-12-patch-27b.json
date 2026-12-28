@@ -10,7 +10,7 @@
     "proxy_used": false,
     "proxy_region": "unknown",
     "ip_type": "residential",
-    "card_type": "unknown",
+    "card_type": "credit",
     "card_brand": "Mastercard",
     "card_region": "CN",
     "preauth_note": "未提",
@@ -26,8 +26,12 @@
     "preauth_status": "unknown",
     "failure_stage": "none",
     "attempt_bucket": "multiple_unspecified",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "over_7d",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:tianzl",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   },
   {
     "id": "linuxdo-3438256-1",
@@ -40,7 +44,7 @@
     "proxy_used": null,
     "proxy_region": "unknown",
     "ip_type": "unknown",
-    "card_type": "unknown",
+    "card_type": "credit",
     "card_brand": "unknown",
     "card_region": "unknown",
     "preauth_note": "验证扣款均已支付成功，但最终仍被拒审",
@@ -57,7 +61,11 @@
     "failure_stage": "final_abc",
     "attempt_bucket": "4_plus",
     "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "linuxdo:rogerhee",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   },
   {
     "id": "linuxdo-3438199-1",
@@ -69,10 +77,10 @@
     "home_region": "unknown",
     "proxy_used": null,
     "proxy_region": "unknown",
-    "ip_type": "unknown",
-    "card_type": "unknown",
+    "ip_type": "direct",
+    "card_type": "credit",
     "card_brand": "Amex",
-    "card_region": "unknown",
+    "card_region": "CN",
     "preauth_note": "未提",
     "info_fill_notes": "运通卡 + 全英文地址；此前已连续尝试两周均 ABC",
     "error_code": "无",
@@ -80,13 +88,17 @@
     "key_tips": "连续两周 ABC 后继续尝试，使用运通卡搭配全英文地址成功下号",
     "raw_summary": "Linux.do 用户 The Revenant 于 2026-12-27 反馈此前尝试两周均 ABC，当天用运通卡与全英文地址成功注册首台甲骨文。",
     "geo_match": "unknown",
-    "card_issuer": "unknown",
+    "card_issuer": "cmb",
     "card_product": "unknown",
     "email_type": "unknown",
     "preauth_status": "unknown",
     "failure_stage": "none",
     "attempt_bucket": "multiple_unspecified",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "over_7d",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:therevenant",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   }
 ]

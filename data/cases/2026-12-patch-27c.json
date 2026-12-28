@@ -27,7 +27,8 @@
     "failure_stage": "final_abc",
     "attempt_bucket": "multiple_unspecified",
     "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "linuxdo:yelvon"
   },
   {
     "id": "linuxdo-3439676-1",
@@ -40,7 +41,7 @@
     "proxy_used": false,
     "proxy_region": "unknown",
     "ip_type": "residential",
-    "card_type": "unknown",
+    "card_type": "credit",
     "card_brand": "Visa",
     "card_region": "CN",
     "preauth_note": "未提",
@@ -52,12 +53,16 @@
     "geo_match": "full_match",
     "card_issuer": "boc",
     "card_product": "boc_greatwall",
-    "email_type": "unknown",
+    "email_type": "gmail",
     "preauth_status": "unknown",
     "failure_stage": "none",
-    "attempt_bucket": "unknown",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "attempt_bucket": "2_to_3",
+    "cooldown_mentioned": "within_24h",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:momo9754",
+    "enrichment_sources": [
+      "op_reply"
+    ]
   },
   {
     "id": "linuxdo-3439200-1",

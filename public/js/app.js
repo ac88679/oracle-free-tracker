@@ -67,6 +67,7 @@ const I18N = {
     themeLight: '浅色',
     langSwitch: 'EN',
     tabOverview: '总览',
+    tabBoot: '各区开机',
     tabReports: '周/月复盘',
     tabCases: '全部案例',
     kpi1: '01 · 社区实测样本',
@@ -74,6 +75,11 @@ const I18N = {
     kpi3: '03 · 风控体感',
     kpi4: '04 · 热门过审地区',
     kpiTag2: '近90天',
+    kpiTag2Combined: '含跟风',
+    kpiPassTip: '单看主帖偏高（过了更爱发新帖），把评论区跟风尝试算进来更接近真实难度',
+    kpiTotalSplit: (posts, comments, tickets) =>
+      tickets > 0 ? `主帖 ${posts} · 跟风 ${comments} · 工单 ${tickets}` : `主帖 ${posts} · 跟风 ${comments}`,
+    kpiPassSplit: (postPct, cmtPct) => `主帖 ${postPct} · 跟风 ${cmtPct}`,
     kpiTag3: '趋势',
     kpiTag4: '实测',
     recentTag: (n) => `近14天 ${n}`,
@@ -85,6 +91,7 @@ const I18N = {
     radarShortTight: '偏紧',
     baselineFoot: (pct) => `历史均值 ${pct}`,
     topRegionSub: (n) => `已过审 ${n} 条`,
+    topRegionWithBoot: (n, bootTxt) => `已过审 ${n} 条 · 免费号${bootTxt}`,
     noApprovedYet: '等待更多通过记录',
     recentTitle: '最新实测动态',
     recentSub: '点击任意记录查看完整卡种、网络和注册细节',
@@ -162,8 +169,42 @@ const I18N = {
     netDirect: '直连（未挂代理）',
     netProxy: '使用代理',
     trendTitle: '每周过审率走势与官方动态',
-    trendSub: '统计社区实测（不含官方纯投诉工单区），点击下方节点查看官方动态前后 14 天变化',
+    trendSub: '横轴为当周最新记录日期（不含官方纯投诉工单区），点击下方节点查看官方动态前后 14 天变化',
+    trendSegCombined: '含评论跟风',
+    trendSegPost: '仅看主帖',
+    trendShiftMarker: '纳入跟风评论',
     noTrend: '带日期的注册记录还不够，暂无法绘制走势图。',
+
+    bootTitle: '号下来了，好开机器吗？',
+    bootSub: '不少人过了 ABC 才发现选的区域没机器。这里汇总近期各区开 ARM（A1）和 AMD（1C1G）的真实反馈，点地区可筛选下方记录。',
+    bootTile1Label: '近期开机反馈',
+    bootTile1Foot: (inst, scr, out) => `直开 ${inst} · 脚本抢到 ${scr} · 没机器 ${out}`,
+    bootTile2Label: '免费号 vs 升级按量',
+    bootTile2Foot: '升级按量预扣 $100 验证后退回，不超免费额度不扣费',
+    bootCmpFree: '免费号',
+    bootCmpPayg: '升级号',
+    bootTile3Label: '选区参考',
+    bootEasyPrefix: '较好开：',
+    bootHardPrefix: '免费号难开：',
+    bootColRegion: '区域',
+    bootColFreeArm: '免费号 ARM (A1)',
+    bootColFreeAmd: '免费号 AMD (1C1G)',
+    bootColPayg: '升级按量 (PAYG)',
+    bootColCount: '反馈数',
+    bootCellCnt: (ok, out) => `${ok}开 / ${out}缺`,
+    bootFeedTitle: '最新开机与抢机反馈',
+    bootAllRegions: '全部区域',
+    bootAllTiers: '全部账号',
+    bootAllShapes: '全部机型',
+    bootClearRegion: (reg) => `正在看 ${reg} ×`,
+    bootEmpty: '还没有符合当前筛选条件的开机反馈。',
+    bootDrawerTitle: '开机反馈详情',
+    bootMethodManual: '手动创建',
+    bootMethodScript: '脚本 / Muse 自动抢',
+    bootFieldTier: '账号类型',
+    bootFieldShape: '实例规格',
+    bootFieldWait: '等待耗时',
+    bootFieldMethod: '开机方式',
     funnelTitle: '预授权与被拒环节',
     funnelSub: '包含 Oracle 官方社区工单记录，区分银行拒付与甲骨文风控 ABC',
     preauthHeading: '扣款预授权情况',
@@ -189,6 +230,10 @@ const I18N = {
     win90: '近 90 天',
     cleanOnly: '仅看直连 + 实体卡',
     highComp: '信息较完整',
+    includeCommentsToggle: (n) => `含评论跟风 (+${n})`,
+    enrichedLabel: '信息补全',
+    enrichedOpReply: '楼主后续回复',
+    enrichedVlm: '原帖截图识别',
     noCasesMatch: '没有符合当前筛选条件的记录。',
     drawerTitle: '案例详情',
     drawerClose: '关闭',
@@ -233,6 +278,7 @@ const I18N = {
     themeLight: 'Light',
     langSwitch: '中文',
     tabOverview: 'Overview',
+    tabBoot: 'Instances',
     tabReports: 'Reviews',
     tabCases: 'All Cases',
     kpi1: '01 · Community Reports',
@@ -240,6 +286,11 @@ const I18N = {
     kpi3: '03 · Risk Signal',
     kpi4: '04 · Top Approved Region',
     kpiTag2: '90D',
+    kpiTag2Combined: 'ALL TRIES',
+    kpiPassTip: 'Main posts skew higher (approved users post more); including reply tries reflects realistic odds.',
+    kpiTotalSplit: (posts, comments, tickets) =>
+      tickets > 0 ? `${posts} posts · ${comments} replies · ${tickets} tickets` : `${posts} posts · ${comments} replies`,
+    kpiPassSplit: (postPct, cmtPct) => `Posts ${postPct} · Replies ${cmtPct}`,
     kpiTag3: 'TREND',
     kpiTag4: 'ACTUAL',
     recentTag: (n) => `14d: ${n}`,
@@ -251,6 +302,7 @@ const I18N = {
     radarShortTight: 'Tighter',
     baselineFoot: (pct) => `Historical avg ${pct}`,
     topRegionSub: (n) => `${n} approved`,
+    topRegionWithBoot: (n, bootTxt) => `${n} approved · Free: ${bootTxt}`,
     noApprovedYet: 'Waiting for approved cases',
     recentTitle: 'Latest Reports',
     recentSub: 'Click any row to inspect card, network, and signup details',
@@ -328,8 +380,42 @@ const I18N = {
     netDirect: 'Direct (No Proxy)',
     netProxy: 'Proxy / VPN',
     trendTitle: 'Weekly Pass Rate & Oracle Events',
-    trendSub: 'Community reports only (excluding ticket-only boards); click any event for ±14d shift',
+    trendSub: 'X-axis shows the latest report date in each week (excluding ticket-only boards); click events for ±14d shift',
+    trendSegCombined: 'With Replies',
+    trendSegPost: 'Main Posts',
+    trendShiftMarker: 'Replies added',
     noTrend: 'Not enough dated signup reports yet to plot a weekly trend.',
+
+    bootTitle: 'Got In — Can You Launch a Free VM?',
+    bootSub: 'Passing signup is step one. Real community reports on launching ARM (A1.Flex) and AMD (1C1G) VMs across regions.',
+    bootTile1Label: 'Recent VM Reports',
+    bootTile1Foot: (inst, scr, out) => `Direct ${inst} · Script ${scr} · Full ${out}`,
+    bootTile2Label: 'Free Tier vs. PAYG',
+    bootTile2Foot: 'PAYG places a temporary $100 hold; staying within Always Free limits costs $0',
+    bootCmpFree: 'Free',
+    bootCmpPayg: 'PAYG',
+    bootTile3Label: 'Region Notes',
+    bootEasyPrefix: 'Easier: ',
+    bootHardPrefix: 'Tight on Free: ',
+    bootColRegion: 'Region',
+    bootColFreeArm: 'Free ARM (A1)',
+    bootColFreeAmd: 'Free AMD (1C1G)',
+    bootColPayg: 'PAYG Upgraded',
+    bootColCount: 'Reports',
+    bootCellCnt: (ok, out) => `${ok} ok / ${out} full`,
+    bootFeedTitle: 'Latest VM Launch Reports',
+    bootAllRegions: 'All Regions',
+    bootAllTiers: 'All Tiers',
+    bootAllShapes: 'All Shapes',
+    bootClearRegion: (reg) => `Region: ${reg} ×`,
+    bootEmpty: 'No VM launch reports match your filter.',
+    bootDrawerTitle: 'VM Launch Details',
+    bootMethodManual: 'Manual Create',
+    bootMethodScript: 'Script / Auto-retry',
+    bootFieldTier: 'Account Tier',
+    bootFieldShape: 'Shape & Spec',
+    bootFieldWait: 'Wait Time',
+    bootFieldMethod: 'Launch Method',
     funnelTitle: 'Pre-Auth & Failure Stage',
     funnelSub: 'Includes Oracle Community incident tickets to separate bank declines from ABC blocks',
     preauthHeading: 'Card Pre-Authorization',
@@ -355,6 +441,10 @@ const I18N = {
     win90: 'Last 90d',
     cleanOnly: 'Direct IP + Physical Card',
     highComp: 'Detailed Reports',
+    includeCommentsToggle: (n) => `Include Reply Tries (+${n})`,
+    enrichedLabel: 'Enriched From',
+    enrichedOpReply: 'Author follow-up reply',
+    enrichedVlm: 'Post screenshot',
     noCasesMatch: 'No reports match your filters.',
     drawerTitle: 'Report Details',
     drawerClose: 'Close',
@@ -407,6 +497,7 @@ const state = {
   lang: detectInitialLang(),
   activeTab: 'overview',
   cases: [],
+  provisions: [],
   insights: null,
   reports: [],
   taxonomy: {},
@@ -414,8 +505,14 @@ const state = {
   selectedEventId: null,
   selectedReportEventId: null,
   picksMode: 'best',
+  trendMode: 'combined',
   mythsOpen: false,
   selectedCase: null,
+  bootFilters: {
+    region: 'all',
+    tier: 'all',
+    shape: 'all',
+  },
   filters: {
     search: '',
     outcome: 'all',
@@ -426,6 +523,7 @@ const state = {
     window: 'all',
     cleanOnly: false,
     highComp: false,
+    includeComments: false,
   },
 };
 
@@ -444,8 +542,10 @@ const els = {
   heroRadarPill: document.getElementById('heroRadarPill'),
   heroRadarText: document.getElementById('heroRadarText'),
   tabOverviewLabel: document.getElementById('tabOverviewLabel'),
+  tabBootLabel: document.getElementById('tabBootLabel'),
   tabReportsLabel: document.getElementById('tabReportsLabel'),
   tabCasesLabel: document.getElementById('tabCasesLabel'),
+  bootTabCount: document.getElementById('bootTabCount'),
   reportsTabCount: document.getElementById('reportsTabCount'),
   casesTabCount: document.getElementById('casesTabCount'),
   statusDot: document.getElementById('statusDot'),
@@ -541,6 +641,27 @@ function waveBadge(wave) {
   return `<span class="v2-badge">${esc(t('waveLowN'))}</span>`;
 }
 
+function provStatusBadge(status) {
+  const lbl = taxLabel('provision_status', status || 'low_n');
+  if (status === 'available') return `<span class="v2-badge good">${esc(lbl)}</span>`;
+  if (status === 'waitable') return `<span class="v2-badge warn">${esc(lbl)}</span>`;
+  if (status === 'scarce') return `<span class="v2-badge bad">${esc(lbl)}</span>`;
+  return `<span class="v2-badge">${esc(lbl)}</span>`;
+}
+
+function provOutcomeBadge(outcome) {
+  const lbl = taxLabel('provision_outcome', outcome);
+  if (outcome === 'instant_success') return `<span class="v2-badge good">${esc(lbl)}</span>`;
+  if (outcome === 'script_success') return `<span class="v2-badge warn">${esc(lbl)}</span>`;
+  return `<span class="v2-badge bad">${esc(lbl)}</span>`;
+}
+
+function jumpToBootRegion(regionName) {
+  state.bootFilters = { region: regionName || 'all', tier: 'all', shape: 'all' };
+  switchTab('boot');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function syncThemeUI() {
   const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   els.themeIcon.innerHTML = isDark ? ICON_SUN : ICON_MOON;
@@ -556,6 +677,7 @@ function syncStaticChrome() {
   els.heroTitle.textContent = t('heroTitle');
   els.heroDesc.textContent = t('heroDesc');
   els.tabOverviewLabel.textContent = t('tabOverview');
+  if (els.tabBootLabel) els.tabBootLabel.textContent = t('tabBoot');
   els.tabReportsLabel.textContent = t('tabReports');
   els.tabCasesLabel.textContent = t('tabCases');
   els.kpiLabel1.textContent = t('kpi1');
@@ -592,15 +714,22 @@ function renderKPIs() {
   const ins = state.insights;
   const counts = ins?.counts || {
     total_cases: state.cases.length,
+    post_cases: state.cases.length,
+    comment_cases: 0,
     community_cases: 0,
+    community_combined_cases: 0,
     ticket_only_cases: 0,
     approved: 0,
     rejected: 0,
   };
   const radar = ins?.module1_radar?.radar || { status: 'normal', baseline_rate: 0, recent_14d_rate: null, recent_14d_n: 0 };
+  const dual = ins?.module1_radar?.dual_rates || null;
   const combos = ins?.module2_combos || { global_weighted_rate: 0 };
+  const provMap = ins?.module5_provisions?.region_status_map || {};
 
-  els.casesTabCount.textContent = String(counts.total_cases);
+  const mainPostCount = counts.post_cases ?? counts.total_cases;
+  els.casesTabCount.textContent = String(state.filters.includeComments ? counts.total_cases : mainPostCount);
+  if (els.bootTabCount) els.bootTabCount.textContent = String(state.provisions.length);
   els.reportsTabCount.textContent = String(state.reports.length);
 
   els.statusDot.className = `status-dot ${counts.total_cases > 0 ? 'is-live' : 'is-empty'}`;
@@ -610,30 +739,58 @@ function renderKPIs() {
   els.heroRadarPill.className = `radar-pill radar-${radar.status}`;
   els.heroRadarText.textContent = radarLabel(radar.status, false);
 
-  els.kpiTotal.textContent = String(counts.community_cases ?? counts.initial_signup_cases ?? 0);
-  els.kpiRecentTag.textContent = t('recentTag')(radar.recent_14d_n);
-  els.kpiTotalSub.textContent = t('passRejectNote')(counts.approved, counts.rejected, counts.ticket_only_cases || 0);
+  const hasComments = (counts.comment_cases || 0) > 0;
+  const totalCommSamples = hasComments ? counts.community_combined_cases : counts.community_cases ?? counts.initial_signup_cases ?? 0;
+  const recent14Total = hasComments && dual?.combined?.recent_14d_n ? dual.combined.recent_14d_n : radar.recent_14d_n;
 
-  els.kpiPassRate.textContent = (counts.community_cases || 0) ? fmtPct(combos.global_weighted_rate) : '—';
-  els.kpiPassSub.textContent =
-    radar.recent_14d_rate !== null
-      ? `${t('recentTag')(radar.recent_14d_n)} · ${fmtPct(radar.recent_14d_rate)}`
-      : t('baselineFoot')(fmtPct(radar.baseline_rate));
+  els.kpiTotal.textContent = String(totalCommSamples);
+  els.kpiRecentTag.textContent = t('recentTag')(recent14Total);
+  els.kpiTotalSub.textContent = hasComments
+    ? t('kpiTotalSplit')(counts.community_cases, counts.comment_cases, counts.ticket_only_cases || 0)
+    : t('passRejectNote')(counts.approved, counts.rejected, counts.ticket_only_cases || 0);
+
+  if (dual?.has_comment_layer && dual.combined?.weighted_rate !== null) {
+    els.kpiTag2.textContent = t('kpiTag2Combined');
+    els.kpiPassRate.textContent = fmtPct(dual.combined.weighted_rate);
+    els.kpiPassRate.parentElement?.setAttribute('title', t('kpiPassTip'));
+    els.kpiPassSub.textContent = t('kpiPassSplit')(
+      fmtPct(combos.global_weighted_rate),
+      fmtPct(dual.comment_only?.all_rate)
+    );
+  } else {
+    els.kpiTag2.textContent = t('kpiTag2');
+    els.kpiPassRate.textContent = (counts.community_cases || 0) ? fmtPct(combos.global_weighted_rate) : '—';
+    els.kpiPassSub.textContent =
+      radar.recent_14d_rate !== null
+        ? `${t('recentTag')(radar.recent_14d_n)} · ${fmtPct(radar.recent_14d_rate)}`
+        : t('baselineFoot')(fmtPct(radar.baseline_rate));
+  }
 
   els.kpiRadarVal.textContent = radarLabel(radar.status, true);
   els.kpiRadarSub.textContent = t('baselineFoot')(fmtPct(radar.baseline_rate));
 
-  // KPI 4: Top approved home_region by approved count
+  // KPI 4: Top approved home_region + free-tier VM launch hint
   const regionMap = new Map();
   for (const c of state.cases) {
-    if (isPassed(c) && c.home_region && c.home_region !== 'unknown') {
+    if (c.sample_tier !== 'comment' && isPassed(c) && c.home_region && c.home_region !== 'unknown') {
       regionMap.set(c.home_region, (regionMap.get(c.home_region) || 0) + 1);
     }
   }
   const topRegion = [...regionMap.entries()].sort((a, b) => b[1] - a[1])[0];
   if (topRegion) {
-    els.kpiTopRegion.textContent = topRegion[0];
-    els.kpiTopRegionSub.textContent = t('topRegionSub')(topRegion[1]);
+    const [regName, regCnt] = topRegion;
+    els.kpiTopRegion.textContent = regName;
+    const regBoot = provMap[regName];
+    if (regBoot && regBoot.free_status && regBoot.free_status !== 'low_n') {
+      els.kpiTopRegionSub.textContent = t('topRegionWithBoot')(regCnt, taxLabel('provision_status', regBoot.free_status));
+    } else {
+      els.kpiTopRegionSub.textContent = t('topRegionSub')(regCnt);
+    }
+    const card4 = els.kpiTopRegion.closest('.kpi-card');
+    if (card4) {
+      card4.style.cursor = 'pointer';
+      card4.onclick = () => jumpToBootRegion(regName);
+    }
   } else {
     els.kpiTopRegion.textContent = '—';
     els.kpiTopRegionSub.textContent = t('noApprovedYet');
@@ -684,6 +841,7 @@ function renderBreakdownCard(title, rows, subLabel = t('dimCountSub')) {
 }
 
 function renderApprovedRegionCard(cases) {
+  const provMap = state.insights?.module5_provisions?.region_status_map || {};
   const map = new Map();
   for (const c of cases) {
     if (!isPassed(c) || !c.home_region || c.home_region === 'unknown') continue;
@@ -695,15 +853,20 @@ function renderApprovedRegionCard(cases) {
     rows.length === 0
       ? `<div class="v2-bar-sub">—</div>`
       : `<div class="v2-bar-list">${rows
-          .map(
-            ([region, cnt]) => `<div class="v2-bar-row">
+          .map(([region, cnt]) => {
+            const pInfo = provMap[region];
+            const pill =
+              pInfo && pInfo.free_status && pInfo.free_status !== 'low_n'
+                ? `<button type="button" class="v2-region-link-btn" data-jump-boot-region="${esc(region)}">${provStatusBadge(pInfo.free_status)}</button>`
+                : '';
+            return `<div class="v2-bar-row">
               <div class="v2-bar-top">
                 <span class="v2-bar-name" title="${esc(region)}">${esc(region)}</span>
-                <span class="v2-bar-sub">${cnt}</span>
+                <span class="v2-bar-sub" style="display:inline-flex;align-items:center;gap:6px">${pill}<span>${cnt}</span></span>
               </div>
               <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${Math.max(8, Math.round((cnt / maxVal) * 100))}%"></div></div>
-            </div>`
-          )
+            </div>`;
+          })
           .join('')}</div>`;
 
   return `<div class="v2-mini-panel">
@@ -852,9 +1015,8 @@ function renderEventChipsAndDetail(events, selectedId, attrName) {
   return `${chips}${detail}`;
 }
 
-function renderTrendSvg(rawTrend, events) {
-  // Keep recent active weeks (total >= 2 or trailing 26 weeks) so sparse single-post 2025 spikes don't clutter the chart
-  const activeTrend = (rawTrend || []).filter((w) => w.total >= 2).slice(-26);
+function renderTrendSvg(rawTrend, events, shiftWeek = null, mode = 'combined') {
+  const activeTrend = (rawTrend || []).filter((w) => (w.combined_total || w.total) >= 2).slice(-26);
   const trend = activeTrend.length >= 4 ? activeTrend : (rawTrend || []).slice(-24);
 
   if (trend.length === 0) {
@@ -863,16 +1025,20 @@ function renderTrendSvg(rawTrend, events) {
   const W = 720;
   const H = 195;
   const padL = 38;
-  const padR = 20;
-  const padT = 16;
+  const padR = 24;
+  const padT = 18;
   const padB = 26;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
+  const getRate = (pt) =>
+    mode === 'combined' && pt.combined_rate !== null && pt.combined_rate !== undefined ? pt.combined_rate : pt.rate;
+
   const pts = trend.map((pt, i) => {
+    const r = getRate(pt);
     const x = trend.length === 1 ? padL + plotW / 2 : padL + (i / (trend.length - 1)) * plotW;
-    const y = padT + (1 - pt.rate) * plotH;
-    return { ...pt, x, y };
+    const y = padT + (1 - r) * plotH;
+    return { ...pt, plotRate: r, x, y };
   });
 
   const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
@@ -886,27 +1052,56 @@ function renderTrendSvg(rawTrend, events) {
     })
     .join('');
 
-  const xLabels = pts
-    .filter((_, i) => i === 0 || i === pts.length - 1 || i % Math.max(1, Math.floor(pts.length / 6)) === 0)
-    .map(
-      (p) =>
-        `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--text-faint)" font-family="var(--font-mono)">${esc(p.week.slice(5))}</text>`
-    )
+  // Collision-free X-axis date ticks showing actual week-end / latest report date
+  const MIN_TICK_GAP = 58;
+  const lastX = pts[pts.length - 1].x;
+  const chosenIndices = [0];
+  let prevX = pts[0].x;
+  const step = Math.max(1, Math.floor(pts.length / 6));
+  for (let i = step; i < pts.length - 1; i += step) {
+    if (pts[i].x - prevX >= MIN_TICK_GAP && lastX - pts[i].x >= MIN_TICK_GAP) {
+      chosenIndices.push(i);
+      prevX = pts[i].x;
+    }
+  }
+  if (pts.length > 1) chosenIndices.push(pts.length - 1);
+
+  const xLabels = chosenIndices
+    .map((idx) => {
+      const p = pts[idx];
+      const isFirst = idx === 0;
+      const isLast = idx === pts.length - 1;
+      const dateStr = isLast ? p.latest_date || p.week_end || p.week : p.week_end || p.week;
+      const anchor = isFirst && pts.length > 1 ? 'start' : isLast && pts.length > 1 ? 'end' : 'middle';
+      return `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="10" fill="var(--text-faint)" font-family="var(--font-mono)">${esc(String(dateStr).slice(5))}</text>`;
+    })
     .join('');
 
+  // Subtle vertical marker where reply-inclusive sampling begins
+  const shiftPt = mode === 'combined' && shiftWeek ? pts.find((p, i) => i > 0 && p.week === shiftWeek) : null;
+  const shiftMarker = shiftPt
+    ? `<line x1="${shiftPt.x.toFixed(1)}" y1="${padT}" x2="${shiftPt.x.toFixed(1)}" y2="${(padT + plotH).toFixed(1)}" stroke="var(--card-border-strong)" stroke-dasharray="3 3" />
+       <text x="${Math.min(W - padR - 4, shiftPt.x + 4).toFixed(1)}" y="${padT + 10}" text-anchor="${shiftPt.x > W - 120 ? 'end' : 'start'}" font-size="9.5" fill="var(--text-muted)" font-family="var(--font-mono)">${esc(t('trendShiftMarker'))}</text>`
+    : '';
+
   const dots = pts
-    .map(
-      (p) =>
-        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="var(--ink-primary)" stroke="var(--card-bg)" stroke-width="2">
-           <title>${esc(p.week)}: ${fmtPct(p.rate)} (${p.approved}/${p.total})</title>
-         </circle>`
-    )
+    .map((p) => {
+      const rangeStr = p.latest_date && p.latest_date !== p.week ? `${p.week} ~ ${p.latest_date.slice(5)}` : p.week;
+      const tip =
+        p.comment_total > 0
+          ? `${rangeStr}: ${fmtPct(p.plotRate)} (${mode === 'combined' ? `${p.combined_approved}/${p.combined_total}` : `${p.approved}/${p.total}`})`
+          : `${rangeStr}: ${fmtPct(p.rate)} (${p.approved}/${p.total})`;
+      return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="var(--ink-primary)" stroke="var(--card-bg)" stroke-width="2">
+           <title>${esc(tip)}</title>
+         </circle>`;
+    })
     .join('');
 
   return `
     <div class="v2-chart-wrap">
       <svg class="v2-trend-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
         ${gridLines}
+        ${shiftMarker}
         <path d="${areaPath}" fill="var(--t-accent-soft)" />
         <path d="${linePath}" fill="none" stroke="var(--ink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
         ${dots}
@@ -929,13 +1124,18 @@ const slapState = {
 };
 
 function updatePicksSegIndicator() {
-  const seg = document.getElementById('picksSeg');
-  const ind = document.getElementById('picksSegIndicator');
-  if (!seg || !ind) return;
-  const active = seg.querySelector('.v2-seg-btn[aria-pressed="true"]');
-  if (!active) return;
-  ind.style.width = `${active.offsetWidth}px`;
-  ind.style.transform = `translateX(${active.offsetLeft}px)`;
+  for (const [segId, indId] of [
+    ['picksSeg', 'picksSegIndicator'],
+    ['trendSeg', 'trendSegIndicator'],
+  ]) {
+    const seg = document.getElementById(segId);
+    const ind = document.getElementById(indId);
+    if (!seg || !ind) continue;
+    const active = seg.querySelector('.v2-seg-btn[aria-pressed="true"]');
+    if (!active) continue;
+    ind.style.width = `${active.offsetWidth}px`;
+    ind.style.transform = `translateX(${active.offsetLeft}px)`;
+  }
 }
 
 function jumpToCasesWithFilter(patch) {
@@ -1149,13 +1349,14 @@ function bindPickJumpChips(scope) {
 
 function renderOverview() {
   const ins = state.insights;
-  const communityCases = state.cases.filter((c) => isCommunity(c) && (isPassed(c) || c.outcome === 'rejected'));
+  const mainPostCases = state.cases.filter((c) => c.sample_tier !== 'comment');
+  const communityCases = mainPostCases.filter((c) => isCommunity(c) && (isPassed(c) || c.outcome === 'rejected'));
 
   // 0. First-screen Plan A Quick Picks Bento
   const quickPicksHtml = renderQuickPicksPanel(ins?.quick_picks, ins?.counts?.community_cases || communityCases.length);
 
-  // 1. Recent live cases (top 5)
-  const latestCases = [...state.cases]
+  // 1. Recent live main-post cases (top 5)
+  const latestCases = [...mainPostCases]
     .sort((a, b) => (Date.parse(b.posted_at) || 0) - (Date.parse(a.posted_at) || 0))
     .slice(0, 5);
 
@@ -1167,7 +1368,7 @@ function renderOverview() {
               <h2 class="panel-title">${esc(t('recentTitle'))}</h2>
               <p class="panel-sub">${esc(t('recentSub'))}</p>
             </div>
-            <button id="goAllCasesBtn" type="button" class="v2-link-action t-press">${esc(t('viewAllCases')(state.cases.length))}</button>
+            <button id="goAllCasesBtn" type="button" class="v2-link-action t-press">${esc(t('viewAllCases')(mainPostCases.length))}</button>
           </div>
           <div class="v2-feed-list">
             ${latestCases
@@ -1220,14 +1421,30 @@ function renderOverview() {
       : '';
 
   // 4. Weekly trend + official events
+  const hasCommentTrend = Boolean(ins?.module1_radar?.dual_rates?.has_comment_layer);
+  const effectiveTrendMode = hasCommentTrend ? state.trendMode : 'post';
+  const trendSegHtml = hasCommentTrend
+    ? `<div id="trendSeg" class="v2-seg" role="group" aria-label="Trend mode">
+         <div id="trendSegIndicator" class="v2-seg-indicator"></div>
+         <button type="button" class="v2-seg-btn" data-trend-mode="combined" aria-pressed="${effectiveTrendMode === 'combined' ? 'true' : 'false'}">${esc(t('trendSegCombined'))}</button>
+         <button type="button" class="v2-seg-btn" data-trend-mode="post" aria-pressed="${effectiveTrendMode === 'post' ? 'true' : 'false'}">${esc(t('trendSegPost'))}</button>
+       </div>`
+    : '';
+
   const trendHtml = `<section class="panel v2-section">
-      <div class="panel-header">
+      <div class="v2-picks-head">
         <div>
           <h2 class="panel-title">${esc(t('trendTitle'))}</h2>
           <p class="panel-sub">${esc(t('trendSub'))}</p>
         </div>
+        ${trendSegHtml}
       </div>
-      ${renderTrendSvg(ins?.module1_radar?.trend || [], ins?.module1_radar?.event_studies || [])}
+      ${renderTrendSvg(
+        ins?.module1_radar?.trend || [],
+        ins?.module1_radar?.event_studies || [],
+        ins?.module1_radar?.methodology_shift_week || null,
+        effectiveTrendMode
+      )}
     </section>`;
 
   // 5. Compact Pre-auth & Rejection stage breakdown
@@ -1327,6 +1544,223 @@ function renderOverview() {
       renderOverview();
     });
   });
+
+  els.viewContainer.querySelectorAll('[data-trend-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-trend-mode');
+      if (!next || next === state.trendMode) return;
+      state.trendMode = next;
+      renderOverview();
+    });
+  });
+
+  els.viewContainer.querySelectorAll('[data-jump-boot-region]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      jumpToBootRegion(btn.getAttribute('data-jump-boot-region'));
+    });
+  });
+}
+
+function renderProvCellHtml(cell) {
+  if (!cell || cell.total === 0) {
+    return `<span class="v2-bar-sub">—</span>`;
+  }
+  return `<div class="v2-prov-cell-inner">
+    ${provStatusBadge(cell.status)}
+    <span class="v2-prov-cell-cnt">${esc(t('bootCellCnt')(cell.success, cell.out))}</span>
+  </div>`;
+}
+
+function renderBoot() {
+  const mod5 = state.insights?.module5_provisions || {
+    overall: { total: 0, instant: 0, script: 0, out: 0 },
+    tier_comparison: { free: { total: 0, success_rate: null }, payg: { total: 0, success_rate: null } },
+    scarce_regions: [],
+    available_regions: [],
+    regions: [],
+  };
+
+  const ov = mod5.overall || {};
+  const freeTier = mod5.tier_comparison?.free || {};
+  const paygTier = mod5.tier_comparison?.payg || {};
+  const bf = state.bootFilters;
+
+  const filteredProvs = state.provisions
+    .filter((p) => {
+      if (bf.region !== 'all' && p.region !== bf.region) return false;
+      if (bf.tier !== 'all' && p.account_tier !== bf.tier) return false;
+      if (bf.shape !== 'all' && p.shape_family !== bf.shape && p.shape_family !== 'both') return false;
+      return true;
+    })
+    .sort((a, b) => (Date.parse(b.posted_at) || 0) - (Date.parse(a.posted_at) || 0));
+
+  const provRegions = [...new Set(state.provisions.map((p) => p.region).filter((r) => r && r !== 'unknown'))].sort();
+  const opt = (val, label, cur) => `<option value="${esc(val)}" ${val === cur ? 'selected' : ''}>${esc(label)}</option>`;
+
+  const easyText = (mod5.available_regions || []).length > 0 ? mod5.available_regions.join(', ') : '—';
+  const hardText = (mod5.scarce_regions || []).length > 0 ? mod5.scarce_regions.join(', ') : '—';
+
+  els.viewContainer.innerHTML = `
+    <section class="panel v2-section">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">${esc(t('bootTitle'))}</h2>
+          <p class="panel-sub">${esc(t('bootSub'))}</p>
+        </div>
+        ${
+          bf.region !== 'all'
+            ? `<button id="bootClearRegBtn" type="button" class="v2-link-action t-press">${esc(t('bootClearRegion')(bf.region))}</button>`
+            : ''
+        }
+      </div>
+
+      <div class="v2-prov-summary-grid">
+        <div class="v2-pick-card">
+          <div class="v2-pick-kicker"><span>${esc(t('bootTile1Label'))}</span></div>
+          <div class="v2-pick-num">${state.provisions.length}</div>
+          <div class="v2-pick-foot">${esc(t('bootTile1Foot')(ov.instant || 0, ov.script || 0, (ov.out || 0) + (mod5.ticket_records || 0)))}</div>
+        </div>
+
+        <div class="v2-pick-card">
+          <div class="v2-pick-kicker">
+            <span>${esc(t('bootTile2Label'))}</span>
+            <span>${freeTier.total ? `n=${freeTier.total}+${paygTier.total || 0}` : ''}</span>
+          </div>
+          <div class="v2-mini-compare" style="margin-top:4px">
+            <div class="v2-cmp-row">
+              <span class="v2-cmp-lbl">${esc(t('bootCmpFree'))}</span>
+              <div class="v2-cmp-track"><div class="v2-cmp-fill warn" style="width:${Math.round((freeTier.success_rate || 0) * 100)}%"></div></div>
+              <span>${fmtPct(freeTier.success_rate)}</span>
+            </div>
+            <div class="v2-cmp-row">
+              <span class="v2-cmp-lbl">${esc(t('bootCmpPayg'))}</span>
+              <div class="v2-cmp-track"><div class="v2-cmp-fill good" style="width:${Math.round((paygTier.success_rate || 0) * 100)}%"></div></div>
+              <span>${fmtPct(paygTier.success_rate)}</span>
+            </div>
+          </div>
+          <div class="v2-pick-foot">${esc(t('bootTile2Foot'))}</div>
+        </div>
+
+        <div class="v2-pick-card">
+          <div class="v2-pick-kicker"><span>${esc(t('bootTile3Label'))}</span></div>
+          <div style="font-size:13px;line-height:1.65;color:var(--text)">
+            <div><span class="v2-bar-sub">${esc(t('bootEasyPrefix'))}</span><strong>${esc(easyText)}</strong></div>
+            <div><span class="v2-bar-sub">${esc(t('bootHardPrefix'))}</span><strong>${esc(hardText)}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      ${
+        (mod5.regions || []).length > 0
+          ? `<div class="v2-prov-table-wrap" style="margin-top:16px">
+              <table class="v2-prov-table">
+                <thead>
+                  <tr>
+                    <th>${esc(t('bootColRegion'))}</th>
+                    <th>${esc(t('bootColFreeArm'))}</th>
+                    <th>${esc(t('bootColFreeAmd'))}</th>
+                    <th>${esc(t('bootColPayg'))}</th>
+                    <th>${esc(t('bootColCount'))}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${mod5.regions
+                    .map(
+                      (r) => `<tr class="${bf.region === r.region ? 'is-selected' : ''}" data-boot-row-region="${esc(r.region)}">
+                        <td class="v2-prov-region-cell">${esc(r.region)}</td>
+                        <td>${renderProvCellHtml(r.free_arm)}</td>
+                        <td>${renderProvCellHtml(r.free_amd)}</td>
+                        <td>${renderProvCellHtml(r.payg)}</td>
+                        <td class="v2-prov-cell-cnt">${r.total + (r.ticket_out_count || 0)}</td>
+                      </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>`
+          : ''
+      }
+    </section>
+
+    <section class="v2-case-filters">
+      <div class="v2-filter-row">
+        <strong style="font-size:13.5px;margin-right:6px">${esc(t('bootFeedTitle'))}</strong>
+        <select id="bootRegSelect">
+          ${opt('all', t('bootAllRegions'), bf.region)}
+          ${provRegions.map((r) => opt(r, r, bf.region)).join('')}
+        </select>
+        <select id="bootTierSelect">
+          ${opt('all', t('bootAllTiers'), bf.tier)}
+          ${['free', 'payg', 'unknown'].map((k) => opt(k, taxLabel('account_tier', k), bf.tier)).join('')}
+        </select>
+        <select id="bootShapeSelect">
+          ${opt('all', t('bootAllShapes'), bf.shape)}
+          ${['arm_a1', 'amd_micro'].map((k) => opt(k, taxLabel('shape_family', k), bf.shape)).join('')}
+        </select>
+        <span class="v2-bar-sub" style="margin-left:auto">${filteredProvs.length} / ${state.provisions.length}</span>
+      </div>
+    </section>
+
+    <section class="v2-cases-list">
+      ${
+        filteredProvs.length === 0
+          ? `<div class="v2-empty">${esc(t('bootEmpty'))}</div>`
+          : filteredProvs
+              .map(
+                (p) => `<article class="v2-case-row" data-prov-id="${esc(p.id)}">
+                  <div class="v2-case-top">
+                    <div class="v2-case-tags">
+                      ${provOutcomeBadge(p.provision_outcome)}
+                      ${p.region && p.region !== 'unknown' ? `<span class="v2-badge">${esc(p.region)}</span>` : ''}
+                      ${p.account_tier && p.account_tier !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('account_tier', p.account_tier))}</span>` : ''}
+                      ${p.shape_family && p.shape_family !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('shape_family', p.shape_family))}</span>` : ''}
+                      ${p.spec_label && p.spec_label !== 'unknown' ? `<span class="v2-badge">${esc(p.spec_label)}</span>` : ''}
+                      ${p.wait_bucket && p.wait_bucket !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('wait_bucket', p.wait_bucket))}</span>` : ''}
+                    </div>
+                    <span class="v2-bar-sub">${esc(p.source_platform)} · ${esc(String(p.posted_at || '').slice(0, 10))}</span>
+                  </div>
+                  <div class="v2-case-summary">${esc(p.raw_summary)}</div>
+                  <div class="v2-case-meta">
+                    <span>${esc(p.method === 'script' ? t('bootMethodScript') : p.method === 'manual' ? t('bootMethodManual') : taxLabel('shape_family', p.shape_family))}</span>
+                    <a href="${esc(p.source_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(t('openSource'))} ↗</a>
+                  </div>
+                </article>`
+              )
+              .join('')
+      }
+    </section>
+  `;
+
+  document.getElementById('bootClearRegBtn')?.addEventListener('click', () => {
+    state.bootFilters.region = 'all';
+    renderBoot();
+  });
+  els.viewContainer.querySelectorAll('[data-boot-row-region]').forEach((tr) => {
+    tr.addEventListener('click', () => {
+      const reg = tr.getAttribute('data-boot-row-region');
+      state.bootFilters.region = state.bootFilters.region === reg ? 'all' : reg;
+      renderBoot();
+    });
+  });
+  document.getElementById('bootRegSelect')?.addEventListener('change', (e) => {
+    state.bootFilters.region = e.target.value;
+    renderBoot();
+  });
+  document.getElementById('bootTierSelect')?.addEventListener('change', (e) => {
+    state.bootFilters.tier = e.target.value;
+    renderBoot();
+  });
+  document.getElementById('bootShapeSelect')?.addEventListener('change', (e) => {
+    state.bootFilters.shape = e.target.value;
+    renderBoot();
+  });
+  els.viewContainer.querySelectorAll('[data-prov-id]').forEach((row) => {
+    row.addEventListener('click', () => {
+      const target = state.provisions.find((x) => x.id === row.getAttribute('data-prov-id'));
+      if (target) openProvisionDrawer(target);
+    });
+  });
 }
 
 function renderReports() {
@@ -1410,6 +1844,7 @@ function getFilteredCases() {
   const now = Date.now();
   return state.cases
     .filter((c) => {
+      if (!f.includeComments && c.sample_tier === 'comment') return false;
       if (f.outcome !== 'all' && (f.outcome === 'approved' ? !isPassed(c) : c.outcome !== f.outcome)) return false;
       if (f.region !== 'all' && c.home_region !== f.region) return false;
       if (f.issuer !== 'all' && (c.card_issuer || 'unknown') !== f.issuer) return false;
@@ -1439,6 +1874,8 @@ function getFilteredCases() {
 }
 
 function renderCases() {
+  const commentTotal = state.cases.filter((c) => c.sample_tier === 'comment').length;
+  const poolCount = state.filters.includeComments ? state.cases.length : state.cases.length - commentTotal;
   const regions = [...new Set(state.cases.map((c) => c.home_region).filter((r) => r && r !== 'unknown'))].sort();
   const issuers = [...new Set(state.cases.map((c) => c.card_issuer).filter((r) => r && r !== 'unknown'))].sort();
   const filtered = getFilteredCases();
@@ -1479,7 +1916,12 @@ function renderCases() {
       <div class="v2-filter-row">
         <button id="v2CleanToggle" type="button" class="v2-toggle-pill ${state.filters.cleanOnly ? 'is-active' : ''}">${esc(t('cleanOnly'))}</button>
         <button id="v2CompToggle" type="button" class="v2-toggle-pill ${state.filters.highComp ? 'is-active' : ''}">${esc(t('highComp'))}</button>
-        <span class="v2-bar-sub" style="margin-left:auto">${filtered.length} / ${state.cases.length}</span>
+        ${
+          commentTotal > 0
+            ? `<button id="v2CommentsToggle" type="button" class="v2-toggle-pill ${state.filters.includeComments ? 'is-active' : ''}">${esc(t('includeCommentsToggle')(commentTotal))}</button>`
+            : ''
+        }
+        <span class="v2-bar-sub" style="margin-left:auto">${filtered.length} / ${poolCount}</span>
       </div>
     </section>
 
@@ -1494,6 +1936,7 @@ function renderCases() {
                   <div class="v2-case-top">
                     <div class="v2-case-tags">
                       <span class="v2-badge ${badgeTone}">${esc(taxLabel('outcome', c.outcome))}</span>
+                      ${c.sample_tier === 'comment' ? `<span class="v2-badge">${esc(taxLabel('sample_tier', 'comment'))}</span>` : ''}
                       ${c.home_region && c.home_region !== 'unknown' ? `<span class="v2-badge">${esc(c.home_region)}</span>` : ''}
                       ${c.card_issuer && c.card_issuer !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('card_issuer', c.card_issuer))}</span>` : ''}
                       ${c.attempt_bucket && c.attempt_bucket !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('attempt_bucket', c.attempt_bucket))}</span>` : ''}
@@ -1545,6 +1988,11 @@ function renderCases() {
     state.filters.highComp = !state.filters.highComp;
     renderCases();
   });
+  document.getElementById('v2CommentsToggle')?.addEventListener('click', () => {
+    state.filters.includeComments = !state.filters.includeComments;
+    renderKPIs();
+    renderCases();
+  });
   els.viewContainer.querySelectorAll('[data-case-id]').forEach((row) => {
     row.addEventListener('click', () => {
       const target = state.cases.find((x) => x.id === row.getAttribute('data-case-id'));
@@ -1585,12 +2033,18 @@ function renderResources() {
 function openDrawer(c) {
   state.selectedCase = c;
   const tone = isPassed(c) ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
-  els.drawerBadge.innerHTML = `<span class="v2-badge ${tone}">${esc(taxLabel('outcome', c.outcome))}</span>`;
+  const tierBadge = c.sample_tier === 'comment' ? ` <span class="v2-badge">${esc(taxLabel('sample_tier', 'comment'))}</span>` : '';
+  els.drawerBadge.innerHTML = `<span class="v2-badge ${tone}">${esc(taxLabel('outcome', c.outcome))}</span>${tierBadge}`;
   els.drawerTitle.textContent = `${c.home_region && c.home_region !== 'unknown' ? c.home_region : 'OCI'} · ${c.source_platform}`;
   els.drawerLink.href = c.source_url || '#';
 
   const f = t('drawerFields');
   const postedFmt = String(c.posted_at || '—').replace('T', ' ').replace(/(\.\d+)?Z$/, ' UTC').slice(0, 20);
+  const enrichNotes = (Array.isArray(c.enrichment_sources) ? c.enrichment_sources : [])
+    .map((s) => (s === 'op_reply' ? t('enrichedOpReply') : s === 'vlm_image' ? t('enrichedVlm') : ''))
+    .filter(Boolean)
+    .join(' · ');
+
   const rows = [
     [f.posted, postedFmt],
     [t('dims').attempt_bucket, taxLabel('attempt_bucket', c.attempt_bucket)],
@@ -1604,8 +2058,47 @@ function openDrawer(c) {
     [f.preauth, `${taxLabel('preauth_status', c.preauth_status)}${c.preauth_note && c.preauth_note !== '未提' ? ` · ${c.preauth_note}` : ''}`],
     [f.failure, `${taxLabel('failure_stage', c.failure_stage)}${c.error_code && c.error_code !== '未提' && c.error_code !== '无' ? ` · ${c.error_code}` : ''}`],
     [f.fillNotes, c.info_fill_notes !== '未提' ? c.info_fill_notes : ''],
+    [t('enrichedLabel'), enrichNotes],
     [f.summary, c.raw_summary],
     [f.tips, c.key_tips !== '未提' ? c.key_tips : ''],
+  ].filter(([, v]) => v && v !== '—' && v !== '未说明' && v !== 'Unknown');
+
+  els.drawerBody.innerHTML = rows
+    .map(
+      ([k, v]) => `<div style="margin-bottom:12px">
+        <div class="v2-bar-sub" style="margin-bottom:2px">${esc(k)}</div>
+        <div style="font-size:13px;line-height:1.6">${esc(v)}</div>
+      </div>`
+    )
+    .join('');
+
+  els.drawerBackdrop.classList.add('is-open');
+  els.drawer.classList.add('is-open');
+}
+
+function openProvisionDrawer(p) {
+  state.selectedCase = p;
+  els.drawerBadge.innerHTML = provOutcomeBadge(p.provision_outcome);
+  els.drawerTitle.textContent = `${p.region && p.region !== 'unknown' ? p.region : 'OCI'} · ${p.source_platform}`;
+  els.drawerLink.href = p.source_url || '#';
+
+  const f = t('drawerFields');
+  const postedFmt = String(p.posted_at || '—').replace('T', ' ').replace(/(\.\d+)?Z$/, ' UTC').slice(0, 20);
+  const shapeTxt = [
+    taxLabel('shape_family', p.shape_family),
+    p.spec_label && p.spec_label !== 'unknown' ? p.spec_label : '',
+  ]
+    .filter((x) => x && x !== '未说明' && x !== 'Unknown')
+    .join(' · ');
+
+  const rows = [
+    [f.posted, postedFmt],
+    [t('dims').home_region, p.region !== 'unknown' ? p.region : ''],
+    [t('bootFieldTier'), taxLabel('account_tier', p.account_tier)],
+    [t('bootFieldShape'), shapeTxt],
+    [t('bootFieldWait'), taxLabel('wait_bucket', p.wait_bucket)],
+    [t('bootFieldMethod'), p.method === 'script' ? t('bootMethodScript') : p.method === 'manual' ? t('bootMethodManual') : ''],
+    [f.summary, p.raw_summary],
   ].filter(([, v]) => v && v !== '—' && v !== '未说明' && v !== 'Unknown');
 
   els.drawerBody.innerHTML = rows
@@ -1634,6 +2127,7 @@ function showToast(msg) {
 
 function renderActiveView() {
   if (state.activeTab === 'overview') renderOverview();
+  else if (state.activeTab === 'boot') renderBoot();
   else if (state.activeTab === 'reports') renderReports();
   else renderCases();
 }
@@ -1691,8 +2185,9 @@ async function init() {
 
   initSlapButton();
 
-  const [cases, insights, reports, taxonomy, resources] = await Promise.all([
+  const [cases, provisions, insights, reports, taxonomy, resources] = await Promise.all([
     fetchJson('./data/cases.json', []),
+    fetchJson('./data/provisions.json', []),
     fetchJson('./data/insights.json', null),
     fetchJson('./data/reports.json', []),
     fetchJson('./data/taxonomy.json', {}),
@@ -1700,6 +2195,7 @@ async function init() {
   ]);
 
   state.cases = Array.isArray(cases) ? cases : [];
+  state.provisions = Array.isArray(provisions) ? provisions : [];
   state.insights = insights;
   state.reports = Array.isArray(reports) ? reports : [];
   state.taxonomy = taxonomy || {};

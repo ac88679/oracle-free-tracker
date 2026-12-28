@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/ac88679/oracle-free-tracker/data/provisions-schema.json",
+  "title": "Oracle Cloud Free Tier VM Provisioning Record (V2.3)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "source_platform",
+      "source_url",
+      "posted_at",
+      "collected_at",
+      "region",
+      "account_tier",
+      "shape_family",
+      "spec_label",
+      "provision_outcome",
+      "wait_bucket",
+      "method",
+      "raw_summary"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string" },
+      "source_platform": { "type": "string" },
+      "source_url": { "type": "string", "format": "uri" },
+      "posted_at": { "type": "string" },
+      "collected_at": { "type": "string" },
+      "related_case_id": { "type": ["string", "null"] },
+      "region": { "type": "string" },
+      "account_tier": { "type": "string", "enum": ["free", "payg", "unknown"] },
+      "shape_family": { "type": "string", "enum": ["arm_a1", "amd_micro", "both", "unknown"] },
+      "spec_label": { "type": "string" },
+      "provision_outcome": { "type": "string", "enum": ["instant_success", "script_success", "out_of_capacity"] },
+      "wait_bucket": { "type": "string", "enum": ["instant", "hours", "1_to_3d", "4_to_7d", "over_7d", "unknown"] },
+      "method": { "type": "string", "enum": ["manual", "script", "unknown"] },
+      "author_key": { "type": ["string", "null"] },
+      "raw_summary": { "type": "string" }
+    }
+  }
+}

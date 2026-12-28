@@ -81,13 +81,14 @@
     "raw_summary": "Linux.do 用户 @xu1213 于 2026-12-25 反馈用当天刚收到的邮储银行绿卡通万事达卡尝试注册甲骨文仍触发 ABC。",
     "geo_match": "unknown",
     "card_issuer": "other",
-    "card_product": "unknown",
+    "card_product": "绿卡通",
     "email_type": "unknown",
     "preauth_status": "unknown",
     "failure_stage": "final_abc",
     "attempt_bucket": "first",
-    "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "cooldown_mentioned": "none_rapid",
+    "is_realtime_post": true,
+    "author_key": "linuxdo:xu1213"
   },
   {
     "id": "linuxdo-3430178-1",
@@ -145,8 +146,9 @@
     "email_type": "unknown",
     "preauth_status": "charged_then_abc",
     "failure_stage": "final_abc",
-    "attempt_bucket": "unknown",
+    "attempt_bucket": "first",
     "cooldown_mentioned": "unknown",
-    "is_realtime_post": true
+    "is_realtime_post": true,
+    "author_key": "linuxdo:langmouren"
   }
 ]

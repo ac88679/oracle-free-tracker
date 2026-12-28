@@ -1,6 +1,6 @@
 {
   "name": "oracle-free-tracker",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "license": "MIT",
   "description": "NoABC — Oracle Cloud Always Free signup tracker & empirical insights dashboard on Cloudflare Workers Free",
   "repository": {
@@ -10,9 +10,10 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/sync-data.mjs && node scripts/build-insights.mjs",
+    "ingest": "node scripts/ingest-drafts.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "check": "node scripts/sync-data.mjs --check && node scripts/build-insights.mjs --check && node --check src/worker.js && node --check public/js/app.js && node --check public/js/studio-motion.js"
+    "check": "node scripts/sync-data.mjs --check && node scripts/build-insights.mjs --check && node --check src/worker.js && node --check scripts/ingest-drafts.mjs && node --check public/js/app.js && node --check public/js/studio-motion.js"
   },
   "devDependencies": {
     "wrangler": "^4.136.3"

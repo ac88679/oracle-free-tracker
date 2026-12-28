@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/Cloudflare_Workers-Free_Tier-f38020?style=flat-square&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers Free" />
   <img src="https://img.shields.io/badge/runtime_deps-0-15803d?style=flat-square" alt="Zero Runtime Dependencies" />
   <img src="https://img.shields.io/badge/i18n-中文_%2F_EN-52525b?style=flat-square" alt="Bilingual ZH / EN" />
-  <img src="https://img.shields.io/badge/data-290%2B_verified_cases-0d0d0d?style=flat-square" alt="Verified Cases" />
+  <img src="https://img.shields.io/badge/data-370%2B_cases_%2B_VM_logs-0d0d0d?style=flat-square" alt="Verified Cases" />
 </p>
 
 </div>
@@ -30,20 +30,21 @@
 
 都说甲骨文（Oracle Cloud）永久免费云「撬龟壳」全看玄学——**NoABC** 长期整理 NodeSeek、Linux.do、V2EX、NodeLoc、LowEndTalk 与 Oracle 官方社区的真实下号与 ABC 报错反馈，把零散的帖子沉淀为可核验、可回溯的结构化数据，直接回答三个问题：
 
-- **今天好不好过**：近期过审率走势、风控松紧体感（偏松 / 常态 / 偏紧）与月度波段
-- **怎么配更稳**：基于真实样本自动计算高胜率组合、热门发卡行、推荐时段与失败冷却节奏
-- **哪些说法是玄学**：把统计检验无显著差异的社区传言折叠祛魅，同时持续用近 60 天新数据对照老规律是否变盘
+- **今天好不好过**：含评论区跟风修正的真实过审率体感、主帖/跟风双口径对照与月度波段
+- **怎么配更稳**：基于真实样本（叠加楼主自回与截图识别补全）自动计算高胜率组合、热门银行、推荐时段与冷却节奏
+- **号下来好不好开机**：汇总各区域免费号与升级按量付费（PAYG）开 ARM（A1）和 AMD（1C1G）的实测情况，避免过审选到无货区
+- **哪些说法是玄学**：把统计检验无显著差异的社区传言折叠祛魅，并用近 60 天新数据持续对照老规律是否变盘
 
 ---
 
 ## 核心特性
 
 - **🎯 首屏实测推荐 Bento**：实时按样本量与通过率自动推算首选组合、热门银行、北京时间建议时段与冷却节奏，一键滑块切换「高胜率配置 / 避坑提醒」，点胶囊直接筛选对应原帖。
-- **🔬 规律动态对照 + 6 项玄学祛魅**：同步对比全量与近 60 天社区实测，判断「失败后冷却 / 本地直连 / 三地一致 / 实体信用卡 / 申请次数 / 上午低谷」是否依然吻合；将无明显差别的说法默认折叠在单行手风琴中。
+- **💬 评论区跟风修正 + 免费截图识别**：Cloudflare Worker 延迟 2 小时拉取热帖前 20 楼评论与截图，调用 Workers AI 免费 `gemma-4-26b-a4b-it` 自动合并楼主后续回复、识别控制台/银行卡/抢机截图，并对跟风尝试做同人 24h 去重后输出更真实的双口径过审率。
+- **🖥️ 各区开机实测视图**：独立追踪过审后开 ARM（A1.Flex）与 AMD（1C1G）的真实反馈，按区域对比免费号 vs 升级按量付费（PAYG）开出率，并与总览热门过审地区一键联动。
+- **🔬 规律动态对照 + 6 项玄学祛魅**：同步对比全量与近 60 天社区实测，判断 5 项核心做法与上午低谷是否依然吻合；将无明显差别的说法默认折叠在单行手风琴中。
 - **📈 月度波段 × Oracle 官方事件**：按月展示过审松紧，并挂接 Oracle 财报与 Always Free 政策调整节点，点击直接看事件前后 ±14 天过审偏移。
-- **🗂️ 按月分片 + 零数据库架构**：真实案例按月分片存放在 `data/cases/YYYY-MM.json`，构建期自动合并去重并离线计算统计模型；无数据库、无前端框架运行时依赖。
-- **⚡ 极限节省 Cloudflare Free 额度**：静态资源走边缘节点（0 Worker 调用），单一 Cron Trigger 复用多源预筛，KV 日写入量低于免费上限 3%。
-- **🌓 极简工作室视觉与双语体验**：沿用 [`transitions.dev`](https://github.com/Jakubantalik/transitions.dev) 黑白极简美学与免费微动效（含 `prefers-reduced-motion` 无障碍支持），中英双语自动检测、深浅色切换，外加右侧悬浮「拍龟壳」互动点赞。
+- **⚡ 全程零费用自动化**：Cloudflare Workers Free（单一 Cron + KV + Workers AI 每日 10,000 免费 Neurons）负责抓取、看图与结构化预抽；Public 免费 GitHub Actions 定时合库校验（0 大模型消耗）；外部 Gemini 仅保留每周/每月 1 次复盘总结。
 
 ---
 
@@ -53,11 +54,11 @@
   <img src="./docs/architecture-zh.jpg" alt="NoABC 系统架构图（Cloudflare Workers Free + Gemini Agent 定时任务）" width="100%" />
 </p>
 
-- **前端采集层（Cloudflare Workers Free）**：单一 Cron（每 30 分钟）负责 Telegram 频道正则预筛与每日 Exa 官方动态抓取，结果暂存 `INBOX_KV`，通过只读 `/api/inbox` 与轻量去重索引 `/api/cases?ids=1` 交接。
-- **智能加工层（Gemini Agent 定时任务）**：
-  - **日常同步（每日 3 次）**：拉取 `/api/inbox` 并对主力论坛做补搜，经核验、去重与多轮尝试拆分后，按 V2.2 Schema 写入当月分片 `data/cases/YYYY-MM.json` 与 `data/events.json`。
-  - **周/月复盘任务**：读取离线构建生成的 `insights.json`、月度波段与官方事件，生成中英双语复盘写入 `data/reports.json`。
-- **构建与安全边界**：GitHub 仓库作为唯一真源，提交后自动触发 `npm run build` 离线合并分片并生成边缘静态站点（0 Worker 请求消耗）；Worker 全程不持有 `GITHUB_TOKEN`，`POST /api/likes` 启用同源 `Origin` 校验与单 IP 冷却节流保护免费 KV 写配额。
+- **边缘采集与免费多模态抽取（Cloudflare Workers Free + Workers AI）**：单一 Cron（每 30 分钟）双轨扫描 Telegram 频道（注册帖 + 开机帖），发帖满 2 小时后调 Exa `/contents` 拉取前 20 楼评论与过滤后截图，调用免费 `@cf/google/gemma-4-26b-a4b-it`（`enable_thinking: false`）完成楼主自回补全、跟风去重、截图硬信息提取与开机/官方事件抽取，标准草稿存入 `INBOX_KV` 并通过 `/api/inbox?drafts=1` 暴露。
+- **全自动合库与复盘分工**：
+  - **日常自动合库（Public 免费 GitHub Actions，0 AI）**：`.github/workflows/sync-inbox.yml` 每日定时 2 次运行纯 Node 脚本 `scripts/ingest-drafts.mjs`，拉取草稿执行字段回填、同人 24h 去重与全量 `npm run check` 校验后自动提交 `data/cases/`、`data/provisions/` 与 `data/events.json`。
+  - **周/月复盘（Gemini Agent 定时任务）**：读取离线构建好的 `insights.json`（双口径过审率、月度波段、官方事件与各区开机小结），撰写中英双语复盘提交 `data/reports.json`。
+- **构建与安全边界**：GitHub 仓库作为唯一真源，提交后自动触发 `npm run build` 离线合并分片并部署边缘静态站点（0 Worker 请求消耗）；Worker 全程不持有 `GITHUB_TOKEN`，`POST /api/likes` 启用同源 `Origin` 校验与单 IP 冷却节流。
 
 ---
 
@@ -82,7 +83,9 @@
 | --- | --- | --- |
 | Workers 请求数 | 100,000 次/天 | Cron 48 次/天 + API 轻量请求（静态资源 0 计次） |
 | Cron Triggers | 5 个/账号 | **仅占 1 个**（`*/30 * * * *` 复用 TG 抓取与每日 06:00 UTC 事件检索） |
-| Workers KV | 读 100,000 / 写 1,000 次/天 | 约 10–30 次写/天（`< 3%` 免费额度） |
+| Workers AI | 10,000 Neurons/天 | Gemma 4 关思考：看图 ~9 / 抽全楼 ~26 Neurons，日耗 `< 800`（`< 8%`） |
+| Workers KV | 读 100,000 / 写 1,000 次/天 | 约 20–40 次写/天（`< 4%` 免费额度） |
+| GitHub Actions | Public 仓库无限免费 | 纯 Node 定时合库，每日 2 次每次 `< 20s`（0 AI） |
 | 数据库成本 | — | **\$0**（纯 Git 分片 JSON + 构建期离线计算） |
 
 ---
@@ -129,8 +132,9 @@ npm run dev
 | --- | --- | --- |
 | `/api/health` | `GET` | 服务版本、KV 绑定与 Secret 就绪状态检查 |
 | `/api/cases` | `GET` | 返回合并去重后的全部结构化案例（从静态 Assets 读取） |
-| `/api/cases?ids=1&days=60` | `GET` | 轻量去重索引，仅返回近 N 天的 `id / source_url / posted_at` |
-| `/api/inbox?since=<ISO>&pending=1` | `GET` | 返回 KV 暂存的 7 天 TG 候选帖与 14 天事件，动态标注入库状态 `ingested`，支持 `?pending=1` 仅看未入库项 |
+| `/api/cases?ids=1&days=60` | `GET` | 轻量去重索引，仅返回近 N 天的 `id / source_url / posted_at / sample_tier / completeness` |
+| `/api/provisions` | `GET` | 返回各区开机与抢机实测记录（支持 `?ids=1&days=N`） |
+| `/api/inbox?pending=1&drafts=1` | `GET` | 返回 KV 暂存候选帖、事件及 Gemma 4 已抽取的标准草稿，动态标注 `ingested` |
 | `/api/likes` | `GET / POST` | 读取或防抖累加「拍龟壳」互动计数（`POST` 限同源 + 单 IP 冷却） |
 
 ---

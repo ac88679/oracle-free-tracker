@@ -1,10 +1,14 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "outcome": {
     "approved": { "zh": "过审通过", "en": "Approved" },
     "rejected": { "zh": "拒审 / ABC", "en": "Rejected / ABC" },
     "upgraded_payg": { "zh": "过审（已升级）", "en": "Approved (+PAYG)" },
     "unknown": { "zh": "未明确", "en": "Unknown" }
+  },
+  "sample_tier": {
+    "post": { "zh": "主帖实测", "en": "Main Post" },
+    "comment": { "zh": "评论跟风", "en": "Reply Try" }
   },
   "geo_match": {
     "full_match": { "zh": "三地一致", "en": "Full Match" },
@@ -66,6 +70,36 @@
     "ccb_muse": { "zh": "建行 MUSE", "en": "CCB MUSE" },
     "unknown": { "zh": "未提及", "en": "Unknown" }
   },
+  "account_tier": {
+    "free": { "zh": "免费号", "en": "Free Tier" },
+    "payg": { "zh": "升级按量", "en": "PAYG" },
+    "unknown": { "zh": "未说明", "en": "Unknown" }
+  },
+  "shape_family": {
+    "arm_a1": { "zh": "ARM (A1)", "en": "ARM (A1.Flex)" },
+    "amd_micro": { "zh": "AMD (1C1G)", "en": "AMD (1C1G)" },
+    "both": { "zh": "ARM + AMD", "en": "ARM & AMD" },
+    "unknown": { "zh": "未说明", "en": "Unknown" }
+  },
+  "provision_outcome": {
+    "instant_success": { "zh": "手动直开", "en": "Direct Launch" },
+    "script_success": { "zh": "脚本抢到", "en": "Script Grabbed" },
+    "out_of_capacity": { "zh": "没机器", "en": "No Capacity" }
+  },
+  "provision_status": {
+    "available": { "zh": "能直开", "en": "Direct OK" },
+    "waitable": { "zh": "得挂脚本", "en": "Script / Wait" },
+    "scarce": { "zh": "基本没机器", "en": "Out of Stock" },
+    "low_n": { "zh": "反馈还少", "en": "Few Reports" }
+  },
+  "wait_bucket": {
+    "instant": { "zh": "当场开出", "en": "Instant" },
+    "hours": { "zh": "几小时内", "en": "Hours" },
+    "1_to_3d": { "zh": "蹲 1–3 天", "en": "1–3d" },
+    "4_to_7d": { "zh": "蹲 4–7 天", "en": "4–7d" },
+    "over_7d": { "zh": "蹲 1 周+", "en": "7d+" },
+    "unknown": { "zh": "未说明", "en": "Unknown" }
+  },
   "email_type": {
     "labels": {
       "qq": { "zh": "QQ 邮箱", "en": "QQ Mail" },
@@ -95,6 +129,7 @@
       "icbc": { "zh": "工商银行", "en": "ICBC" },
       "ccb": { "zh": "建设银行", "en": "CCB" },
       "abc_bank": { "zh": "农业银行", "en": "ABC Bank" },
+      "psbc": { "zh": "邮储银行", "en": "PSBC" },
       "bocom": { "zh": "交通银行", "en": "BoCom" },
       "citic": { "zh": "中信银行", "en": "CITIC" },
       "spdb": { "zh": "浦发银行", "en": "SPDB" },
@@ -118,6 +153,7 @@
       "icbc": ["icbc", "工行", "工商", "工商银行", "宇宙行", "工行2233", "工行星座"],
       "ccb": ["ccb", "建行", "建设", "建设银行", "muse"],
       "abc_bank": ["abc_bank", "农行", "农业银行", "agricultural bank"],
+      "psbc": ["psbc", "邮储", "邮政", "邮储银行", "中国邮政储蓄银行", "绿卡邮储"],
       "bocom": ["bocom", "交行", "交通银行"],
       "citic": ["citic", "中信", "中信银行"],
       "spdb": ["spdb", "浦发", "浦发银行"],

@@ -3,19 +3,65 @@ import keywordsConfig from '../config/keywords.json';
 const KV_KEYS = {
   POSTS: 'inbox:posts',
   EVENTS: 'inbox:events',
+  DRAFTS: 'inbox:drafts',
   TG_CURSOR: 'cursor:tg',
   LAST_RUN: 'meta:last_run',
   LIKES: 'stats:likes',
 };
 
+const GEMMA_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const POST_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 const EVENT_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
-const MAX_INBOX_POSTS = 200;
+const DRAFT_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
+const FIRST_ENRICH_DELAY_MS = 2 * 60 * 60 * 1000;
+const SECOND_ENRICH_AGE_MS = 14 * 60 * 60 * 1000;
+const SECOND_ENRICH_GAP_MS = 10 * 60 * 60 * 1000;
+const MAX_ENRICH_PER_TICK = 2;
+const MAX_IMAGES_PER_POST = 2;
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_INBOX_POSTS = 220;
 const MAX_INBOX_EVENTS = 100;
 const MAX_TG_PAGES = 6;
 const EXA_UTC_HOUR = 6;
 const LIKE_IP_COOLDOWN_MS = 3000;
 const likeRateMap = new Map();
+
+const REGION_ALIASES = [
+  [/ap-tokyo|tokyo|东京/i, 'Tokyo'],
+  [/ap-osaka|osaka|大阪|大版/i, 'Osaka'],
+  [/ap-seoul|seoul|首尔/i, 'Seoul'],
+  [/ap-chuncheon|chuncheon|春川/i, 'Chuncheon'],
+  [/ap-singapore-2|singapore\s*west|新加坡西/i, 'Singapore West'],
+  [/ap-singapore|singapore|新加坡/i, 'Singapore'],
+  [/us-sanjose|us-sj|san\s*jose|sanjose|圣何塞/i, 'San Jose'],
+  [/us-phoenix|phoenix|凤凰城/i, 'Phoenix'],
+  [/us-ashburn|ashburn|阿什本/i, 'Ashburn'],
+  [/us-chicago|chicago|芝加哥/i, 'Chicago'],
+  [/eu-frankfurt|frankfurt|法兰克福/i, 'Frankfurt'],
+  [/eu-amsterdam|amsterdam|阿姆斯特丹/i, 'Amsterdam'],
+  [/eu-paris|paris|france|巴黎|法国/i, 'Paris'],
+  [/eu-marseille|marseille|马赛/i, 'Marseille'],
+  [/uk-london|uk-south|london|伦敦|英国/i, 'London'],
+  [/ap-mumbai|mumbai|孟买/i, 'Mumbai'],
+  [/ap-hyderabad|hyderabad|海得拉巴/i, 'Hyderabad'],
+  [/ap-sydney|sydney|悉尼/i, 'Sydney'],
+  [/ap-melbourne|melbourne|墨尔本/i, 'Melbourne'],
+  [/sa-saopaulo|s[aã]o\s*paulo|圣保罗/i, 'Sao Paulo'],
+  [/sa-vinhedo|vinhedo/i, 'Vinhedo'],
+  [/ca-toronto|toronto|多伦多/i, 'Toronto'],
+  [/me-jeddah|jeddah|吉达/i, 'Jeddah'],
+  [/me-dubai|dubai|迪拜/i, 'Dubai'],
+];
+
+export function normalizeRegionName(raw) {
+  if (!raw || typeof raw !== 'string') return 'unknown';
+  const s = raw.trim();
+  if (!s || /^(unknown|未提|未知|none|null|-)$/i.test(s)) return 'unknown';
+  for (const [re, canonical] of REGION_ALIASES) {
+    if (re.test(s)) return canonical;
+  }
+  return s.length <= 28 ? s : 'unknown';
+}
 
 function isSameOriginPost(request, url) {
   const origin = request.headers.get('origin');
@@ -59,12 +105,6 @@ function escapeRegex(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/**
- * Compile keyword matchers from config/keywords.json:
- * - Always case-insensitive (/i)
- * - Short pure-ASCII acronyms (e.g. ABC, OCI) wrapped with (?<![a-z0-9])...(?![a-z0-9])
- *   so Chinese mixed text ("被abc了", "龟壳oci") matches while English words ("social") do not.
- */
 export function compileTermRegex(term, maxShortLen = 4) {
   const escaped = escapeRegex(term.trim());
   const isShortAscii = /^[a-z0-9]+$/i.test(term.trim()) && term.trim().length <= maxShortLen;
@@ -74,11 +114,16 @@ export function compileTermRegex(term, maxShortLen = 4) {
 
 export function compileKeywordMatchers(cfg = keywordsConfig) {
   const maxShortLen = cfg?.matching?.short_ascii_max_len ?? 4;
+  const compileList = (arr) => (arr || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) }));
   return {
-    entities: (cfg.entities || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) })),
-    positive: (cfg.positive_actions || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) })),
-    negative: (cfg.negative_actions || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) })),
-    exclude: (cfg.exclude_noise || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) })),
+    entities: compileList(cfg.entities),
+    positive: compileList(cfg.positive_actions),
+    negative: compileList(cfg.negative_actions),
+    exclude: compileList(cfg.exclude_noise),
+    provPositive: compileList(cfg.provision_positive),
+    provNegative: compileList(cfg.provision_negative),
+    provContext: compileList(cfg.provision_context),
+    provExclude: compileList(cfg.provision_exclude),
   };
 }
 
@@ -89,16 +134,31 @@ export function matchPostText(text, matchers) {
 
   const hitPos = matchers.positive.filter((m) => m.re.test(text)).map((m) => m.term);
   const hitNeg = matchers.negative.filter((m) => m.re.test(text)).map((m) => m.term);
-  if (hitPos.length === 0 && hitNeg.length === 0) return null;
-
   const hitExclude = matchers.exclude.filter((m) => m.re.test(text)).map((m) => m.term);
-  if (hitExclude.length > 0) return null;
+  const isSignup = (hitPos.length > 0 || hitNeg.length > 0) && hitExclude.length === 0;
+
+  const hitProvPos = (matchers.provPositive || []).filter((m) => m.re.test(text)).map((m) => m.term);
+  const hitProvNeg = (matchers.provNegative || []).filter((m) => m.re.test(text)).map((m) => m.term);
+  const hitProvCtx = (matchers.provContext || []).filter((m) => m.re.test(text)).map((m) => m.term);
+  const hitProvExcl = (matchers.provExclude || []).filter((m) => m.re.test(text)).map((m) => m.term);
+  const isProvision =
+    (hitProvPos.length > 0 || hitProvNeg.length > 0 || (hitProvCtx.length > 0 && (hitPos.length > 0 || hitNeg.length > 0))) &&
+    hitProvExcl.length === 0;
+
+  if (!isSignup && !isProvision) return null;
+
+  const category = isSignup && isProvision ? 'both' : isSignup ? 'signup' : 'provision';
+  const allPos = [...new Set([...hitPos, ...hitProvPos])];
+  const allNeg = [...new Set([...hitNeg, ...hitProvNeg])];
 
   return {
+    category,
     entities: hitEntities,
     positive: hitPos,
     negative: hitNeg,
-    signal: hitPos.length > 0 && hitNeg.length > 0 ? 'mixed' : hitPos.length > 0 ? 'positive' : 'negative',
+    prov_positive: hitProvPos,
+    prov_negative: hitProvNeg,
+    signal: allPos.length > 0 && allNeg.length > 0 ? 'mixed' : allPos.length > 0 ? 'positive' : 'negative',
   };
 }
 
@@ -124,6 +184,565 @@ function stripHtmlTags(html) {
   );
 }
 
+export function normalizeThreadUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  const ld = s.match(/^(https?:\/\/linux\.do\/t\/(?:topic\/)?\d+)(?:\/\d+)?/i);
+  if (ld) return `${ld[1]}/1`;
+  const ns = s.match(/^(https?:\/\/(?:www\.)?nodeseek\.com\/post-\d+)-\d+/i);
+  if (ns) return `${ns[1]}-1`;
+  return s;
+}
+
+export function filterThreadImages(platform, text, primaryImage, extraImageLinks = []) {
+  const rawList = [...new Set([primaryImage, ...(extraImageLinks || [])].filter(Boolean))];
+  const hasInlineImgCue = /(?:image\s+\d+\s*[×x]\s*\d+|IMG_\d+|paste-|\.(?:png|jpe?g|webp)|\b\d+\s*KB\b)/i.test(text || '');
+  const byHash = new Map();
+  const ordered = [];
+
+  for (const url of rawList) {
+    if (!/^https?:\/\//i.test(url)) continue;
+    if (/favicon|avatar|user_avatar|letter_avatar|emoji|sticker|\/static\/image\/|site-logo/i.test(url)) {
+      continue;
+    }
+    // Avoid Discourse auto-generated OpenGraph title card when post body has no inline image
+    if (platform === 'linuxdo' && url === primaryImage && !hasInlineImgCue) {
+      continue;
+    }
+    const hashM = url.match(/\/([0-9a-f]{40})(?:_2_(\d+)x(\d+))?\.(?:png|jpe?g|webp)/i);
+    if (hashM) {
+      const hash = hashM[1].toLowerCase();
+      const area = hashM[2] && hashM[3] ? Number(hashM[2]) * Number(hashM[3]) : 9_999_999;
+      const prev = byHash.get(hash);
+      if (!prev || area > prev.area) {
+        byHash.set(hash, { url, area });
+      }
+    } else {
+      ordered.push(url);
+    }
+  }
+
+  const deduped = [...[...byHash.values()].map((x) => x.url), ...ordered];
+  return deduped.slice(0, MAX_IMAGES_PER_POST);
+}
+
+function estimateReplyCount(platform, text) {
+  if (!text) return 0;
+  if (platform === 'linuxdo') {
+    const m = [...text.matchAll(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},\s+202\d,\s+\d{1,2}:\d{2}[ap]m\s+(\d+)\b/gi)];
+    return Math.max(0, m.length - 1);
+  }
+  const m = [...text.matchAll(/\s#(\d+)\b/g)].map((x) => Number(x[1])).filter((n) => n >= 1 && n <= 100);
+  return new Set(m).size;
+}
+
+function arrayBufferToBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+export function extractFirstJsonObject(raw) {
+  if (!raw) return null;
+  if (typeof raw === 'object') return raw;
+  const cleaned = String(raw)
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```\s*$/i, '')
+    .trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start === -1 || end === -1 || end <= start) return null;
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+
+async function runGemmaJson(env, messages, maxTokens = 1100) {
+  if (!env.AI) return null;
+  const res = await env.AI.run(GEMMA_MODEL, {
+    messages,
+    max_tokens: maxTokens,
+    temperature: 0,
+    chat_template_kwargs: { enable_thinking: false },
+  });
+  const content =
+    typeof res?.response === 'string'
+      ? res.response
+      : res?.choices?.[0]?.message?.content || res?.response || null;
+  return extractFirstJsonObject(content);
+}
+
+export function normalizeAuthorKey(platform, rawAuthor) {
+  const s = String(rawAuthor || '')
+    .replace(/楼主$/g, '')
+    .trim();
+  if (!s || /^unknown$/i.test(s)) return null;
+  const handle = s.split(/\s*\(/)[0].trim().replace(/^@/, '').toLowerCase();
+  if (!handle) return null;
+  return `${platform}:${handle}`;
+}
+
+export function isConcreteProvisionRecord(p) {
+  if (!p || typeof p !== 'object') return false;
+  if (!['instant_success', 'script_success', 'out_of_capacity'].includes(p.provision_outcome || p.outcome)) {
+    return false;
+  }
+  const hasShape = p.shape_family === 'arm_a1' || p.shape_family === 'amd_micro' || p.shape_family === 'both';
+  const hasSpec = Boolean(p.spec_label && p.spec_label !== 'unknown' && /\d+\s*[cuh+-]\s*\d+/i.test(p.spec_label));
+  const isOut = (p.provision_outcome || p.outcome) === 'out_of_capacity';
+  const quoteCue = /(抢到|抢机|枪机|没抢到|抢不到|开不出|开不了|无资源|没资源|容量不足|没容量|out of.*capacity|a1\.flex|e2\.1|arm|amd|1c1g|1h1g|1u1g|2c12g|4c24g|2\+12|4-24|实例)/i.test(
+    `${p.quote || ''} ${p.raw_summary || ''}`
+  );
+  return isOut || hasShape || hasSpec || quoteCue;
+}
+
+const THREAD_EXTRACT_PROMPT = `你是严格的数据提取器。请分析下方甲骨文云(OCI)论坛帖子全文（含楼主1楼与评论区），输出纯 JSON（不要 markdown 代码块）。
+严格区分两类事：
+1) 账号注册过审（op_case / comment_samples）：提交注册表单、绑卡预授权、通过下号或触发 ABC/多账号被拒。纯讨论开机/无资源的老号帖 op_case.is_signup_case 填 false。
+2) 开机开实例（provisions）：账号已过审后，创建 VPS 实例（ARM A1.Flex / 2C12G / 4C24G 或 AMD E2.1.Micro / 1C1G）成功开出、挂脚本抢到、或报容量不足无资源。严禁把单纯“注册成功/第一台甲骨文”误填进 provisions！
+
+提取规则：
+- op_case：合并【楼主1楼 + 楼主在评论区的所有后续自回】补全字段。未提及一律填 "unknown" 或 null，绝不脑补。
+- comment_samples：仅提取【非楼主】且【明确最近/今日/刚刚亲自尝试注册并有通过或失败结果】的跟风评论。识别反话（如“谢谢好心人又浪费5分钟”= rejected/ABC）。剔除纯提问、羡慕、纯玩梗无本次尝试、陈年旧事。同一用户只保留 1 条。
+- provisions：提取主楼或评论中明确提到创建/抢购机器实例或无容量的记录。未明确说是免费号还是升级按量(PAYG)时 account_tier 必须填 "unknown"！挂 muse/脚本抢到的 outcome 填 "script_success"；手动直接开出填 "instant_success"；开不出/没容量填 "out_of_capacity"。
+
+JSON Schema:
+{"op_case":{"is_signup_case":true,"author":"","outcome":"approved|upgraded_payg|rejected|unknown","home_region":"英文区域名或unknown","proxy_used":null,"ip_type":"direct|mobile|residential|datacenter|unknown","card_type":"credit|debit|virtual|unknown","card_brand":"Visa|Mastercard|Amex|UnionPay|JCB|unknown","card_region":"CN|US|HK|SG|UK|unknown","card_issuer":"银行名或unknown","card_product":"如boc_2233/cmb_allcurrency/hsbc_hk_blue或unknown","email_type":"qq|163|gmail|outlook|icloud|custom|edu|unknown","geo_match":"full_match|partial|mismatch|unknown","preauth_status":"passed_refunded|charged_then_abc|no_charge_abc|bank_declined|unknown","preauth_note":"未提","failure_stage":"none|email_or_form|card_verify|final_abc|unknown","error_code":"ABC|transaction_declined|multi_account|无|未提","attempt_bucket":"first|2_to_3|4_plus|multiple_unspecified|unknown","cooldown_mentioned":"none_rapid|within_24h|1_to_3d|4_to_7d|over_7d|unknown","is_realtime_post":true,"used_op_reply":false,"arm_a1_note":"未提","info_fill_notes":"未提","key_tips":"未提","raw_summary":"一句话客观中文摘要"},"comment_samples":[{"floor":2,"author":"","outcome":"approved|rejected","error_code":"ABC|multi_account|无|未提","card_issuer":"unknown","proxy_used":null,"cooldown_mentioned":"unknown","raw_summary":"一句话客观中文摘要"}],"provisions":[{"floor":1,"author":"","region":"英文区域名或unknown","account_tier":"free|payg|unknown","shape_family":"arm_a1|amd_micro|both|unknown","spec_label":"4C24G|2C12G|1C1G|unknown","provision_outcome":"instant_success|script_success|out_of_capacity","wait_bucket":"instant|hours|1_to_3d|4_to_7d|over_7d|unknown","method":"manual|script|unknown","quote":"原文短句","raw_summary":"一句话客观中文摘要"}]}
+
+帖子全文：
+`;
+
+const VLM_IMAGE_PROMPT = `提取Oracle Cloud截图中的肉眼清晰可读硬事实，输出纯JSON（未清晰出现一律填"unknown"或null，严禁猜测马赛克或通用加载页）：
+{"image_type":"oci_console|grab_notification|bank_card_or_sms|signup_spinner|welcome_email|error_popup|other","home_region":"英文区域名或unknown","card_issuer":"银行名或unknown","card_product":"卡产品名或unknown","card_type":"credit|debit|unknown","card_brand":"Visa|Mastercard|Amex|unknown","email_domain":"如gmail.com或unknown","billing_country":"CN|US|HK|unknown","upgrading_payg":null,"provision_shape":"VM.Standard.A1.Flex|VM.Standard.E2.1.Micro|unknown","provision_spec":"2C12G|4C24G|1C1G|unknown","provision_status":"success|out_of_capacity|unknown","extra_clues":""}`;
+
+async function fetchImageAsDataUrl(imgUrl) {
+  try {
+    const resp = await fetch(imgUrl, {
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; NoABC-Tracker/2.3)' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!resp.ok) return null;
+    const ct = (resp.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!ct.startsWith('image/')) return null;
+    const buf = await resp.arrayBuffer();
+    if (!buf || buf.byteLength < 800 || buf.byteLength > MAX_IMAGE_BYTES) return null;
+    return `data:${ct};base64,${arrayBufferToBase64(buf)}`;
+  } catch {
+    return null;
+  }
+}
+
+function makeBaseSlugId(platform, url, publishedAt) {
+  const day = String(publishedAt || '').slice(0, 10).replace(/-/g, '') || '00000000';
+  const ld = String(url).match(/linux\.do\/t\/(?:topic\/)?(\d+)/i);
+  if (ld) return `ld-${ld[1]}-${day}`;
+  const ns = String(url).match(/nodeseek\.com\/post-(\d+)/i);
+  if (ns) return `ns-${ns[1]}-${day}`;
+  const tail = String(url).replace(/[^a-z0-9]+/gi, '-').slice(-24).toLowerCase();
+  return `${platform}-${tail}-${day}`;
+}
+
+async function enrichSinglePost(env, post, exaRecord, nowIso) {
+  const text = (exaRecord?.text || post.snippet || '').slice(0, 11000);
+  const replyCount = estimateReplyCount(post.platform, text);
+  const imgUrls = filterThreadImages(post.platform, text, exaRecord?.image, exaRecord?.extras?.imageLinks);
+
+  const parsed = await runGemmaJson(
+    env,
+    [{ role: 'user', content: `${THREAD_EXTRACT_PROMPT}标题：${post.title}\n发布时间：${post.published_at}\n链接：${post.url}\n\n${text}` }],
+    1300
+  );
+  if (!parsed) return null;
+
+  const baseId = makeBaseSlugId(post.platform, post.url, post.published_at);
+  const canonUrl = normalizeThreadUrl(post.url);
+  const opRaw = parsed.op_case || {};
+  const opAuthorKey = normalizeAuthorKey(post.platform, opRaw.author);
+  const enrichmentSources = [];
+  if (opRaw.used_op_reply) enrichmentSources.push('op_reply');
+
+  let opRegion = normalizeRegionName(opRaw.home_region);
+  const rawProvs = Array.isArray(parsed.provisions) ? parsed.provisions.filter(isConcreteProvisionRecord) : [];
+
+  // Run free VLM on up to 2 filtered screenshots ONLY if key fields remain unknown
+  const opNeedsImg =
+    opRaw.is_signup_case !== false &&
+    (opRegion === 'unknown' ||
+      !opRaw.card_issuer ||
+      opRaw.card_issuer === 'unknown' ||
+      !opRaw.card_type ||
+      opRaw.card_type === 'unknown');
+  const provNeedsImg = rawProvs.some(
+    (p) => normalizeRegionName(p.region) === 'unknown' || !p.shape_family || p.shape_family === 'unknown'
+  );
+
+  if (imgUrls.length > 0 && (opNeedsImg || provNeedsImg || post.category !== 'signup')) {
+    for (const imgUrl of imgUrls) {
+      const dataUrl = await fetchImageAsDataUrl(imgUrl);
+      if (!dataUrl) continue;
+      const vlm = await runGemmaJson(
+        env,
+        [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: VLM_IMAGE_PROMPT },
+              { type: 'image_url', image_url: { url: dataUrl } },
+            ],
+          },
+        ],
+        420
+      );
+      if (!vlm || vlm.image_type === 'signup_spinner' || vlm.image_type === 'welcome_email') continue;
+
+      let usedThisImg = false;
+      const vRegion = normalizeRegionName(vlm.home_region);
+      if (opRegion === 'unknown' && vRegion !== 'unknown') {
+        opRegion = vRegion;
+        usedThisImg = true;
+      }
+      if ((!opRaw.card_issuer || opRaw.card_issuer === 'unknown') && vlm.card_issuer && vlm.card_issuer !== 'unknown') {
+        opRaw.card_issuer = vlm.card_issuer;
+        usedThisImg = true;
+      }
+      if ((!opRaw.card_product || opRaw.card_product === 'unknown') && vlm.card_product && vlm.card_product !== 'unknown') {
+        opRaw.card_product = vlm.card_product;
+        usedThisImg = true;
+      }
+      if ((!opRaw.card_type || opRaw.card_type === 'unknown') && ['credit', 'debit'].includes(vlm.card_type)) {
+        opRaw.card_type = vlm.card_type;
+        usedThisImg = true;
+      }
+      if ((!opRaw.card_brand || opRaw.card_brand === 'unknown') && vlm.card_brand && vlm.card_brand !== 'unknown') {
+        opRaw.card_brand = vlm.card_brand;
+        usedThisImg = true;
+      }
+      if ((!opRaw.card_region || opRaw.card_region === 'unknown') && vlm.billing_country && vlm.billing_country !== 'unknown') {
+        opRaw.card_region = vlm.billing_country;
+        usedThisImg = true;
+      }
+      if ((!opRaw.email_type || opRaw.email_type === 'unknown') && vlm.email_domain && vlm.email_domain !== 'unknown') {
+        opRaw.email_type = vlm.email_domain;
+        usedThisImg = true;
+      }
+      if (vlm.upgrading_payg === true && opRaw.outcome === 'approved') {
+        opRaw.outcome = 'upgraded_payg';
+        usedThisImg = true;
+      }
+      // Backfill provision record from grab-script / error screenshot
+      if (vlm.provision_status === 'success' || vlm.provision_status === 'out_of_capacity') {
+        const shapeFam = /A1\.Flex/i.test(vlm.provision_shape || '')
+          ? 'arm_a1'
+          : /E2\.1/i.test(vlm.provision_shape || '')
+            ? 'amd_micro'
+            : 'unknown';
+        if (rawProvs.length > 0) {
+          for (const p of rawProvs) {
+            if (normalizeRegionName(p.region) === 'unknown' && vRegion !== 'unknown') p.region = vRegion;
+            if ((!p.shape_family || p.shape_family === 'unknown') && shapeFam !== 'unknown') p.shape_family = shapeFam;
+            if ((!p.spec_label || p.spec_label === 'unknown') && vlm.provision_spec && vlm.provision_spec !== 'unknown') {
+              p.spec_label = vlm.provision_spec.replace(/\s+/g, '');
+            }
+          }
+        } else if (vRegion !== 'unknown' || shapeFam !== 'unknown') {
+          rawProvs.push({
+            floor: 1,
+            author: opRaw.author || '',
+            region: vRegion,
+            account_tier: 'unknown',
+            shape_family: shapeFam,
+            spec_label: (vlm.provision_spec || 'unknown').replace(/\s+/g, ''),
+            provision_outcome: vlm.provision_status === 'out_of_capacity' ? 'out_of_capacity' : 'script_success',
+            wait_bucket: 'unknown',
+            method: vlm.image_type === 'grab_notification' ? 'script' : 'unknown',
+            raw_summary: post.title,
+          });
+        }
+        usedThisImg = true;
+      }
+      if (usedThisImg && !enrichmentSources.includes('vlm_image')) {
+        enrichmentSources.push('vlm_image');
+      }
+    }
+  }
+
+  let caseDraft = null;
+  if (opRaw.is_signup_case !== false && ['approved', 'upgraded_payg', 'rejected'].includes(opRaw.outcome)) {
+    caseDraft = {
+      id: baseId,
+      source_platform: post.platform,
+      source_url: canonUrl,
+      posted_at: post.published_at,
+      collected_at: nowIso,
+      outcome: opRaw.outcome,
+      home_region: opRegion,
+      proxy_used: typeof opRaw.proxy_used === 'boolean' ? opRaw.proxy_used : null,
+      proxy_region: 'unknown',
+      ip_type: ['residential', 'datacenter', 'mobile', 'direct'].includes(opRaw.ip_type) ? opRaw.ip_type : 'unknown',
+      card_type: ['credit', 'debit', 'prepaid', 'virtual'].includes(opRaw.card_type) ? opRaw.card_type : 'unknown',
+      card_brand: ['Visa', 'Mastercard', 'Amex', 'UnionPay', 'JCB'].includes(opRaw.card_brand) ? opRaw.card_brand : 'unknown',
+      card_region: opRaw.card_region && opRaw.card_region !== 'unknown' ? String(opRaw.card_region).toUpperCase().slice(0, 4) : 'unknown',
+      preauth_note: opRaw.preauth_note || '未提',
+      info_fill_notes: opRaw.info_fill_notes || '未提',
+      error_code: opRaw.error_code || (opRaw.outcome === 'rejected' ? 'ABC' : '无'),
+      arm_a1_note: opRaw.arm_a1_note || '未提',
+      key_tips: opRaw.key_tips || '未提',
+      raw_summary: (opRaw.raw_summary || post.title || '').slice(0, 220),
+      geo_match: ['full_match', 'partial', 'mismatch'].includes(opRaw.geo_match) ? opRaw.geo_match : 'unknown',
+      card_issuer: opRaw.card_issuer || 'unknown',
+      card_product: opRaw.card_product || 'unknown',
+      email_type: opRaw.email_type || 'unknown',
+      preauth_status: ['passed_refunded', 'charged_then_abc', 'no_charge_abc', 'bank_declined'].includes(opRaw.preauth_status)
+        ? opRaw.preauth_status
+        : 'unknown',
+      failure_stage: ['none', 'email_or_form', 'card_verify', 'final_abc'].includes(opRaw.failure_stage)
+        ? opRaw.failure_stage
+        : opRaw.outcome === 'rejected'
+          ? 'final_abc'
+          : 'none',
+      attempt_bucket: ['first', '2_to_3', '4_plus', 'multiple_unspecified'].includes(opRaw.attempt_bucket)
+        ? opRaw.attempt_bucket
+        : 'unknown',
+      cooldown_mentioned: ['none_rapid', 'within_24h', '1_to_3d', '4_to_7d', 'over_7d'].includes(opRaw.cooldown_mentioned)
+        ? opRaw.cooldown_mentioned
+        : 'unknown',
+      is_realtime_post: typeof opRaw.is_realtime_post === 'boolean' ? opRaw.is_realtime_post : true,
+      sample_tier: 'post',
+      author_key: opAuthorKey,
+      enrichment_sources: enrichmentSources,
+    };
+  }
+
+  const seenAuthorsInThread = new Set(opAuthorKey ? [opAuthorKey] : []);
+  const commentDrafts = [];
+  for (const c of Array.isArray(parsed.comment_samples) ? parsed.comment_samples : []) {
+    if (!['approved', 'rejected'].includes(c?.outcome)) continue;
+    const aKey = normalizeAuthorKey(post.platform, c.author);
+    if (!aKey || seenAuthorsInThread.has(aKey)) continue;
+    seenAuthorsInThread.add(aKey);
+    const floor = Number(c.floor) || commentDrafts.length + 2;
+    commentDrafts.push({
+      id: `${baseId}#c${floor}`,
+      source_platform: post.platform,
+      source_url: canonUrl,
+      posted_at: post.published_at,
+      collected_at: nowIso,
+      outcome: c.outcome,
+      home_region: 'unknown',
+      proxy_used: typeof c.proxy_used === 'boolean' ? c.proxy_used : null,
+      proxy_region: 'unknown',
+      ip_type: 'unknown',
+      card_type: 'unknown',
+      card_brand: 'unknown',
+      card_region: 'unknown',
+      preauth_note: '未提',
+      info_fill_notes: '评论区跟风实测',
+      error_code: c.error_code || (c.outcome === 'rejected' ? 'ABC' : '无'),
+      arm_a1_note: '未提',
+      key_tips: '未提',
+      raw_summary: (c.raw_summary || `${c.author} 在评论区反馈跟风尝试${c.outcome === 'approved' ? '通过' : '遇 ABC 被拒'}。`).slice(0, 200),
+      geo_match: 'unknown',
+      card_issuer: c.card_issuer || 'unknown',
+      card_product: 'unknown',
+      email_type: 'unknown',
+      preauth_status: 'unknown',
+      failure_stage: c.outcome === 'rejected' ? 'final_abc' : 'none',
+      attempt_bucket: 'unknown',
+      cooldown_mentioned: ['none_rapid', 'within_24h', '1_to_3d', '4_to_7d', 'over_7d'].includes(c.cooldown_mentioned)
+        ? c.cooldown_mentioned
+        : 'unknown',
+      is_realtime_post: true,
+      sample_tier: 'comment',
+      author_key: aKey,
+      enrichment_sources: ['comment_followup'],
+    });
+  }
+
+  const provisionDrafts = [];
+  const seenProvAuthors = new Set();
+  for (const p of rawProvs) {
+    const floor = Number(p.floor) || 1;
+    const pAuthor = normalizeAuthorKey(post.platform, p.author) || `floor:${floor}`;
+    if (seenProvAuthors.has(pAuthor)) continue;
+    seenProvAuthors.add(pAuthor);
+    const pRegion = normalizeRegionName(p.region !== 'unknown' ? p.region : floor === 1 ? opRegion : 'unknown');
+    const pOut = ['instant_success', 'script_success', 'out_of_capacity'].includes(p.provision_outcome)
+      ? p.provision_outcome
+      : 'out_of_capacity';
+    provisionDrafts.push({
+      id: floor === 1 ? `prov-${baseId}` : `prov-${baseId}#c${floor}`,
+      source_platform: post.platform,
+      source_url: canonUrl,
+      posted_at: post.published_at,
+      collected_at: nowIso,
+      related_case_id: floor === 1 && caseDraft ? caseDraft.id : null,
+      region: pRegion,
+      account_tier: ['free', 'payg'].includes(p.account_tier)
+        ? p.account_tier
+        : floor === 1 && caseDraft?.outcome === 'upgraded_payg'
+          ? 'payg'
+          : 'unknown',
+      shape_family: ['arm_a1', 'amd_micro', 'both'].includes(p.shape_family) ? p.shape_family : 'unknown',
+      spec_label: p.spec_label && p.spec_label !== 'unknown' ? String(p.spec_label).toUpperCase().slice(0, 16) : 'unknown',
+      provision_outcome: pOut,
+      wait_bucket: ['instant', 'hours', '1_to_3d', '4_to_7d', 'over_7d'].includes(p.wait_bucket) ? p.wait_bucket : 'unknown',
+      method: ['manual', 'script'].includes(p.method)
+        ? p.method
+        : pOut === 'script_success'
+          ? 'script'
+          : 'unknown',
+      author_key: pAuthor.startsWith('floor:') ? opAuthorKey : pAuthor,
+      raw_summary: (p.raw_summary || p.quote || post.title || '').slice(0, 220),
+    });
+  }
+
+  const stillMissingCore =
+    Boolean(caseDraft) &&
+    isPassedOutcome(caseDraft.outcome) &&
+    (caseDraft.home_region === 'unknown' || caseDraft.card_issuer === 'unknown');
+  const needsFollowup = replyCount >= 8 || stillMissingCore || post.category !== 'signup';
+
+  return {
+    replyCount,
+    needsFollowup,
+    caseDraft,
+    commentDrafts,
+    provisionDrafts,
+  };
+}
+
+function isPassedOutcome(outcome) {
+  return outcome === 'approved' || outcome === 'upgraded_payg';
+}
+
+async function fetchExaThreadContents(apiKey, urls) {
+  if (!apiKey || urls.length === 0) return new Map();
+  const resp = await fetch('https://api.exa.ai/contents', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': apiKey },
+    body: JSON.stringify({
+      urls,
+      text: { maxCharacters: 11000 },
+      extras: { imageLinks: 6 },
+      livecrawl: 'always',
+      livecrawlTimeout: 11000,
+    }),
+  });
+  if (!resp.ok) return new Map();
+  const json = await resp.json();
+  const map = new Map();
+  for (const r of json.results || []) {
+    if (r?.url) map.set(normalizeThreadUrl(r.url), r);
+  }
+  return map;
+}
+
+async function extractOfficialEventDrafts(env, incomingEvents) {
+  if (!env.AI || !Array.isArray(incomingEvents) || incomingEvents.length === 0) return [];
+  const prompt = `筛选下方候选链接，只保留真正与 Oracle 官方财报(earnings_quarter)、Oracle Cloud Always Free 政策/配额调整(policy_change)、OCI/Oracle Alloy 新区域上线扩容(region_expansion)、或官方免费促销(promo_campaign)直接相关的官方大事（剔除无关水文、普通博客教程、第三方无关新闻）。
+若无合格事件，输出 {"events":[]}。若有，输出纯 JSON：
+{"events":[{"date":"YYYY-MM-DD","type":"earnings_quarter|policy_change|region_expansion|promo_campaign","title_zh":"","title_en":"","summary_zh":"50字内客观中文摘要","summary_en":"1-sentence objective summary","source_url":""}]}
+
+候选列表：
+${JSON.stringify(incomingEvents.slice(0, 8).map((e) => ({ url: e.url, title: e.title, date: e.published_at, snippet: e.snippet })))}`;
+
+  const parsed = await runGemmaJson(env, [{ role: 'user', content: prompt }], 900);
+  const out = [];
+  for (const ev of parsed?.events || []) {
+    if (!ev?.source_url || !['earnings_quarter', 'policy_change', 'region_expansion', 'promo_campaign'].includes(ev.type)) {
+      continue;
+    }
+    const dateStr = String(ev.date || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
+    const slug = ev.source_url.replace(/^https?:\/\/[^/]+\//i, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 32).toLowerCase();
+    out.push({
+      id: `ora-${slug || ev.type}-${dateStr.replace(/-/g, '')}`,
+      date: dateStr,
+      type: ev.type,
+      title_zh: String(ev.title_zh || '').slice(0, 120),
+      title_en: String(ev.title_en || '').slice(0, 140),
+      summary_zh: String(ev.summary_zh || '').slice(0, 240),
+      summary_en: String(ev.summary_en || '').slice(0, 280),
+      source_url: ev.source_url,
+    });
+  }
+  return out;
+}
+
+function mergeDraftStore(existingStore, batchResults, eventDrafts, nowMs) {
+  const trimRecent = (arr, maxLen) =>
+    (Array.isArray(arr) ? arr : []).filter((x) => {
+      const ts = Date.parse(x.collected_at || x.posted_at || x.date || 0) || nowMs;
+      return nowMs - ts <= DRAFT_RETENTION_MS;
+    }).slice(0, maxLen);
+
+  const casesMap = new Map(trimRecent(existingStore?.cases, 220).map((x) => [x.id, x]));
+  const commentsMap = new Map(trimRecent(existingStore?.comments, 320).map((x) => [x.id, x]));
+  const provsMap = new Map(trimRecent(existingStore?.provisions, 220).map((x) => [x.id, x]));
+  const eventsMap = new Map(trimRecent(existingStore?.events, 60).map((x) => [normUrlKey(x.source_url), x]));
+
+  for (const res of batchResults) {
+    if (res.caseDraft) {
+      const prev = casesMap.get(res.caseDraft.id);
+      if (!prev) {
+        casesMap.set(res.caseDraft.id, res.caseDraft);
+      } else {
+        // Merge non-unknown fields from second enrichment pass
+        const merged = { ...prev };
+        for (const [k, v] of Object.entries(res.caseDraft)) {
+          if (v !== 'unknown' && v !== '未提' && v !== null && v !== undefined) {
+            merged[k] = v;
+          }
+        }
+        casesMap.set(res.caseDraft.id, merged);
+      }
+    }
+    for (const c of res.commentDrafts || []) {
+      commentsMap.set(c.id, c);
+    }
+    for (const p of res.provisionDrafts || []) {
+      provsMap.set(p.id, p);
+    }
+  }
+  for (const ev of eventDrafts || []) {
+    const k = normUrlKey(ev.source_url);
+    if (k && !eventsMap.has(k)) eventsMap.set(k, ev);
+  }
+
+  // Enforce 24h User-Day deduplication across threads (post beats comment)
+  const postAuthors = [...casesMap.values()].filter((c) => c.author_key);
+  const seenCommentAuthorDay = [];
+  const dedupedComments = [];
+  for (const cm of [...commentsMap.values()].sort((a, b) => (Date.parse(a.posted_at) || 0) - (Date.parse(b.posted_at) || 0))) {
+    const ts = Date.parse(cm.posted_at) || 0;
+    if (cm.author_key) {
+      const hasPostSameDay = postAuthors.some(
+        (p) => p.author_key === cm.author_key && Math.abs((Date.parse(p.posted_at) || 0) - ts) <= 86400000
+      );
+      if (hasPostSameDay) continue;
+      const hasCommentSameDay = seenCommentAuthorDay.some(
+        (prev) => prev.author_key === cm.author_key && Math.abs(prev.ts - ts) <= 86400000
+      );
+      if (hasCommentSameDay) continue;
+      seenCommentAuthorDay.push({ author_key: cm.author_key, ts });
+    }
+    dedupedComments.push(cm);
+  }
+
+  return {
+    updated_at: new Date(nowMs).toISOString(),
+    cases: [...casesMap.values()].sort((a, b) => (Date.parse(b.posted_at) || 0) - (Date.parse(a.posted_at) || 0)).slice(0, 220),
+    comments: dedupedComments.sort((a, b) => (Date.parse(b.posted_at) || 0) - (Date.parse(a.posted_at) || 0)).slice(0, 320),
+    provisions: [...provsMap.values()].sort((a, b) => (Date.parse(b.posted_at) || 0) - (Date.parse(a.posted_at) || 0)).slice(0, 220),
+    events: [...eventsMap.values()].slice(0, 60),
+  };
+}
+
 /**
  * Lightweight parser for Telegram public web preview HTML (https://t.me/s/<channel>)
  * Designed to stay well under Cloudflare Workers Free 10ms CPU budget.
@@ -145,7 +764,6 @@ export function parseTelegramHtml(html, channelId, platform) {
     const text = textMatch ? stripHtmlTags(textMatch[1]) : '';
     if (!text) continue;
 
-    // Extract first external URL inside message if present (e.g. direct nodeseek/linux.do link)
     const extLinks = [];
     const hrefRe = /href="(https?:\/\/[^"]+)"/g;
     let m;
@@ -178,12 +796,11 @@ async function fetchTelegramChannel(channel, lastCursorId, matchers) {
   let maxSeenId = Number(lastCursorId) || 0;
   let nextBefore = null;
 
-  // Fetch up to 6 pages (~120 messages) per channel per 30m window to avoid skipping busy-hour bursts
   for (let page = 0; page < MAX_TG_PAGES; page += 1) {
     const targetUrl = nextBefore ? `${channel.url}?before=${nextBefore}` : channel.url;
     const resp = await fetch(targetUrl, {
       headers: {
-        'user-agent': 'Mozilla/5.0 (compatible; OracleFreeTracker/2.0)',
+        'user-agent': 'Mozilla/5.0 (compatible; OracleFreeTracker/2.3)',
         'accept-language': 'zh-CN,zh;q=0.9,en;q=0.8',
       },
     });
@@ -201,14 +818,17 @@ async function fetchTelegramChannel(channel, lastCursorId, matchers) {
       }
       const hit = matchPostText(p.snippet, matchers);
       if (hit) {
+        const rawUrl = p.external_url || p.tg_url;
         collected.push({
           id: `${channel.id}:${p.msg_id}`,
           channel: channel.id,
           platform: channel.platform,
-          url: p.external_url || p.tg_url,
+          category: hit.category,
+          url: normalizeThreadUrl(rawUrl),
           tg_url: p.tg_url,
           published_at: p.published_at,
           collected_at: new Date().toISOString(),
+          enrich_state: 'queued',
           title: p.title,
           snippet: p.snippet,
           matched: hit,
@@ -217,7 +837,6 @@ async function fetchTelegramChannel(channel, lastCursorId, matchers) {
     }
 
     if (reachedCursor || (!lastCursorId && page >= 1)) {
-      // On first cold run without cursor, scan the latest 2 pages (~40 posts) without deep backlog
       break;
     }
     const minIdOnPage = parsed[0]?.msg_id;
@@ -238,7 +857,6 @@ async function fetchExaEvents(apiKey, now) {
     const cfg = typeof entry === 'string' ? { query: entry } : entry;
     if (!cfg || !cfg.query) continue;
 
-    // Exa API forbids sending both includeDomains and excludeDomains together
     const payload = {
       query: cfg.query,
       type: 'fast',
@@ -267,7 +885,6 @@ async function fetchExaEvents(apiKey, now) {
     const items = Array.isArray(json.results) ? json.results : [];
     for (const item of items) {
       if (!item.url) continue;
-      // Exclude individual Customer Connect support tickets from official event feed
       if (/community\.oracle\.com/i.test(item.url)) continue;
       results.push({
         id: item.id || item.url,
@@ -303,10 +920,16 @@ function canonicalThreadKey(raw) {
 }
 
 async function loadIngestedSets(env, origin) {
+  const caseIds = new Set();
   const caseUrls = new Set();
   const caseThreads = new Set();
+  const caseCompByThread = new Map();
+  const provIds = new Set();
+  const provThreads = new Set();
   const eventUrls = new Set();
-  if (!env.ASSETS) return { caseUrls, caseThreads, eventUrls };
+  if (!env.ASSETS) {
+    return { caseIds, caseUrls, caseThreads, caseCompByThread, provIds, provThreads, eventUrls };
+  }
 
   const readAssetJson = async (assetPath) => {
     try {
@@ -319,21 +942,33 @@ async function loadIngestedSets(env, origin) {
     }
   };
 
-  const [caseIndex, eventsList] = await Promise.all([
+  const [caseIndex, provIndex, eventsList] = await Promise.all([
     readAssetJson('/data/case-index.json'),
+    readAssetJson('/data/provision-index.json'),
     readAssetJson('/data/events.json'),
   ]);
 
   for (const c of caseIndex) {
+    if (c?.id) caseIds.add(c.id);
     if (!c?.source_url) continue;
     caseUrls.add(normUrlKey(c.source_url));
-    caseThreads.add(canonicalThreadKey(c.source_url));
+    const tk = canonicalThreadKey(c.source_url);
+    if (!String(c.id || '').includes('#')) {
+      caseThreads.add(tk);
+      if (typeof c.completeness === 'number') caseCompByThread.set(tk, c.completeness);
+    }
+  }
+  for (const p of provIndex) {
+    if (p?.id) provIds.add(p.id);
+    if (p?.source_url && !String(p.id || '').includes('#')) {
+      provThreads.add(canonicalThreadKey(p.source_url));
+    }
   }
   for (const e of eventsList) {
     if (!e?.source_url) continue;
     eventUrls.add(normUrlKey(e.source_url));
   }
-  return { caseUrls, caseThreads, eventUrls };
+  return { caseIds, caseUrls, caseThreads, caseCompByThread, provIds, provThreads, eventUrls };
 }
 
 function mergeAndTrim(existing, incoming, retentionMs, maxItems, nowMs) {
@@ -341,12 +976,12 @@ function mergeAndTrim(existing, incoming, retentionMs, maxItems, nowMs) {
   for (const item of existing) {
     const ts = Date.parse(item.collected_at || item.published_at || 0) || nowMs;
     if (nowMs - ts <= retentionMs) {
-      byKey.set(item.url || item.id, item);
+      byKey.set(canonicalThreadKey(item.url || item.id), item);
     }
   }
   let added = 0;
   for (const item of incoming) {
-    const k = item.url || item.id;
+    const k = canonicalThreadKey(item.url || item.id);
     if (!byKey.has(k)) {
       byKey.set(k, item);
       added += 1;
@@ -364,6 +999,7 @@ async function runScheduledIngest(env, now = new Date()) {
   }
 
   const nowMs = now.getTime();
+  const nowIso = now.toISOString();
   const matchers = compileKeywordMatchers(keywordsConfig);
   const channels = keywordsConfig.telegram_channels || [];
 
@@ -386,22 +1022,24 @@ async function runScheduledIngest(env, now = new Date()) {
     }
   }
 
+  let allPosts = (await env.INBOX_KV.get(KV_KEYS.POSTS, 'json')) || [];
   let postsAdded = 0;
+  let postsDirty = false;
+
   if (newPosts.length > 0) {
-    const existingPosts = (await env.INBOX_KV.get(KV_KEYS.POSTS, 'json')) || [];
-    const { merged, added } = mergeAndTrim(existingPosts, newPosts, POST_RETENTION_MS, MAX_INBOX_POSTS, nowMs);
+    const { merged, added } = mergeAndTrim(allPosts, newPosts, POST_RETENTION_MS, MAX_INBOX_POSTS, nowMs);
+    allPosts = merged;
     postsAdded = added;
-    if (added > 0) {
-      await env.INBOX_KV.put(KV_KEYS.POSTS, JSON.stringify(merged));
-    }
+    if (added > 0) postsDirty = true;
   }
 
   if (cursorChanged) {
     await env.INBOX_KV.put(KV_KEYS.TG_CURSOR, JSON.stringify(cursors));
   }
 
-  // Daily Exa external-event fetch at 06:00 UTC window (reusing the single */30 Cron Trigger)
+  // Daily Exa external-event fetch at 06:00 UTC window
   let eventsAdded = 0;
+  let newOfficialEventDrafts = [];
   const isExaWindow = now.getUTCHours() === EXA_UTC_HOUR && now.getUTCMinutes() < 30;
   if (isExaWindow && env.EXA_API_KEY) {
     try {
@@ -412,6 +1050,7 @@ async function runScheduledIngest(env, now = new Date()) {
         eventsAdded = added;
         if (added > 0) {
           await env.INBOX_KV.put(KV_KEYS.EVENTS, JSON.stringify(merged));
+          newOfficialEventDrafts = await extractOfficialEventDrafts(env, incomingEvents);
         }
       }
     } catch {
@@ -419,19 +1058,137 @@ async function runScheduledIngest(env, now = new Date()) {
     }
   }
 
-  if (postsAdded > 0 || eventsAdded > 0 || isExaWindow) {
+  // Delayed thread + screenshot enrichment via Exa /contents + Workers AI Gemma 4 (max 2 posts per 30m tick)
+  let enrichedCount = 0;
+  const batchResults = [];
+  if (env.EXA_API_KEY && env.AI && allPosts.length > 0) {
+    const candidates = [];
+    for (const p of allPosts) {
+      if (candidates.length >= MAX_ENRICH_PER_TICK) break;
+      if (!/^https?:\/\/(?:linux\.do|(?:www\.)?nodeseek\.com)\//i.test(p.url || '')) continue;
+      const pubMs = Date.parse(p.published_at) || 0;
+      const ageMs = nowMs - pubMs;
+      const state = p.enrich_state || 'queued';
+      if (state === 'queued' && ageMs >= FIRST_ENRICH_DELAY_MS && ageMs <= 72 * 3600 * 1000) {
+        candidates.push({ post: p, pass: 1 });
+      } else if (
+        state === 'enriched_1' &&
+        p.needs_followup &&
+        ageMs >= SECOND_ENRICH_AGE_MS &&
+        nowMs - (Date.parse(p.enriched_at) || 0) >= SECOND_ENRICH_GAP_MS
+      ) {
+        candidates.push({ post: p, pass: 2 });
+      }
+    }
+
+    if (candidates.length > 0) {
+      try {
+        const targetUrls = candidates.map((c) => normalizeThreadUrl(c.post.url));
+        const exaMap = await fetchExaThreadContents(env.EXA_API_KEY, targetUrls);
+        for (const { post, pass } of candidates) {
+          const normU = normalizeThreadUrl(post.url);
+          const exaRec = exaMap.get(normU);
+          if (!exaRec || !exaRec.text) {
+            post.enrich_state = pass === 1 ? 'enriched_1' : 'done';
+            post.enriched_at = nowIso;
+            postsDirty = true;
+            continue;
+          }
+          const enriched = await enrichSinglePost(env, post, exaRec, nowIso);
+          if (enriched) {
+            batchResults.push(enriched);
+            post.reply_count = enriched.replyCount;
+            post.needs_followup = pass === 1 && enriched.needsFollowup;
+            post.enrich_state = pass === 1 && enriched.needsFollowup ? 'enriched_1' : 'done';
+            post.enriched_at = nowIso;
+            enrichedCount += 1;
+            postsDirty = true;
+          }
+        }
+      } catch {
+        // Keep scheduled tick resilient
+      }
+    }
+  }
+
+  if (postsDirty) {
+    await env.INBOX_KV.put(KV_KEYS.POSTS, JSON.stringify(allPosts));
+  }
+
+  if (batchResults.length > 0 || newOfficialEventDrafts.length > 0) {
+    const existingDrafts = (await env.INBOX_KV.get(KV_KEYS.DRAFTS, 'json')) || {};
+    const mergedDrafts = mergeDraftStore(existingDrafts, batchResults, newOfficialEventDrafts, nowMs);
+    await env.INBOX_KV.put(KV_KEYS.DRAFTS, JSON.stringify(mergedDrafts));
+  }
+
+  if (postsAdded > 0 || eventsAdded > 0 || enrichedCount > 0 || isExaWindow) {
     await env.INBOX_KV.put(
       KV_KEYS.LAST_RUN,
       JSON.stringify({
-        ran_at: now.toISOString(),
+        ran_at: nowIso,
         posts_added: postsAdded,
         events_added: eventsAdded,
+        posts_enriched: enrichedCount,
         exa_ran: isExaWindow && Boolean(env.EXA_API_KEY),
       })
     );
   }
 
-  return { ok: true, posts_added: postsAdded, events_added: eventsAdded, cursor_changed: cursorChanged };
+  return {
+    ok: true,
+    posts_added: postsAdded,
+    events_added: eventsAdded,
+    posts_enriched: enrichedCount,
+    cursor_changed: cursorChanged,
+  };
+}
+
+function serveShardedAssetList(env, url, fullAssetPath, indexAssetPath, listKey) {
+  const idsOnly = url.searchParams.get('ids') === '1' || url.searchParams.get('format') === 'ids';
+  const daysParam = Number(url.searchParams.get('days'));
+  const assetPath = idsOnly ? indexAssetPath : fullAssetPath;
+
+  return (async () => {
+    let list = [];
+    try {
+      const assetResp = await env.ASSETS.fetch(new Request(new URL(assetPath, url.origin).toString(), { method: 'GET' }));
+      if (assetResp.ok) {
+        const parsed = await assetResp.json();
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch {
+      list = [];
+    }
+
+    const totalCount = list.length;
+    if (Number.isFinite(daysParam) && daysParam > 0) {
+      const cutoffMs = Date.now() - daysParam * 86400000;
+      list = list.filter((item) => (Date.parse(item.posted_at) || 0) >= cutoffMs);
+    }
+
+    if (idsOnly) {
+      return jsonResponse(
+        {
+          source: 'assets-sharded',
+          count: list.length,
+          total_count: totalCount,
+          days: Number.isFinite(daysParam) && daysParam > 0 ? daysParam : null,
+          updated_at: new Date().toISOString(),
+          items: list,
+        },
+        200,
+        'no-store'
+      );
+    }
+
+    return jsonResponse({
+      source: 'assets-sharded',
+      count: list.length,
+      total_count: totalCount,
+      updated_at: new Date().toISOString(),
+      [listKey]: list,
+    });
+  })();
 }
 
 export default {
@@ -443,9 +1200,10 @@ export default {
         {
           ok: true,
           service: 'oracle-free-tracker',
-          version: '2.2.0',
+          version: '2.3.0',
           kv_bound: Boolean(env.INBOX_KV),
           exa_configured: Boolean(env.EXA_API_KEY),
+          ai_bound: Boolean(env.AI),
           timestamp: new Date().toISOString(),
         },
         200,
@@ -457,49 +1215,14 @@ export default {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         return jsonResponse({ error: 'Method Not Allowed' }, 405, 'no-store');
       }
-      const idsOnly = url.searchParams.get('ids') === '1' || url.searchParams.get('format') === 'ids';
-      const daysParam = Number(url.searchParams.get('days'));
-      const assetPath = idsOnly ? '/data/case-index.json' : '/data/cases.json';
+      return serveShardedAssetList(env, url, '/data/cases.json', '/data/case-index.json', 'cases');
+    }
 
-      let list = [];
-      try {
-        const assetResp = await env.ASSETS.fetch(new Request(new URL(assetPath, url.origin).toString(), { method: 'GET' }));
-        if (assetResp.ok) {
-          const parsed = await assetResp.json();
-          if (Array.isArray(parsed)) list = parsed;
-        }
-      } catch {
-        list = [];
+    if (url.pathname === '/api/provisions') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return jsonResponse({ error: 'Method Not Allowed' }, 405, 'no-store');
       }
-
-      const totalCount = list.length;
-      if (Number.isFinite(daysParam) && daysParam > 0) {
-        const cutoffMs = Date.now() - daysParam * 86400000;
-        list = list.filter((item) => (Date.parse(item.posted_at) || 0) >= cutoffMs);
-      }
-
-      if (idsOnly) {
-        return jsonResponse(
-          {
-            source: 'assets-sharded',
-            count: list.length,
-            total_count: totalCount,
-            days: Number.isFinite(daysParam) && daysParam > 0 ? daysParam : null,
-            updated_at: new Date().toISOString(),
-            items: list,
-          },
-          200,
-          'no-store'
-        );
-      }
-
-      return jsonResponse({
-        source: 'assets-sharded',
-        count: list.length,
-        total_count: totalCount,
-        updated_at: new Date().toISOString(),
-        cases: list,
-      });
+      return serveShardedAssetList(env, url, '/data/provisions.json', '/data/provision-index.json', 'provisions');
     }
 
     if (url.pathname === '/api/likes') {
@@ -570,10 +1293,13 @@ export default {
       const sinceMs = sinceParam ? Date.parse(sinceParam) : 0;
       const pendingOnly =
         url.searchParams.get('pending') === '1' || url.searchParams.get('unprocessed') === '1';
+      const includeDrafts = url.searchParams.get('drafts') === '1';
+      const categoryFilter = url.searchParams.get('category');
 
-      const [postsRaw, eventsRaw, lastRun, tgCursors, ingested] = await Promise.all([
+      const [postsRaw, eventsRaw, draftsRaw, lastRun, tgCursors, ingested] = await Promise.all([
         env.INBOX_KV.get(KV_KEYS.POSTS, 'json'),
         env.INBOX_KV.get(KV_KEYS.EVENTS, 'json'),
+        includeDrafts ? env.INBOX_KV.get(KV_KEYS.DRAFTS, 'json') : Promise.resolve(null),
         env.INBOX_KV.get(KV_KEYS.LAST_RUN, 'json'),
         env.INBOX_KV.get(KV_KEYS.TG_CURSOR, 'json'),
         loadIngestedSets(env, url.origin),
@@ -585,12 +1311,21 @@ export default {
         return arr.filter((item) => (Date.parse(item.collected_at || item.published_at) || 0) >= sinceMs);
       };
 
-      const taggedPosts = filterSince(postsRaw).map((item) => {
-        const isIngested =
-          ingested.caseUrls.has(normUrlKey(item.url)) ||
-          ingested.caseThreads.has(canonicalThreadKey(item.url));
-        return { ...item, ingested: isIngested };
-      });
+      const taggedPosts = filterSince(postsRaw)
+        .filter((item) => {
+          if (!categoryFilter) return true;
+          const cat = item.category || item.matched?.category || 'signup';
+          return cat === categoryFilter || cat === 'both';
+        })
+        .map((item) => {
+          const tk = canonicalThreadKey(item.url);
+          const isIngested =
+            ingested.caseUrls.has(normUrlKey(item.url)) ||
+            ingested.caseThreads.has(tk) ||
+            ingested.provThreads.has(tk);
+          return { ...item, category: item.category || item.matched?.category || 'signup', ingested: isIngested };
+        });
+
       const taggedEvents = filterSince(eventsRaw).map((item) => ({
         ...item,
         ingested: ingested.eventUrls.has(normUrlKey(item.url)),
@@ -601,23 +1336,52 @@ export default {
       const posts = pendingOnly ? taggedPosts.filter((p) => !p.ingested) : taggedPosts;
       const events = pendingOnly ? taggedEvents.filter((e) => !e.ingested) : taggedEvents;
 
-      return jsonResponse(
-        {
-          ok: true,
-          kv_bound: true,
-          pending_only: pendingOnly,
-          last_run: lastRun || null,
-          tg_cursors: tgCursors && typeof tgCursors === 'object' ? tgCursors : {},
-          posts_count: posts.length,
-          pending_posts_count: pendingPostsCount,
-          events_count: events.length,
-          pending_events_count: pendingEventsCount,
-          posts,
-          events,
-        },
-        200,
-        'no-store'
-      );
+      const payload = {
+        ok: true,
+        kv_bound: true,
+        ai_bound: Boolean(env.AI),
+        pending_only: pendingOnly,
+        last_run: lastRun || null,
+        tg_cursors: tgCursors && typeof tgCursors === 'object' ? tgCursors : {},
+        posts_count: posts.length,
+        pending_posts_count: pendingPostsCount,
+        events_count: events.length,
+        pending_events_count: pendingEventsCount,
+        posts,
+        events,
+      };
+
+      if (includeDrafts) {
+        const dStore = draftsRaw && typeof draftsRaw === 'object' ? draftsRaw : {};
+        const tagCaseDraft = (c) => {
+          const tk = canonicalThreadKey(c.source_url);
+          const alreadyIn = ingested.caseIds.has(c.id) || ingested.caseThreads.has(tk);
+          return { ...c, ingested: alreadyIn };
+        };
+        const tagCommentDraft = (c) => ({ ...c, ingested: ingested.caseIds.has(c.id) });
+        const tagProvDraft = (p) => ({
+          ...p,
+          ingested:
+            ingested.provIds.has(p.id) ||
+            (!String(p.id || '').includes('#') && ingested.provThreads.has(canonicalThreadKey(p.source_url))),
+        });
+        const tagEventDraft = (e) => ({ ...e, ingested: ingested.eventUrls.has(normUrlKey(e.source_url)) });
+
+        const dCases = (dStore.cases || []).map(tagCaseDraft);
+        const dComments = (dStore.comments || []).map(tagCommentDraft);
+        const dProvs = (dStore.provisions || []).map(tagProvDraft);
+        const dEvents = (dStore.events || []).map(tagEventDraft);
+
+        payload.drafts = {
+          updated_at: dStore.updated_at || null,
+          cases: pendingOnly ? dCases.filter((x) => !x.ingested) : dCases,
+          comments: pendingOnly ? dComments.filter((x) => !x.ingested) : dComments,
+          provisions: pendingOnly ? dProvs.filter((x) => !x.ingested) : dProvs,
+          events: pendingOnly ? dEvents.filter((x) => !x.ingested) : dEvents,
+        };
+      }
+
+      return jsonResponse(payload, 200, 'no-store');
     }
 
     return env.ASSETS.fetch(request);
