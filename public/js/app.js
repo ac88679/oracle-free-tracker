@@ -1,57 +1,57 @@
-// Oracle Free Tracker V2.2 Dashboard (Vanilla ES Module, zero runtime deps)
+// Oracle Free Tracker V2.3 Dashboard (Vanilla ES Module, zero runtime deps)
 // Studio Monochrome aesthetic aligned with transitions.dev
 
 const STATIC_NO_DIFF_CLAIMS = {
   zh: [
     {
       label: '按分钟 / 整点提交',
-      desc: '每 10 分钟分桶检验无显著差异（p=0.30），发帖时间也滞后于提交时间。',
+      desc: '不同分钟段差别不大，且发帖时间本身晚于实际提交时间。',
     },
     {
       label: '月初 / 月中 / 月末放水',
-      desc: '三个时间段通过率基本持平（50% / 52% / 54%，p=0.93）。',
+      desc: '上中下旬通过率基本持平（50%–54%），没看出明显放水日。',
     },
     {
       label: '手机流量比宽带更稳',
-      desc: '手机流量 74% vs 宽带直连 77%（p=0.92），关键是不挂代理。',
+      desc: '手机流量 74% vs 家宽直连 77%，关键是不挂代理。',
     },
     {
       label: 'Visa / Mastercard / Amex 差距大',
-      desc: '三大卡组织实测接近（56% / 61% / 63%，p=0.86）。',
+      desc: '三大卡组织实测接近（56%–63%），具体卡行比卡组织更重要。',
     },
     {
       label: '必须开无痕模式',
-      desc: '无痕 81% vs 普通窗口 100%（p=0.18），更关键是关掉广告拦截插件。',
+      desc: '普通窗口同样能过，更重要的是关掉广告拦截插件。',
     },
     {
       label: '大陆卡地址写中文 / 英文 / 拼音',
-      desc: '格式间无显著差异（p=0.26）；严查字符级账单校验主要是美卡与港卡。',
+      desc: '格式间无明显差别；严查字符级账单校验主要是美卡和港卡。',
     },
   ],
   en: [
     {
-      label: 'Submitting at specific minutes / top of hour',
-      desc: '10-minute bins show no statistical difference (p=0.30), and posts lag actual submit times.',
+      label: 'Submitting on specific minutes / top of hour',
+      desc: 'Pass rates stay flat across 10-minute bins, and posts lag actual submit times.',
     },
     {
       label: 'Month-start / month-end surges',
-      desc: 'Early, mid, and late month rates are flat (50% / 52% / 54%, p=0.93).',
+      desc: 'Early, mid, and late month pass rates sit close together (50%–54%).',
     },
     {
       label: 'Mobile data beats home broadband',
-      desc: 'Mobile 74% vs. direct broadband 77% (p=0.92) — staying off proxies is what matters.',
+      desc: 'Mobile 74% vs. direct broadband 77% — staying off proxies is what matters.',
     },
     {
       label: 'Visa vs. Mastercard vs. Amex',
-      desc: 'Pass rates sit close together (56% / 61% / 63%, p=0.86).',
+      desc: 'Major networks perform similarly (56%–63%); the issuing bank matters more.',
     },
     {
       label: 'Incognito mode is mandatory',
-      desc: 'Incognito 81% vs. normal window 100% (p=0.18); disabling ad-blockers matters more.',
+      desc: 'Normal windows pass too; disabling ad-blockers matters more.',
     },
     {
       label: 'CN card address format (CN / EN / Pinyin)',
-      desc: 'No clear gap (p=0.26); strict character-level AVS checks mainly hit US and HK cards.',
+      desc: 'No clear gap; strict character-level AVS checks mainly affect US and HK cards.',
     },
   ],
 };
@@ -60,9 +60,8 @@ const I18N = {
   zh: {
     docTitle: 'NoABC · 今天龟壳好撬吗？',
     brandTag: 'OCI 永久免费',
-    heroEyebrow: 'OCI ALWAYS FREE · 社区实测',
     heroTitle: '今天龟壳好撬吗？',
-    heroDesc: '都说撬龟壳全看玄学，这里攒了 NodeSeek、Linux.do、V2EX 等社区的真实反馈，看看最近好不好过、哪些姿势真管用。',
+    heroDesc: '攒了 NodeSeek、Linux.do、V2EX 等社区实测，看最近好不好过、怎么配更稳。',
     themeDark: '深色',
     themeLight: '浅色',
     langSwitch: 'EN',
@@ -70,166 +69,140 @@ const I18N = {
     tabBoot: '各区开机',
     tabReports: '周/月复盘',
     tabCases: '全部案例',
-    kpi1: '01 · 社区实测样本',
-    kpi2: '02 · 近期过审率',
-    kpi3: '03 · 风控体感',
-    kpi4: '04 · 热门过审地区',
-    kpiTag2: '近90天',
-    kpiTag2Combined: '含跟风',
-    kpiPassTip: '单看主帖偏高（过了更爱发新帖），把评论区跟风尝试算进来更接近真实难度',
-    kpiTotalSplit: (posts, comments, tickets) =>
-      tickets > 0 ? `主帖 ${posts} · 跟风 ${comments} · 工单 ${tickets}` : `主帖 ${posts} · 跟风 ${comments}`,
+
+    kpiPassTitle: '综合过审率',
+    kpiPassTip: '单看主帖偏高（过了更爱发新帖），把评论区跟风算进来更接近真实难度',
     kpiPassSplit: (postPct, cmtPct) => `主帖 ${postPct} · 跟风 ${cmtPct}`,
-    kpiTag3: '趋势',
-    kpiTag4: '实测',
-    recentTag: (n) => `近14天 ${n}`,
-    radarSurge: '近期偏松',
-    radarNormal: '近期常态',
-    radarTight: '近期偏紧',
+    kpiRadarTitle: '近期风控',
+    kpiRadarFoot: (r14Pct, basePct) => (r14Pct ? `近14天 ${r14Pct} · 历史均值 ${basePct}` : `历史均值 ${basePct}`),
+    kpiRegionTitle: '热门过审地区',
     radarShortSurge: '偏松',
     radarShortNormal: '常态',
     radarShortTight: '偏紧',
-    baselineFoot: (pct) => `历史均值 ${pct}`,
-    topRegionSub: (n) => `已过审 ${n} 条`,
-    topRegionWithBoot: (n, bootTxt) => `已过审 ${n} 条 · 免费号${bootTxt}`,
+    topRegionSub: (n) => `${n} 条过审`,
+    topRegionWithBoot: (n, bootTxt) => `${n} 条过审 · 免费号${bootTxt}`,
     noApprovedYet: '等待更多通过记录',
-    recentTitle: '最新实测动态',
-    recentSub: '点击任意记录查看完整卡种、网络和注册细节',
-    viewAllCases: (n) => `查看全部 ${n} 条 →`,
+    statusUpdated: (d) => `更新至 ${d}`,
+    statusEmpty: '暂无记录',
 
     picksTitle: '实测怎么配更稳',
-    picksSub: (n) => `按 ${n} 条社区反馈自动算出样本最多、通过率最高的组合`,
     picksTabBest: '高胜率配置',
     picksTabPitfalls: '避坑提醒',
     pickKickerCombo: '首选组合',
     pickKickerBanks: '热门银行',
-    pickKickerTime: '建议时段 · 北京时间',
+    pickKickerTime: '建议时段 (北京时间)',
     pickKickerPace: '失败后节奏',
     pickKickerWorstCard: '高频踩坑卡',
     pickKickerRapid: '连续重试',
-    pickKickerLowTime: '低谷时段 · 北京时间',
+    pickKickerLowTime: '低谷时段 (北京时间)',
     pickKickerMismatch: '网络与三地',
     pickTagDirect: '本地直连',
     pickTagCredit: '实体信用卡',
     pickTagDebit: '实体借记卡',
     pickTagFullMatch: '三地一致',
     pickWaitVal: '隔 1 天+',
-    pickRapidVal: '24h 内连刷',
-    pickComboFoot: (app, n, secPct, secApp, secN) =>
-      secN ? `${app}/${n} 过 · 信用卡+三地一致 ${secPct} (${secApp}/${secN})` : `${app}/${n} 过`,
-    pickBanksFoot: '点卡行看实测案例 · 实体卡优先',
-    pickTimeFoot: (app, n, lowSlot, lowPct) => `${app}/${n} 过 · 避开 ${lowSlot} (${lowPct})`,
-    pickLowTimeFoot: (app, n, bestSlot, bestPct) => `${app}/${n} 过 · 晚间 ${bestSlot} 达 ${bestPct}`,
-    pickPaceFoot: (share) => `${share} 的过审号经过多次重试`,
+    pickComboFoot: (secPct) => (secPct ? `三地一致 + 信用卡也达 ${secPct}` : '直连 + 实体信用卡实测最稳'),
+    pickBanksKickerRight: '干净样本',
+    pickBanksFoot: '直连或三地一致条件下',
+    pickTimeFoot: (lowSlot, lowPct) => `避开 ${lowSlot} (${lowPct})`,
+    pickLowTimeFoot: (bestSlot, bestPct) => `晚间 ${bestSlot} 达 ${bestPct}`,
+    pickPaceFoot: (share) => `${share} 过审号经过多次重试`,
     pickCmpWait: '隔1天+',
     pickCmpRapid: '连刷',
-    pickWorstCardFoot: (app, n) => `${app}/${n} 过 · 大陆地址易卡 AVS 校验`,
-    pickRapidFoot: (app, n, waitPct) => `${app}/${n} 过 · 冷却 1 天以上升至 ${waitPct}`,
-    pickMismatchFoot: (mApp, mN, pPct, pApp, pN) => `三地不符 ${mApp}/${mN} · 挂代理 ${pPct} (${pApp}/${pN})`,
+    pickWorstCardFoot: '大陆地址易卡账单校验',
+    pickRapidFoot: (waitPct) => `冷却 1 天以上升至 ${waitPct}`,
+    pickMismatchFoot: (directPct) => `不挂代理直连达 ${directPct}`,
     pickTagMismatch: '三地不一致',
     pickTagProxy: '使用代理',
+    shiftNotices: {
+      credit_over_debit: '近 60 天动态：直连借记卡通过率追近信用卡，选卡可参考下方「热门实测卡」',
+      cooldown: '近 60 天动态：冷却间隔带来的差距有波动，可结合最新实测参考',
+      no_proxy: '近 60 天动态：直连与代理差距有波动，可结合最新实测参考',
+      geo_match: '近 60 天动态：三地一致性差距有波动，可结合最新实测参考',
+      first_vs_retry: '近 60 天动态：首试与重试差距有波动，可结合最新实测参考',
+    },
+
     slapLabel: '拍龟壳',
     slapAria: '觉得有用就拍一下龟壳',
     slapParticles: ['+1', '啪!', '好撬!', '退散ABC!', '稳了!', '拍一下', '手感不错'],
     slapFeverParticles: ['啪啪啪!', '龟壳松了!', '玄学+10%', '屁股红了!', '必下号!'],
 
-    rulesTitle: '常见规律实测对照',
-    rulesSub: '用全部社区实测与近 60 天数据对照，看常见做法是否依然管用',
-    statusHolding: '依然吻合',
-    statusShifting: '近期有变',
-    statusWatch: '样本还少',
-    recent60Prefix: '近 60 天',
-    allTimePrefix: '全部',
-    ruleLabels: {
-      cooldown: { name: '失败后冷却', a: '冷却 1 天以上', b: '24h 内连刷' },
-      no_proxy: { name: '网络环境', a: '本地直连', b: '使用代理' },
-      geo_match: { name: '三地一致', a: '三地一致', b: '不一致' },
-      credit_over_debit: { name: '直连卡种', a: '实体信用卡', b: '借记卡' },
-      first_vs_retry: { name: '申请次数', a: '首次提交', b: '多次重试' },
-    },
-    retryShareNote: (pct, multi, tot) => `已过审中 ${pct}（${multi}/${tot}）为多次重试后通过`,
-    timeTitle: '按时段看（北京时间 · 仅实时发帖）',
-    timeSubNote: (n) => `共 ${n} 条实时帖`,
-    morningDipHolding: '上午偏低 · 依然吻合',
-    morningDipShifting: '上午偏低 · 近期减弱',
-    morningDipWatch: '持续观察',
+    recentTitle: '最新实测动态',
+    viewAllCases: (n) => `查看全部 ${n} 条`,
+
     timeSlots: {
       '02_07': '02:00–07:59',
       '08_13': '08:00–13:59',
       '14_19': '14:00–19:59',
       '20_01': '20:00–01:59',
     },
-    mythAccTrigger: '历史 268 例实测：6 项未见明显差别的说法',
+    mythAccTrigger: '实测没看出差别的 6 个说法（整点抢、月末放水、无痕模式等）',
 
-    dimIssuerTitle: '按发卡行看',
-    dimCardTitle: '按卡种与热门卡',
+    dimIssuerTitle: '常见发卡行',
+    dimProductTitle: '热门实测卡',
     dimRegionTitle: '过审热门地区',
-    dimCountSub: '过/总',
-    dimApprovedSub: '过审条数',
-    netDirect: '直连（未挂代理）',
+    netDirect: '直连',
     netProxy: '使用代理',
-    trendTitle: '每周过审率走势与官方动态',
-    trendSub: '横轴为当周最新记录日期（不含官方纯投诉工单区），点击下方节点查看官方动态前后 14 天变化',
+    trendTitle: '每周过审率走势',
     trendSegCombined: '含评论跟风',
     trendSegPost: '仅看主帖',
     trendShiftMarker: '纳入跟风评论',
     noTrend: '带日期的注册记录还不够，暂无法绘制走势图。',
 
     bootTitle: '号下来了，好开机器吗？',
-    bootSub: '不少人过了 ABC 才发现选的区域没机器。这里汇总近期各区开 ARM（A1）和 AMD（1C1G）的真实反馈，点地区可筛选下方记录。',
-    bootTile1Label: '近期开机反馈',
-    bootTile1Foot: (inst, scr, out) => `直开 ${inst} · 脚本抢到 ${scr} · 没机器 ${out}`,
     bootTile2Label: '免费号 vs 升级按量',
-    bootTile2Foot: '升级按量预扣 $100 验证后退回，不超免费额度不扣费',
+    bootTile2Foot: '升级预扣 $100 验证后退回，不超免费额度不扣费',
     bootCmpFree: '免费号',
     bootCmpPayg: '升级号',
-    bootTile3Label: '选区参考',
-    bootEasyPrefix: '较好开：',
-    bootHardPrefix: '免费号难开：',
+    bootTile3Label: '选区一眼看（点地区筛选）',
+    bootEasyPrefix: '较好开',
+    bootHardPrefix: '免费号难开',
     bootColRegion: '区域',
     bootColFreeArm: '免费号 ARM (A1)',
     bootColFreeAmd: '免费号 AMD (1C1G)',
     bootColPayg: '升级按量 (PAYG)',
-    bootColCount: '反馈数',
-    bootCellCnt: (ok, out) => `${ok}开 / ${out}缺`,
-    bootFeedTitle: '最新开机与抢机反馈',
+    bootColCount: '反馈',
+    bootFeedTitle: '开机实测',
     bootAllRegions: '全部区域',
     bootAllTiers: '全部账号',
     bootAllShapes: '全部机型',
-    bootClearRegion: (reg) => `正在看 ${reg} ×`,
+    bootClearRegion: (reg) => `清除筛选：${reg} ×`,
     bootEmpty: '还没有符合当前筛选条件的开机反馈。',
-    bootDrawerTitle: '开机反馈详情',
     bootMethodManual: '手动创建',
-    bootMethodScript: '脚本 / Muse 自动抢',
+    bootMethodScript: '脚本 / 自动抢',
     bootFieldTier: '账号类型',
     bootFieldShape: '实例规格',
     bootFieldWait: '等待耗时',
     bootFieldMethod: '开机方式',
-    funnelTitle: '预授权与被拒环节',
-    funnelSub: '包含 Oracle 官方社区工单记录，区分银行拒付与甲骨文风控 ABC',
-    preauthHeading: '扣款预授权情况',
-    failureHeading: '失败卡点',
 
-    monthlyTitle: '月度走势与 Oracle 官方动态',
-    monthlySub: '黄点代表当月有 Oracle 财报或政策调整，点击下方事件查看前后 ±14 天过审变化',
+    monthlyTitle: '月度走势与官方动态',
+    monthlyEventLegend: '含官方动态',
+    showAllEvents: (n) => `全部 ${n} 条动态`,
+    collapseEvents: '收起',
     waveLooser: '偏松',
     waveNormal: '常态',
     waveTighter: '偏紧',
     waveLowN: '样本少',
+    reportTypeWeekly: '周报',
+    reportTypeMonthly: '月报',
+    reportOutlookLabel: '下期关注',
     reportsTitle: '周报与月报',
     noReports: '暂无复盘记录，每周或每月结合月度走势与官方动态更新。',
-    searchPlaceholder: '搜索地区、发卡行、2233、ABC 报错或关键词…',
+
+    searchPlaceholder: '搜索地区、银行、2233、ABC 报错…',
     allOutcome: '全部结果',
-    allRegion: '全部主区域',
-    allIssuer: '全部发卡行',
-    allGeo: '三地一致性',
-    allPreauth: '预授权情况',
+    allRegion: '全部地区',
+    allIssuer: '全部银行',
+    allGeo: '三地一致',
+    allPreauth: '预授权',
     allWindow: '全部时间',
     win7: '近 7 天',
     win30: '近 30 天',
     win90: '近 90 天',
-    cleanOnly: '仅看直连 + 实体卡',
+    cleanOnly: '直连 + 实体卡',
     highComp: '信息较完整',
+    moreFilters: '更多筛选',
+    resetFilters: '重置',
     includeCommentsToggle: (n) => `含评论跟风 (+${n})`,
     enrichedLabel: '信息补全',
     enrichedOpReply: '楼主后续回复',
@@ -241,10 +214,6 @@ const I18N = {
     copied: '已复制链接',
     openSource: '查看原帖',
     footerData: '数据整理自公开社区实测帖，仅供参考',
-    passRejectNote: (app, rej, tickets) =>
-      tickets > 0 ? `${app} 过 · ${rej} 拒 · ${tickets} 工单` : `${app} 过 · ${rej} 拒`,
-    statusSynced: (n) => `已收录 ${n} 条实测`,
-    statusEmpty: '暂无记录',
     dims: {
       card_issuer: '发卡行',
       card_product: '卡产品',
@@ -270,10 +239,8 @@ const I18N = {
   en: {
     docTitle: 'NoABC · Will OCI Let You In Today?',
     brandTag: 'OCI FREE',
-    heroEyebrow: 'OCI ALWAYS FREE · COMMUNITY LOG',
     heroTitle: 'Will OCI Let You In Today?',
-    heroDesc:
-      'People call Oracle Free Tier signups pure luck. Here are real community reports — see if today looks loose or tight, and what actually works.',
+    heroDesc: 'Real community reports from NodeSeek, Linux.do, and V2EX — see current odds and what works.',
     themeDark: 'Dark',
     themeLight: 'Light',
     langSwitch: '中文',
@@ -281,155 +248,127 @@ const I18N = {
     tabBoot: 'Instances',
     tabReports: 'Reviews',
     tabCases: 'All Cases',
-    kpi1: '01 · Community Reports',
-    kpi2: '02 · Recent Pass Rate',
-    kpi3: '03 · Risk Signal',
-    kpi4: '04 · Top Approved Region',
-    kpiTag2: '90D',
-    kpiTag2Combined: 'ALL TRIES',
+
+    kpiPassTitle: 'Pass Rate',
     kpiPassTip: 'Main posts skew higher (approved users post more); including reply tries reflects realistic odds.',
-    kpiTotalSplit: (posts, comments, tickets) =>
-      tickets > 0 ? `${posts} posts · ${comments} replies · ${tickets} tickets` : `${posts} posts · ${comments} replies`,
     kpiPassSplit: (postPct, cmtPct) => `Posts ${postPct} · Replies ${cmtPct}`,
-    kpiTag3: 'TREND',
-    kpiTag4: 'ACTUAL',
-    recentTag: (n) => `14d: ${n}`,
-    radarSurge: 'Looser Lately',
-    radarNormal: 'Normal',
-    radarTight: 'Tighter Lately',
+    kpiRadarTitle: 'Risk Signal',
+    kpiRadarFoot: (r14Pct, basePct) => (r14Pct ? `14d ${r14Pct} · Avg ${basePct}` : `Historical avg ${basePct}`),
+    kpiRegionTitle: 'Top Approved Region',
     radarShortSurge: 'Looser',
     radarShortNormal: 'Normal',
     radarShortTight: 'Tighter',
-    baselineFoot: (pct) => `Historical avg ${pct}`,
     topRegionSub: (n) => `${n} approved`,
     topRegionWithBoot: (n, bootTxt) => `${n} approved · Free: ${bootTxt}`,
     noApprovedYet: 'Waiting for approved cases',
-    recentTitle: 'Latest Reports',
-    recentSub: 'Click any row to inspect card, network, and signup details',
-    viewAllCases: (n) => `View all ${n} →`,
+    statusUpdated: (d) => `Updated ${d}`,
+    statusEmpty: 'No reports yet',
 
     picksTitle: 'What Works Best Right Now',
-    picksSub: (n) => `Auto-ranked from ${n} community reports by sample size and pass rate`,
     picksTabBest: 'Top Setup',
     picksTabPitfalls: 'Watch Out',
-    pickKickerCombo: 'BEST COMBO',
-    pickKickerBanks: 'TOP BANKS',
-    pickKickerTime: 'BEST HOURS · UTC+8',
-    pickKickerPace: 'RETRY PACE',
-    pickKickerWorstCard: 'HIGH-FAIL CARD',
-    pickKickerRapid: 'RAPID RETRY',
-    pickKickerLowTime: 'LOWEST HOURS · UTC+8',
-    pickKickerMismatch: 'PROXY & GEO',
+    pickKickerCombo: 'Best Combo',
+    pickKickerBanks: 'Top Banks',
+    pickKickerTime: 'Best Hours (UTC+8)',
+    pickKickerPace: 'Retry Pace',
+    pickKickerWorstCard: 'High-Fail Card',
+    pickKickerRapid: 'Rapid Retry',
+    pickKickerLowTime: 'Lowest Hours (UTC+8)',
+    pickKickerMismatch: 'Proxy & Geo',
     pickTagDirect: 'Direct IP',
     pickTagCredit: 'Credit Card',
     pickTagDebit: 'Debit Card',
     pickTagFullMatch: 'Geo Match',
     pickWaitVal: 'Wait 1d+',
-    pickRapidVal: 'Within 24h',
-    pickComboFoot: (app, n, secPct, secApp, secN) =>
-      secN ? `${app}/${n} pass · Credit+Geo ${secPct} (${secApp}/${secN})` : `${app}/${n} pass`,
-    pickBanksFoot: 'Click any bank to filter cases',
-    pickTimeFoot: (app, n, lowSlot, lowPct) => `${app}/${n} pass · Avoid ${lowSlot} (${lowPct})`,
-    pickLowTimeFoot: (app, n, bestSlot, bestPct) => `${app}/${n} pass · ${bestSlot} hits ${bestPct}`,
+    pickComboFoot: (secPct) => (secPct ? `Geo match + credit hits ${secPct}` : 'Top verified setup'),
+    pickBanksKickerRight: 'Clean IP',
+    pickBanksFoot: 'Direct IP or geo-matched cases',
+    pickTimeFoot: (lowSlot, lowPct) => `Avoid ${lowSlot} (${lowPct})`,
+    pickLowTimeFoot: (bestSlot, bestPct) => `${bestSlot} hits ${bestPct}`,
     pickPaceFoot: (share) => `${share} of approved signups took retries`,
     pickCmpWait: '1d+',
     pickCmpRapid: '<24h',
-    pickWorstCardFoot: (app, n) => `${app}/${n} pass · Billing AVS check fails`,
-    pickRapidFoot: (app, n, waitPct) => `${app}/${n} pass · Waiting 1d+ jumps to ${waitPct}`,
-    pickMismatchFoot: (mApp, mN, pPct, pApp, pN) => `Geo mismatch ${mApp}/${mN} · Proxy ${pPct} (${pApp}/${pN})`,
+    pickWorstCardFoot: 'Billing AVS check often fails',
+    pickRapidFoot: (waitPct) => `Waiting 1d+ jumps to ${waitPct}`,
+    pickMismatchFoot: (directPct) => `Direct IP without proxy hits ${directPct}`,
     pickTagMismatch: 'Geo Mismatch',
     pickTagProxy: 'Proxy / VPN',
+    shiftNotices: {
+      credit_over_debit: 'Last 60d note: direct debit cards are catching up to credit cards — check Top Cards below.',
+      cooldown: 'Last 60d note: retry cooldown gap is shifting — check latest reports.',
+      no_proxy: 'Last 60d note: direct vs. proxy gap is shifting — check latest reports.',
+      geo_match: 'Last 60d note: geo-match gap is shifting — check latest reports.',
+      first_vs_retry: 'Last 60d note: first-try vs. retry gap is shifting — check latest reports.',
+    },
+
     slapLabel: 'Slap',
     slapAria: 'Slap the shell if this helped you',
     slapParticles: ['+1', 'Slap!', 'Boop!', 'No ABC!', 'Nice!', 'Smack!'],
     slapFeverParticles: ['Combo!', 'Shell loose!', 'Luck +10%!', 'Approved!'],
 
-    rulesTitle: 'What Holds Up in Real Reports',
-    rulesSub: 'Comparing all-time vs. last 60 days across two-sided community reports',
-    statusHolding: 'Holding',
-    statusShifting: 'Shifting',
-    statusWatch: 'Low N',
-    recent60Prefix: 'Last 60d',
-    allTimePrefix: 'All-time',
-    ruleLabels: {
-      cooldown: { name: 'Retry Cooldown', a: '1d+ wait', b: 'Within 24h' },
-      no_proxy: { name: 'Network', a: 'Direct IP', b: 'Proxy / VPN' },
-      geo_match: { name: 'Geo Match', a: 'Full match', b: 'Mismatch' },
-      credit_over_debit: { name: 'Direct Card', a: 'Credit card', b: 'Debit card' },
-      first_vs_retry: { name: 'Attempt #', a: '1st try', b: 'Retries' },
-    },
-    retryShareNote: (pct, multi, tot) => `${pct} (${multi}/${tot}) of approved accounts took multiple tries`,
-    timeTitle: 'By Time of Day (UTC+8 · Live Posts Only)',
-    timeSubNote: (n) => `${n} live posts`,
-    morningDipHolding: 'Morning dip · Holding',
-    morningDipShifting: 'Morning dip · Fading',
-    morningDipWatch: 'Watching',
+    recentTitle: 'Latest Reports',
+    viewAllCases: (n) => `View all ${n}`,
+
     timeSlots: {
       '02_07': '02:00–07:59',
       '08_13': '08:00–13:59',
       '14_19': '14:00–19:59',
       '20_01': '20:00–01:59',
     },
-    mythAccTrigger: '268-case study: 6 common claims with no clear difference',
+    mythAccTrigger: '6 common claims that showed no clear difference',
 
-    dimIssuerTitle: 'By Card Issuer',
-    dimCardTitle: 'By Card Type & Product',
+    dimIssuerTitle: 'Top Card Issuers',
+    dimProductTitle: 'Top Specific Cards',
     dimRegionTitle: 'Top Approved Regions',
-    dimCountSub: 'pass/total',
-    dimApprovedSub: 'approved',
-    netDirect: 'Direct (No Proxy)',
+    netDirect: 'Direct IP',
     netProxy: 'Proxy / VPN',
-    trendTitle: 'Weekly Pass Rate & Oracle Events',
-    trendSub: 'X-axis shows the latest report date in each week (excluding ticket-only boards); click events for ±14d shift',
+    trendTitle: 'Weekly Pass Rate',
     trendSegCombined: 'With Replies',
     trendSegPost: 'Main Posts',
     trendShiftMarker: 'Replies added',
     noTrend: 'Not enough dated signup reports yet to plot a weekly trend.',
 
     bootTitle: 'Got In — Can You Launch a Free VM?',
-    bootSub: 'Passing signup is step one. Real community reports on launching ARM (A1.Flex) and AMD (1C1G) VMs across regions.',
-    bootTile1Label: 'Recent VM Reports',
-    bootTile1Foot: (inst, scr, out) => `Direct ${inst} · Script ${scr} · Full ${out}`,
     bootTile2Label: 'Free Tier vs. PAYG',
-    bootTile2Foot: 'PAYG places a temporary $100 hold; staying within Always Free limits costs $0',
+    bootTile2Foot: 'PAYG places a refundable $100 hold; staying within Always Free limits costs $0',
     bootCmpFree: 'Free',
     bootCmpPayg: 'PAYG',
-    bootTile3Label: 'Region Notes',
-    bootEasyPrefix: 'Easier: ',
-    bootHardPrefix: 'Tight on Free: ',
+    bootTile3Label: 'Quick Region Picks (click to filter)',
+    bootEasyPrefix: 'Easier',
+    bootHardPrefix: 'Tight on Free',
     bootColRegion: 'Region',
     bootColFreeArm: 'Free ARM (A1)',
     bootColFreeAmd: 'Free AMD (1C1G)',
     bootColPayg: 'PAYG Upgraded',
-    bootColCount: 'Reports',
-    bootCellCnt: (ok, out) => `${ok} ok / ${out} full`,
-    bootFeedTitle: 'Latest VM Launch Reports',
+    bootColCount: 'Total',
+    bootFeedTitle: 'VM Reports',
     bootAllRegions: 'All Regions',
     bootAllTiers: 'All Tiers',
     bootAllShapes: 'All Shapes',
-    bootClearRegion: (reg) => `Region: ${reg} ×`,
+    bootClearRegion: (reg) => `Clear: ${reg} ×`,
     bootEmpty: 'No VM launch reports match your filter.',
-    bootDrawerTitle: 'VM Launch Details',
     bootMethodManual: 'Manual Create',
     bootMethodScript: 'Script / Auto-retry',
     bootFieldTier: 'Account Tier',
     bootFieldShape: 'Shape & Spec',
     bootFieldWait: 'Wait Time',
     bootFieldMethod: 'Launch Method',
-    funnelTitle: 'Pre-Auth & Failure Stage',
-    funnelSub: 'Includes Oracle Community incident tickets to separate bank declines from ABC blocks',
-    preauthHeading: 'Card Pre-Authorization',
-    failureHeading: 'Where Rejections Happen',
 
-    monthlyTitle: 'Monthly Waves & Oracle Official Events',
-    monthlySub: 'Amber dots mark months with Oracle earnings or quota policy updates; click below for ±14d impact',
+    monthlyTitle: 'Monthly Waves & Official Events',
+    monthlyEventLegend: 'Official event',
+    showAllEvents: (n) => `All ${n} events`,
+    collapseEvents: 'Less',
     waveLooser: 'Looser',
     waveNormal: 'Normal',
     waveTighter: 'Tighter',
     waveLowN: 'Low N',
+    reportTypeWeekly: 'Weekly',
+    reportTypeMonthly: 'Monthly',
+    reportOutlookLabel: 'Watch Next',
     reportsTitle: 'Weekly & Monthly Reviews',
     noReports: 'No reviews yet. Monthly and weekly reviews summarize wave shifts and official events.',
-    searchPlaceholder: 'Search region, bank, 2233, ABC error, keywords…',
+
+    searchPlaceholder: 'Search region, bank, 2233, ABC error…',
     allOutcome: 'All Outcomes',
     allRegion: 'All Regions',
     allIssuer: 'All Banks',
@@ -439,9 +378,11 @@ const I18N = {
     win7: 'Last 7d',
     win30: 'Last 30d',
     win90: 'Last 90d',
-    cleanOnly: 'Direct IP + Physical Card',
-    highComp: 'Detailed Reports',
-    includeCommentsToggle: (n) => `Include Reply Tries (+${n})`,
+    cleanOnly: 'Direct + Physical',
+    highComp: 'Detailed Only',
+    moreFilters: 'More',
+    resetFilters: 'Reset',
+    includeCommentsToggle: (n) => `Replies (+${n})`,
     enrichedLabel: 'Enriched From',
     enrichedOpReply: 'Author follow-up reply',
     enrichedVlm: 'Post screenshot',
@@ -452,10 +393,6 @@ const I18N = {
     copied: 'Link copied',
     openSource: 'Open Post',
     footerData: 'Compiled from public community reports · for reference only',
-    passRejectNote: (app, rej, tickets) =>
-      tickets > 0 ? `${app} pass · ${rej} reject · ${tickets} tickets` : `${app} pass · ${rej} reject`,
-    statusSynced: (n) => `${n} reports logged`,
-    statusEmpty: 'No reports yet',
     dims: {
       card_issuer: 'Issuer',
       card_product: 'Product',
@@ -502,11 +439,12 @@ const state = {
   reports: [],
   taxonomy: {},
   resources: { items: [] },
-  selectedEventId: null,
   selectedReportEventId: null,
+  showAllReportEvents: false,
   picksMode: 'best',
   trendMode: 'combined',
   mythsOpen: false,
+  moreFiltersOpen: false,
   selectedCase: null,
   bootFilters: {
     region: 'all',
@@ -536,11 +474,8 @@ const els = {
   themeToggle: document.getElementById('themeToggle'),
   themeIcon: document.getElementById('themeIcon'),
   themeLabel: document.getElementById('themeLabel'),
-  heroEyebrow: document.getElementById('heroEyebrow'),
   heroTitle: document.getElementById('heroTitle'),
   heroDesc: document.getElementById('heroDesc'),
-  heroRadarPill: document.getElementById('heroRadarPill'),
-  heroRadarText: document.getElementById('heroRadarText'),
   tabOverviewLabel: document.getElementById('tabOverviewLabel'),
   tabBootLabel: document.getElementById('tabBootLabel'),
   tabReportsLabel: document.getElementById('tabReportsLabel'),
@@ -550,22 +485,6 @@ const els = {
   casesTabCount: document.getElementById('casesTabCount'),
   statusDot: document.getElementById('statusDot'),
   statusText: document.getElementById('statusText'),
-  kpiLabel1: document.getElementById('kpiLabel1'),
-  kpiLabel2: document.getElementById('kpiLabel2'),
-  kpiLabel3: document.getElementById('kpiLabel3'),
-  kpiLabel4: document.getElementById('kpiLabel4'),
-  kpiTag2: document.getElementById('kpiTag2'),
-  kpiTag3: document.getElementById('kpiTag3'),
-  kpiTag4: document.getElementById('kpiTag4'),
-  kpiTotal: document.getElementById('kpiTotal'),
-  kpiRecentTag: document.getElementById('kpiRecentTag'),
-  kpiTotalSub: document.getElementById('kpiTotalSub'),
-  kpiPassRate: document.getElementById('kpiPassRate'),
-  kpiPassSub: document.getElementById('kpiPassSub'),
-  kpiRadarVal: document.getElementById('kpiRadarVal'),
-  kpiRadarSub: document.getElementById('kpiRadarSub'),
-  kpiTopRegion: document.getElementById('kpiTopRegion'),
-  kpiTopRegionSub: document.getElementById('kpiTopRegionSub'),
   viewContainer: document.getElementById('viewContainer'),
   resourcesSection: document.getElementById('resourcesSection'),
   footerData: document.getElementById('footerData'),
@@ -622,16 +541,10 @@ function taxLabel(field, value) {
   return value;
 }
 
-function radarLabel(status, short = false) {
-  if (status === 'surge') return short ? t('radarShortSurge') : t('radarSurge');
-  if (status === 'tight') return short ? t('radarShortTight') : t('radarTight');
-  return short ? t('radarShortNormal') : t('radarNormal');
-}
-
-function ruleStatusBadge(status) {
-  if (status === 'holding') return `<span class="v2-badge good">${esc(t('statusHolding'))}</span>`;
-  if (status === 'shifting') return `<span class="v2-badge warn">${esc(t('statusShifting'))}</span>`;
-  return `<span class="v2-badge">${esc(t('statusWatch'))}</span>`;
+function radarLabel(status) {
+  if (status === 'surge') return t('radarShortSurge');
+  if (status === 'tight') return t('radarShortTight');
+  return t('radarShortNormal');
 }
 
 function waveBadge(wave) {
@@ -673,20 +586,12 @@ function syncStaticChrome() {
   document.title = t('docTitle');
   els.brandTag.textContent = t('brandTag');
   els.langLabel.textContent = t('langSwitch');
-  els.heroEyebrow.textContent = t('heroEyebrow');
   els.heroTitle.textContent = t('heroTitle');
   els.heroDesc.textContent = t('heroDesc');
   els.tabOverviewLabel.textContent = t('tabOverview');
   if (els.tabBootLabel) els.tabBootLabel.textContent = t('tabBoot');
   els.tabReportsLabel.textContent = t('tabReports');
   els.tabCasesLabel.textContent = t('tabCases');
-  els.kpiLabel1.textContent = t('kpi1');
-  els.kpiLabel2.textContent = t('kpi2');
-  els.kpiLabel3.textContent = t('kpi3');
-  els.kpiLabel4.textContent = t('kpi4');
-  els.kpiTag2.textContent = t('kpiTag2');
-  els.kpiTag3.textContent = t('kpiTag3');
-  els.kpiTag4.textContent = t('kpiTag4');
   els.footerData.textContent = t('footerData');
   els.drawerCloseLabel.textContent = t('drawerClose');
   els.copySourceLabel.textContent = t('copyLink');
@@ -708,93 +613,31 @@ function switchTab(tabName) {
   els.tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tabName)));
   updateTabIndicator();
   renderActiveView();
+  renderResources();
 }
 
-function renderKPIs() {
-  const ins = state.insights;
-  const counts = ins?.counts || {
-    total_cases: state.cases.length,
-    post_cases: state.cases.length,
-    comment_cases: 0,
-    community_cases: 0,
-    community_combined_cases: 0,
-    ticket_only_cases: 0,
-    approved: 0,
-    rejected: 0,
-  };
-  const radar = ins?.module1_radar?.radar || { status: 'normal', baseline_rate: 0, recent_14d_rate: null, recent_14d_n: 0 };
-  const dual = ins?.module1_radar?.dual_rates || null;
-  const combos = ins?.module2_combos || { global_weighted_rate: 0 };
-  const provMap = ins?.module5_provisions?.region_status_map || {};
+function getLatestRecordDate() {
+  let latest = '';
+  for (const item of [...state.cases, ...state.provisions]) {
+    const d = String(item?.posted_at || '').slice(0, 10);
+    if (d && d > latest) latest = d;
+  }
+  return latest ? latest.slice(5) : '';
+}
 
+function renderChromeMeta() {
+  const ins = state.insights;
+  const counts = ins?.counts || { total_cases: state.cases.length, post_cases: state.cases.length };
   const mainPostCount = counts.post_cases ?? counts.total_cases;
+
   els.casesTabCount.textContent = String(state.filters.includeComments ? counts.total_cases : mainPostCount);
   if (els.bootTabCount) els.bootTabCount.textContent = String(state.provisions.length);
   els.reportsTabCount.textContent = String(state.reports.length);
 
+  const latestMd = getLatestRecordDate();
   els.statusDot.className = `status-dot ${counts.total_cases > 0 ? 'is-live' : 'is-empty'}`;
   els.statusText.classList.remove('t-shimmer');
-  els.statusText.textContent = counts.total_cases > 0 ? t('statusSynced')(counts.total_cases) : t('statusEmpty');
-
-  els.heroRadarPill.className = `radar-pill radar-${radar.status}`;
-  els.heroRadarText.textContent = radarLabel(radar.status, false);
-
-  const hasComments = (counts.comment_cases || 0) > 0;
-  const totalCommSamples = hasComments ? counts.community_combined_cases : counts.community_cases ?? counts.initial_signup_cases ?? 0;
-  const recent14Total = hasComments && dual?.combined?.recent_14d_n ? dual.combined.recent_14d_n : radar.recent_14d_n;
-
-  els.kpiTotal.textContent = String(totalCommSamples);
-  els.kpiRecentTag.textContent = t('recentTag')(recent14Total);
-  els.kpiTotalSub.textContent = hasComments
-    ? t('kpiTotalSplit')(counts.community_cases, counts.comment_cases, counts.ticket_only_cases || 0)
-    : t('passRejectNote')(counts.approved, counts.rejected, counts.ticket_only_cases || 0);
-
-  if (dual?.has_comment_layer && dual.combined?.weighted_rate !== null) {
-    els.kpiTag2.textContent = t('kpiTag2Combined');
-    els.kpiPassRate.textContent = fmtPct(dual.combined.weighted_rate);
-    els.kpiPassRate.parentElement?.setAttribute('title', t('kpiPassTip'));
-    els.kpiPassSub.textContent = t('kpiPassSplit')(
-      fmtPct(combos.global_weighted_rate),
-      fmtPct(dual.comment_only?.all_rate)
-    );
-  } else {
-    els.kpiTag2.textContent = t('kpiTag2');
-    els.kpiPassRate.textContent = (counts.community_cases || 0) ? fmtPct(combos.global_weighted_rate) : '—';
-    els.kpiPassSub.textContent =
-      radar.recent_14d_rate !== null
-        ? `${t('recentTag')(radar.recent_14d_n)} · ${fmtPct(radar.recent_14d_rate)}`
-        : t('baselineFoot')(fmtPct(radar.baseline_rate));
-  }
-
-  els.kpiRadarVal.textContent = radarLabel(radar.status, true);
-  els.kpiRadarSub.textContent = t('baselineFoot')(fmtPct(radar.baseline_rate));
-
-  // KPI 4: Top approved home_region + free-tier VM launch hint
-  const regionMap = new Map();
-  for (const c of state.cases) {
-    if (c.sample_tier !== 'comment' && isPassed(c) && c.home_region && c.home_region !== 'unknown') {
-      regionMap.set(c.home_region, (regionMap.get(c.home_region) || 0) + 1);
-    }
-  }
-  const topRegion = [...regionMap.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (topRegion) {
-    const [regName, regCnt] = topRegion;
-    els.kpiTopRegion.textContent = regName;
-    const regBoot = provMap[regName];
-    if (regBoot && regBoot.free_status && regBoot.free_status !== 'low_n') {
-      els.kpiTopRegionSub.textContent = t('topRegionWithBoot')(regCnt, taxLabel('provision_status', regBoot.free_status));
-    } else {
-      els.kpiTopRegionSub.textContent = t('topRegionSub')(regCnt);
-    }
-    const card4 = els.kpiTopRegion.closest('.kpi-card');
-    if (card4) {
-      card4.style.cursor = 'pointer';
-      card4.onclick = () => jumpToBootRegion(regName);
-    }
-  } else {
-    els.kpiTopRegion.textContent = '—';
-    els.kpiTopRegionSub.textContent = t('noApprovedYet');
-  }
+  els.statusText.textContent = latestMd ? t('statusUpdated')(latestMd) : t('statusEmpty');
 }
 
 function aggregateDimension(cases, getKey, getLabel, { minN = 2, limit = 5 } = {}) {
@@ -813,7 +656,7 @@ function aggregateDimension(cases, getKey, getLabel, { minN = 2, limit = 5 } = {
     .slice(0, limit);
 }
 
-function renderBreakdownCard(title, rows, subLabel = t('dimCountSub')) {
+function renderBreakdownCard(title, rows) {
   const body =
     rows.length === 0
       ? `<div class="v2-bar-sub">—</div>`
@@ -834,7 +677,6 @@ function renderBreakdownCard(title, rows, subLabel = t('dimCountSub')) {
   return `<div class="v2-mini-panel">
     <div class="v2-mini-head">
       <h3 class="v2-mini-title">${esc(title)}</h3>
-      <span class="v2-mini-sub">${esc(subLabel)}</span>
     </div>
     ${body}
   </div>`;
@@ -872,84 +714,14 @@ function renderApprovedRegionCard(cases) {
   return `<div class="v2-mini-panel">
     <div class="v2-mini-head">
       <h3 class="v2-mini-title">${esc(t('dimRegionTitle'))}</h3>
-      <span class="v2-mini-sub">${esc(t('dimApprovedSub'))}</span>
     </div>
     ${body}
   </div>`;
 }
 
-function renderRulesPanel(mod4) {
-  if (!mod4 || !Array.isArray(mod4.rules) || mod4.rules.length === 0) return '';
-  const labels = t('ruleLabels');
-  const retryMix = mod4.approved_retry_mix;
-
-  const rulesHtml = mod4.rules
-    .map((r) => {
-      const cfg = labels[r.id];
-      if (!cfg) return '';
-      const all = r.all || {};
-      const rec = r.recent_60d || {};
-      const hasAll = all.a_n > 0 && all.b_n > 0;
-      const hasRec = rec.a_n >= 3 && rec.b_n >= 3;
-
-      const mainLine = hasAll
-        ? `${esc(cfg.a)} <strong>${fmtPct(all.a_rate)}</strong> (${all.a_pass}/${all.a_n}) vs ${esc(cfg.b)} <strong>${fmtPct(all.b_rate)}</strong> (${all.b_pass}/${all.b_n})`
-        : '—';
-
-      let metaLine = hasRec
-        ? `${esc(t('recent60Prefix'))}: ${fmtPct(rec.a_rate)} (${rec.a_pass}/${rec.a_n}) vs ${fmtPct(rec.b_rate)} (${rec.b_pass}/${rec.b_n})`
-        : `${esc(t('allTimePrefix'))}: n=${(all.a_n || 0) + (all.b_n || 0)}`;
-
-      if (r.id === 'first_vs_retry' && retryMix?.total_known > 0) {
-        metaLine += ` · ${t('retryShareNote')(fmtPct(retryMix.multi_try_share), retryMix.multi_try, retryMix.total_known)}`;
-      }
-
-      return `<div class="v2-rule-row">
-        <div class="v2-rule-name">${esc(cfg.name)}</div>
-        <div class="v2-rule-body">
-          <div class="v2-rule-main">${mainLine}</div>
-          <div class="v2-rule-meta">${esc(metaLine)}</div>
-        </div>
-        <div>${ruleStatusBadge(r.status)}</div>
-      </div>`;
-    })
-    .join('');
-
-  // BJT 4-slot time strip
-  const tod = mod4.time_of_day_bjt;
-  let timeHtml = '';
-  if (tod && tod.realtime_n > 0) {
-    const slotLabels = t('timeSlots');
-    const dip = tod.morning_dip?.status || 'watch';
-    const dipLabel =
-      dip === 'holding' ? t('morningDipHolding') : dip === 'shifting' ? t('morningDipShifting') : t('morningDipWatch');
-    const dipTone = dip === 'holding' ? 'warn' : '';
-    const minRate = Math.min(...tod.slots.filter((s) => s.total >= 5).map((s) => s.rate ?? 1));
-
-    timeHtml = `<div class="v2-time-block">
-      <div class="v2-subhead-row">
-        <span class="v2-subhead-title">${esc(t('timeTitle'))} <span class="v2-bar-sub" style="margin-left:6px">${esc(t('timeSubNote')(tod.realtime_n))}</span></span>
-        <span class="v2-badge ${dipTone}">${esc(dipLabel)}</span>
-      </div>
-      <div class="v2-time-grid">
-        ${tod.slots
-          .map((s) => {
-            const isLowest = s.total >= 5 && s.rate !== null && s.rate <= minRate + 0.01 && s.rate < 0.45;
-            const recNote = s.recent_total >= 3 ? `${t('recent60Prefix')} ${fmtPct(s.recent_rate)}` : `${s.approved}/${s.total}`;
-            return `<div class="v2-time-cell ${isLowest ? 'is-low' : ''}">
-              <span class="v2-time-slot">${esc(slotLabels[s.slot] || s.slot)}</span>
-              <span class="v2-time-val">${fmtPct(s.rate)}</span>
-              <span class="v2-bar-sub">${s.approved}/${s.total}${s.recent_total >= 3 ? ` · ${esc(recNote)}` : ''}</span>
-            </div>`;
-          })
-          .join('')}
-      </div>
-    </div>`;
-  }
-
-  // Static collapsed accordion for 6 debunked / no-difference claims
+function renderMythsAccordion() {
   const myths = STATIC_NO_DIFF_CLAIMS[state.lang] || STATIC_NO_DIFF_CLAIMS.zh;
-  const mythsHtml = `
+  return `
     <div id="mythAccordion" class="t-accordion-item v2-myth-acc" data-open="${state.mythsOpen ? 'true' : 'false'}">
       <button id="mythAccTrigger" type="button" class="t-accordion-trigger" aria-expanded="${state.mythsOpen ? 'true' : 'false'}">
         <span>${esc(t('mythAccTrigger'))}</span>
@@ -971,23 +743,19 @@ function renderRulesPanel(mod4) {
       </div>
     </div>
   `;
-
-  return `<section class="panel v2-section">
-    <div class="panel-header">
-      <div>
-        <h2 class="panel-title">${esc(t('rulesTitle'))}</h2>
-        <p class="panel-sub">${esc(t('rulesSub'))}</p>
-      </div>
-    </div>
-    <div class="v2-rule-list">${rulesHtml}</div>
-    ${timeHtml}
-    ${mythsHtml}
-  </section>`;
 }
 
-function renderEventChipsAndDetail(events, selectedId, attrName) {
+function renderEventChipsAndDetail(events, selectedId, attrName, expanded = false) {
   if (!events || events.length === 0) return '';
-  const chips = `<div class="v2-event-list">${events
+  const visible = expanded ? events : events.slice(0, 4);
+  const toggleBtn =
+    events.length > 4
+      ? `<button type="button" id="toggleReportEventsBtn" class="v2-event-chip t-press">${esc(
+          expanded ? t('collapseEvents') : t('showAllEvents')(events.length)
+        )}</button>`
+      : '';
+
+  const chips = `<div class="v2-event-list">${visible
     .map((ev) => {
       const title = state.lang === 'zh' ? ev.title_zh : ev.title_en;
       const deltaStr = ev.delta !== null ? ` (${ev.delta >= 0 ? '+' : ''}${Math.round(ev.delta * 100)}%)` : '';
@@ -996,7 +764,7 @@ function renderEventChipsAndDetail(events, selectedId, attrName) {
                 <span>${esc(ev.date)}</span> · <span>${esc(title)}${esc(deltaStr)}</span>
               </button>`;
     })
-    .join('')}</div>`;
+    .join('')}${toggleBtn}</div>`;
 
   const selectedEv = events.find((e) => e.id === selectedId);
   const detail = selectedEv
@@ -1038,7 +806,8 @@ function renderTrendSvg(rawTrend, events, shiftWeek = null, mode = 'combined') {
     const r = getRate(pt);
     const x = trend.length === 1 ? padL + plotW / 2 : padL + (i / (trend.length - 1)) * plotW;
     const y = padT + (1 - r) * plotH;
-    return { ...pt, plotRate: r, x, y };
+    const weekEv = (events || []).find((ev) => ev.date >= pt.week && ev.date <= (pt.week_end || pt.week));
+    return { ...pt, plotRate: r, x, y, weekEv };
   });
 
   const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
@@ -1052,7 +821,6 @@ function renderTrendSvg(rawTrend, events, shiftWeek = null, mode = 'combined') {
     })
     .join('');
 
-  // Collision-free X-axis date ticks showing actual week-end / latest report date
   const MIN_TICK_GAP = 58;
   const lastX = pts[pts.length - 1].x;
   const chosenIndices = [0];
@@ -1077,7 +845,6 @@ function renderTrendSvg(rawTrend, events, shiftWeek = null, mode = 'combined') {
     })
     .join('');
 
-  // Subtle vertical marker where reply-inclusive sampling begins
   const shiftPt = mode === 'combined' && shiftWeek ? pts.find((p, i) => i > 0 && p.week === shiftWeek) : null;
   const shiftMarker = shiftPt
     ? `<line x1="${shiftPt.x.toFixed(1)}" y1="${padT}" x2="${shiftPt.x.toFixed(1)}" y2="${(padT + plotH).toFixed(1)}" stroke="var(--card-border-strong)" stroke-dasharray="3 3" />
@@ -1087,11 +854,14 @@ function renderTrendSvg(rawTrend, events, shiftWeek = null, mode = 'combined') {
   const dots = pts
     .map((p) => {
       const rangeStr = p.latest_date && p.latest_date !== p.week ? `${p.week} ~ ${p.latest_date.slice(5)}` : p.week;
-      const tip =
+      const baseTip =
         p.comment_total > 0
           ? `${rangeStr}: ${fmtPct(p.plotRate)} (${mode === 'combined' ? `${p.combined_approved}/${p.combined_total}` : `${p.approved}/${p.total}`})`
           : `${rangeStr}: ${fmtPct(p.rate)} (${p.approved}/${p.total})`;
-      return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="var(--ink-primary)" stroke="var(--card-bg)" stroke-width="2">
+      const evTitle = p.weekEv ? (state.lang === 'zh' ? p.weekEv.title_zh : p.weekEv.title_en) : '';
+      const tip = evTitle ? `${baseTip}\n${p.weekEv.date} · ${evTitle}` : baseTip;
+      const fill = p.weekEv ? 'var(--warn)' : 'var(--ink-primary)';
+      return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.weekEv ? '4.4' : '3.6'}" fill="${fill}" stroke="var(--card-bg)" stroke-width="2">
            <title>${esc(tip)}</title>
          </circle>`;
     })
@@ -1108,7 +878,6 @@ function renderTrendSvg(rawTrend, events, shiftWeek = null, mode = 'combined') {
         ${xLabels}
       </svg>
     </div>
-    ${renderEventChipsAndDetail((events || []).slice(0, 5), state.selectedEventId, 'data-event-id')}
   `;
 }
 
@@ -1139,6 +908,13 @@ function updatePicksSegIndicator() {
 }
 
 function jumpToCasesWithFilter(patch) {
+  const hasAdv = Boolean(
+    (patch.geo && patch.geo !== 'all') ||
+      (patch.preauth && patch.preauth !== 'all') ||
+      (patch.window && patch.window !== 'all') ||
+      patch.highComp
+  );
+  state.moreFiltersOpen = hasAdv;
   state.filters = {
     search: '',
     outcome: 'all',
@@ -1149,6 +925,7 @@ function jumpToCasesWithFilter(patch) {
     window: 'all',
     cleanOnly: false,
     highComp: false,
+    includeComments: false,
     ...patch,
   };
   switchTab('cases');
@@ -1206,16 +983,16 @@ function renderQuickPicksCards(qp, mode) {
 
     return `
       <div class="v2-pick-card">
-        <div class="v2-pick-kicker"><span>01 · ${esc(t('pickKickerWorstCard'))}</span><span>${wc ? `${wc.approved}/${wc.total}` : ''}</span></div>
+        <div class="v2-pick-kicker"><span>${esc(t('pickKickerWorstCard'))}</span><span>${wc ? `${wc.approved}/${wc.total}` : ''}</span></div>
         <div class="v2-pick-num is-bad">${wc ? fmtPct(wc.rate) : '—'}</div>
         <div class="v2-pick-chips">
           ${wc ? `<button type="button" class="v2-pick-chip" data-jump-filter='${esc(wcFilter)}'>${esc(wcName)}</button>` : ''}
         </div>
-        <div class="v2-pick-foot">${wc ? esc(t('pickWorstCardFoot')(wc.approved, wc.total)) : '—'}</div>
+        <div class="v2-pick-foot">${esc(t('pickWorstCardFoot'))}</div>
       </div>
 
       <div class="v2-pick-card">
-        <div class="v2-pick-kicker"><span>02 · ${esc(t('pickKickerRapid'))}</span><span>${rr.b_n ? `${rr.b_pass}/${rr.b_n}` : ''}</span></div>
+        <div class="v2-pick-kicker"><span>${esc(t('pickKickerRapid'))}</span><span>${rr.b_n ? `${rr.b_pass}/${rr.b_n}` : ''}</span></div>
         <div class="v2-pick-num is-bad">${fmtPct(rr.b_rate)}</div>
         <div class="v2-mini-compare">
           <div class="v2-cmp-row">
@@ -1229,29 +1006,28 @@ function renderQuickPicksCards(qp, mode) {
             <span>${fmtPct(rr.a_rate)}</span>
           </div>
         </div>
-        <div class="v2-pick-foot">${rr.b_n ? esc(t('pickRapidFoot')(rr.b_pass, rr.b_n, fmtPct(rr.a_rate))) : '—'}</div>
+        <div class="v2-pick-foot">${rr.a_n ? esc(t('pickRapidFoot')(fmtPct(rr.a_rate))) : '—'}</div>
       </div>
 
       <div class="v2-pick-card">
-        <div class="v2-pick-kicker"><span>03 · ${esc(t('pickKickerLowTime'))}</span><span>${wt ? `${wt.approved}/${wt.total}` : ''}</span></div>
+        <div class="v2-pick-kicker"><span>${esc(t('pickKickerLowTime'))}</span><span>${wt ? `${wt.approved}/${wt.total}` : ''}</span></div>
         <div class="v2-pick-num is-bad">${wt ? esc(slotLabels[wt.slot] || wt.slot) : '—'}</div>
         ${renderMiniSparkline(pf.slots, bt?.slot, wt?.slot)}
-        <div class="v2-pick-foot">${wt && bt ? esc(t('pickLowTimeFoot')(wt.approved, wt.total, slotLabels[bt.slot] || bt.slot, fmtPct(bt.rate))) : '—'}</div>
+        <div class="v2-pick-foot">${wt && bt ? esc(t('pickLowTimeFoot')(slotLabels[bt.slot] || bt.slot, fmtPct(bt.rate))) : '—'}</div>
       </div>
 
       <div class="v2-pick-card">
-        <div class="v2-pick-kicker"><span>04 · ${esc(t('pickKickerMismatch'))}</span><span>${mm.b_n ? `${mm.b_pass}/${mm.b_n}` : ''}</span></div>
+        <div class="v2-pick-kicker"><span>${esc(t('pickKickerMismatch'))}</span><span>${mm.b_n ? `${mm.b_pass}/${mm.b_n}` : ''}</span></div>
         <div class="v2-pick-num is-warn">${fmtPct(mm.b_rate)}</div>
         <div class="v2-pick-chips">
           <button type="button" class="v2-pick-chip" data-jump-filter='${esc(JSON.stringify({ geo: 'mismatch' }))}'>${esc(t('pickTagMismatch'))} <span class="chip-pct">${fmtPct(mm.b_rate)}</span></button>
           <button type="button" class="v2-pick-chip" data-jump-filter='${esc(JSON.stringify({ outcome: 'rejected' }))}'>${esc(t('pickTagProxy'))} <span class="chip-pct">${fmtPct(px.b_rate)}</span></button>
         </div>
-        <div class="v2-pick-foot">${mm.b_n && px.b_n ? esc(t('pickMismatchFoot')(mm.b_pass, mm.b_n, fmtPct(px.b_rate), px.b_pass, px.b_n)) : '—'}</div>
+        <div class="v2-pick-foot">${px.a_n ? esc(t('pickMismatchFoot')(fmtPct(px.a_rate))) : '—'}</div>
       </div>
     `;
   }
 
-  // Default: Best-Working Setup
   const rec = qp.recommended || {};
   const bc = rec.best_combo;
   const sc = rec.secondary_combo;
@@ -1261,29 +1037,47 @@ function renderQuickPicksCards(qp, mode) {
   const cd = rec.cooldown || {};
 
   const comboFilter = JSON.stringify(bc?.id === 'geo_credit' ? { geo: 'full_match' } : { cleanOnly: true });
-  const topBankMain = banks[0];
+  const ZH_BANK_SHORT = {
+    cmb: '招行',
+    boc: '中行',
+    icbc: '工行',
+    ccb: '建行',
+    abc_bank: '农行',
+    psbc: '邮储',
+    bocom: '交行',
+    citic: '中信',
+    spdb: '浦发',
+    cgb: '广发',
+    pab: '平安',
+    ceb: '光大',
+    hsbc: '汇丰',
+  };
+  const bankNamesShort = banks
+    .slice(0, 2)
+    .map((b) => (state.lang === 'zh' ? ZH_BANK_SHORT[b.issuer] || taxLabel('card_issuer', b.issuer) : taxLabel('card_issuer', b.issuer)))
+    .join(' · ');
 
   return `
     <div class="v2-pick-card">
-      <div class="v2-pick-kicker"><span>01 · ${esc(t('pickKickerCombo'))}</span><span>${bc ? `${bc.approved}/${bc.total}` : ''}</span></div>
+      <div class="v2-pick-kicker"><span>${esc(t('pickKickerCombo'))}</span><span>${bc ? `${bc.approved}/${bc.total}` : ''}</span></div>
       <div class="v2-pick-num is-good">${bc ? fmtPct(bc.rate) : '—'}</div>
       <div class="v2-pick-chips">
         ${(bc?.tags || [])
           .map((tag) => `<button type="button" class="v2-pick-chip" data-jump-filter='${esc(comboFilter)}'>${esc(tagLabelMap[tag] || tag)}</button>`)
           .join('')}
       </div>
-      <div class="v2-pick-foot">${bc ? esc(t('pickComboFoot')(bc.approved, bc.total, fmtPct(sc?.rate), sc?.approved || 0, sc?.total || 0)) : '—'}</div>
+      <div class="v2-pick-foot">${esc(t('pickComboFoot')(sc ? fmtPct(sc.rate) : ''))}</div>
     </div>
 
     <div class="v2-pick-card">
-      <div class="v2-pick-kicker"><span>02 · ${esc(t('pickKickerBanks'))}</span><span>${topBankMain ? `n=${topBankMain.clean_n}` : ''}</span></div>
-      <div class="v2-pick-num">${topBankMain ? fmtPct(topBankMain.clean_rate) : '—'}</div>
+      <div class="v2-pick-kicker"><span>${esc(t('pickKickerBanks'))}</span><span>${esc(t('pickBanksKickerRight'))}</span></div>
+      <div class="v2-pick-num">${esc(bankNamesShort || '—')}</div>
       <div class="v2-pick-chips">
         ${banks
           .slice(0, 2)
           .map(
             (b) => `<button type="button" class="v2-pick-chip" data-jump-filter='${esc(JSON.stringify({ issuer: b.issuer }))}'>
-              ${esc(taxLabel('card_issuer', b.issuer))} <span class="chip-pct">${fmtPct(b.clean_rate)} (${b.clean_pass}/${b.clean_n})</span>
+              ${esc(taxLabel('card_issuer', b.issuer))} <span class="chip-pct">${fmtPct(b.clean_rate)}</span>
             </button>`
           )
           .join('')}
@@ -1292,14 +1086,14 @@ function renderQuickPicksCards(qp, mode) {
     </div>
 
     <div class="v2-pick-card">
-      <div class="v2-pick-kicker"><span>03 · ${esc(t('pickKickerTime'))}</span><span>${bt ? fmtPct(bt.rate) : ''}</span></div>
+      <div class="v2-pick-kicker"><span>${esc(t('pickKickerTime'))}</span><span>${bt ? fmtPct(bt.rate) : ''}</span></div>
       <div class="v2-pick-num">${bt ? esc(slotLabels[bt.slot] || bt.slot) : '—'}</div>
       ${renderMiniSparkline(rec.slots, bt?.slot, wt?.slot)}
-      <div class="v2-pick-foot">${bt && wt ? esc(t('pickTimeFoot')(bt.approved, bt.total, slotLabels[wt.slot] || wt.slot, fmtPct(wt.rate))) : '—'}</div>
+      <div class="v2-pick-foot">${bt && wt ? esc(t('pickTimeFoot')(slotLabels[wt.slot] || wt.slot, fmtPct(wt.rate))) : '—'}</div>
     </div>
 
     <div class="v2-pick-card">
-      <div class="v2-pick-kicker"><span>04 · ${esc(t('pickKickerPace'))}</span><span>${cd.a_n ? `${cd.a_pass}/${cd.a_n}` : ''}</span></div>
+      <div class="v2-pick-kicker"><span>${esc(t('pickKickerPace'))}</span><span>${cd.a_n ? `${cd.a_pass}/${cd.a_n}` : ''}</span></div>
       <div class="v2-pick-num is-good">${esc(t('pickWaitVal'))}</div>
       <div class="v2-mini-compare">
         <div class="v2-cmp-row">
@@ -1318,20 +1112,21 @@ function renderQuickPicksCards(qp, mode) {
   `;
 }
 
-function renderQuickPicksPanel(qp, communityN) {
+function renderQuickPicksPanel(qp, shiftingRules = []) {
   if (!qp || !qp.recommended?.best_combo) return '';
+  const notices = t('shiftNotices') || {};
+  const shiftMsg = shiftingRules.map((id) => notices[id]).find(Boolean) || '';
+
   return `<section class="panel v2-section v2-picks-panel">
     <div class="v2-picks-head">
-      <div>
-        <h2 class="panel-title">${esc(t('picksTitle'))}</h2>
-        <p class="panel-sub">${esc(t('picksSub')(communityN))}</p>
-      </div>
+      <h2 class="panel-title">${esc(t('picksTitle'))}</h2>
       <div id="picksSeg" class="v2-seg" role="group" aria-label="Recommendation mode">
         <div id="picksSegIndicator" class="v2-seg-indicator"></div>
         <button type="button" class="v2-seg-btn" data-picks-mode="best" aria-pressed="${state.picksMode === 'best' ? 'true' : 'false'}">${esc(t('picksTabBest'))}</button>
         <button type="button" class="v2-seg-btn" data-picks-mode="pitfalls" aria-pressed="${state.picksMode === 'pitfalls' ? 'true' : 'false'}">${esc(t('picksTabPitfalls'))}</button>
       </div>
     </div>
+    ${shiftMsg ? `<div class="v2-shift-note">${esc(shiftMsg)}</div>` : ''}
     <div id="picksGrid" class="v2-picks-grid">${renderQuickPicksCards(qp, state.picksMode)}</div>
   </section>`;
 }
@@ -1347,15 +1142,68 @@ function bindPickJumpChips(scope) {
   });
 }
 
+function renderOverviewKpiTrio() {
+  const ins = state.insights;
+  const radar = ins?.module1_radar?.radar || { status: 'normal', baseline_rate: 0, recent_14d_rate: null };
+  const dual = ins?.module1_radar?.dual_rates || null;
+  const combos = ins?.module2_combos || { global_weighted_rate: 0 };
+  const provMap = ins?.module5_provisions?.region_status_map || {};
+
+  const hasDual = Boolean(dual?.has_comment_layer && dual.combined?.weighted_rate !== null);
+  const passVal = hasDual ? fmtPct(dual.combined.weighted_rate) : fmtPct(combos.global_weighted_rate);
+  const passSub = hasDual
+    ? t('kpiPassSplit')(fmtPct(combos.global_weighted_rate), fmtPct(dual.comment_only?.all_rate))
+    : t('kpiRadarFoot')(radar.recent_14d_rate !== null ? fmtPct(radar.recent_14d_rate) : '', fmtPct(radar.baseline_rate));
+
+  const r14Rate = hasDual && dual.combined?.recent_14d_rate !== null ? dual.combined.recent_14d_rate : radar.recent_14d_rate;
+  const radarCls = radar.status === 'surge' ? 'is-surge' : radar.status === 'tight' ? 'is-tight' : '';
+
+  const regionMap = new Map();
+  for (const c of state.cases) {
+    if (c.sample_tier !== 'comment' && isPassed(c) && c.home_region && c.home_region !== 'unknown') {
+      regionMap.set(c.home_region, (regionMap.get(c.home_region) || 0) + 1);
+    }
+  }
+  const topRegion = [...regionMap.entries()].sort((a, b) => b[1] - a[1])[0];
+  const regName = topRegion ? topRegion[0] : '—';
+  const regCnt = topRegion ? topRegion[1] : 0;
+  const regBoot = topRegion ? provMap[regName] : null;
+  const regSub = topRegion
+    ? regBoot && regBoot.free_status && regBoot.free_status !== 'low_n'
+      ? t('topRegionWithBoot')(regCnt, taxLabel('provision_status', regBoot.free_status))
+      : t('topRegionSub')(regCnt)
+    : t('noApprovedYet');
+
+  return `<section class="v2-kpi-trio" aria-label="Key Metrics">
+    <div class="v2-kpi-cell" title="${esc(t('kpiPassTip'))}">
+      <span class="v2-kpi-label">${esc(t('kpiPassTitle'))}</span>
+      <span class="v2-kpi-val">${esc(passVal)}</span>
+      <span class="v2-kpi-sub">${esc(passSub)}</span>
+    </div>
+    <div class="v2-kpi-cell">
+      <span class="v2-kpi-label">${esc(t('kpiRadarTitle'))}</span>
+      <span class="v2-kpi-val ${radarCls}"><span class="radar-dot"></span>${esc(radarLabel(radar.status))}</span>
+      <span class="v2-kpi-sub">${esc(t('kpiRadarFoot')(r14Rate !== null ? fmtPct(r14Rate) : '', fmtPct(radar.baseline_rate)))}</span>
+    </div>
+    <div class="v2-kpi-cell ${topRegion ? 'is-clickable' : ''}" ${topRegion ? `data-jump-boot-region="${esc(regName)}"` : ''}>
+      <span class="v2-kpi-label">${esc(t('kpiRegionTitle'))}</span>
+      <span class="v2-kpi-val">${esc(regName)}</span>
+      <span class="v2-kpi-sub">${esc(regSub)}</span>
+    </div>
+  </section>`;
+}
+
 function renderOverview() {
   const ins = state.insights;
   const mainPostCases = state.cases.filter((c) => c.sample_tier !== 'comment');
   const communityCases = mainPostCases.filter((c) => isCommunity(c) && (isPassed(c) || c.outcome === 'rejected'));
 
-  // 0. First-screen Plan A Quick Picks Bento
-  const quickPicksHtml = renderQuickPicksPanel(ins?.quick_picks, ins?.counts?.community_cases || communityCases.length);
+  const reliableShifting = (ins?.module4_rules?.rules || [])
+    .filter((r) => r.status === 'shifting' && (r.recent_60d?.a_n || 0) >= 8 && (r.recent_60d?.b_n || 0) >= 8)
+    .map((r) => r.id);
+  const kpiTrioHtml = renderOverviewKpiTrio();
+  const quickPicksHtml = renderQuickPicksPanel(ins?.quick_picks, reliableShifting);
 
-  // 1. Recent live main-post cases (top 5)
   const latestCases = [...mainPostCases]
     .sort((a, b) => (Date.parse(b.posted_at) || 0) - (Date.parse(a.posted_at) || 0))
     .slice(0, 5);
@@ -1364,10 +1212,7 @@ function renderOverview() {
     latestCases.length > 0
       ? `<section class="panel v2-section">
           <div class="panel-header">
-            <div>
-              <h2 class="panel-title">${esc(t('recentTitle'))}</h2>
-              <p class="panel-sub">${esc(t('recentSub'))}</p>
-            </div>
+            <h2 class="panel-title">${esc(t('recentTitle'))}</h2>
             <button id="goAllCasesBtn" type="button" class="v2-link-action t-press">${esc(t('viewAllCases')(mainPostCases.length))}</button>
           </div>
           <div class="v2-feed-list">
@@ -1377,11 +1222,10 @@ function renderOverview() {
                 const extraTags = [
                   c.home_region && c.home_region !== 'unknown' ? c.home_region : null,
                   c.card_issuer && c.card_issuer !== 'unknown' ? taxLabel('card_issuer', c.card_issuer) : null,
-                  c.cooldown_mentioned && c.cooldown_mentioned !== 'unknown' ? taxLabel('cooldown_mentioned', c.cooldown_mentioned) : null,
                   c.proxy_used === false ? t('netDirect') : c.proxy_used === true ? t('netProxy') : null,
                 ]
                   .filter(Boolean)
-                  .slice(0, 3)
+                  .slice(0, 2)
                   .map((tag) => `<span class="v2-badge">${esc(tag)}</span>`)
                   .join('');
                 return `<div class="v2-feed-item" data-overview-case="${esc(c.id)}">
@@ -1400,27 +1244,24 @@ function renderOverview() {
         </section>`
       : '';
 
-  // 2. Live pattern verification + BJT time strip + collapsed static myths
-  const rulesHtml = renderRulesPanel(ins?.module4_rules);
-
-  // 3. Direct 3-column breakdown (Issuers / Card Types & Products / Approved Regions)
   const issuerRows = aggregateDimension(communityCases, (c) => c.card_issuer, (k) => taxLabel('card_issuer', k), { minN: 3, limit: 5 });
-  const cardTypeRows = aggregateDimension(communityCases, (c) => c.card_type, (k) => taxLabel('card_type', k), { minN: 3, limit: 2 });
-  const cardProductRows = (ins?.module4_rules?.card_products || [])
-    .slice(0, 3)
+  const productRows = (ins?.module4_rules?.card_products || [])
+    .slice(0, 5)
     .map((p) => ({ key: p.product, label: taxLabel('card_product', p.product), total: p.total, approved: p.approved }));
-  const mergedCardRows = [...cardTypeRows, ...cardProductRows].slice(0, 5);
+  const cardFallbackRows =
+    productRows.length >= 2
+      ? productRows
+      : aggregateDimension(communityCases, (c) => c.card_type, (k) => taxLabel('card_type', k), { minN: 3, limit: 5 });
 
   const breakdownHtml =
     communityCases.length > 0
       ? `<section class="v2-three-col">
           ${renderBreakdownCard(t('dimIssuerTitle'), issuerRows)}
-          ${renderBreakdownCard(t('dimCardTitle'), mergedCardRows)}
+          ${renderBreakdownCard(t('dimProductTitle'), cardFallbackRows)}
           ${renderApprovedRegionCard(communityCases)}
         </section>`
       : '';
 
-  // 4. Weekly trend + official events
   const hasCommentTrend = Boolean(ins?.module1_radar?.dual_rates?.has_comment_layer);
   const effectiveTrendMode = hasCommentTrend ? state.trendMode : 'post';
   const trendSegHtml = hasCommentTrend
@@ -1433,10 +1274,7 @@ function renderOverview() {
 
   const trendHtml = `<section class="panel v2-section">
       <div class="v2-picks-head">
-        <div>
-          <h2 class="panel-title">${esc(t('trendTitle'))}</h2>
-          <p class="panel-sub">${esc(t('trendSub'))}</p>
-        </div>
+        <h2 class="panel-title">${esc(t('trendTitle'))}</h2>
         ${trendSegHtml}
       </div>
       ${renderTrendSvg(
@@ -1447,54 +1285,15 @@ function renderOverview() {
       )}
     </section>`;
 
-  // 5. Compact Pre-auth & Rejection stage breakdown
-  const clean = ins?.module3_clean_diff || { preauth_breakdown: [], failure_stage_breakdown: [] };
-  const realPreauth = (clean.preauth_breakdown || []).filter((r) => r.value && r.value !== 'unknown');
-  const realFailure = (clean.failure_stage_breakdown || []).filter((r) => r.value && r.value !== 'unknown');
-
-  const renderShareList = (rows, field, tone) =>
-    `<div class="v2-bar-list">${rows
-      .slice(0, 4)
-      .map(
-        (r) => `<div class="v2-bar-row">
-          <div class="v2-bar-top">
-            <span class="v2-bar-name">${esc(taxLabel(field, r.value))}</span>
-            <span class="v2-bar-sub">${r.count} (${fmtPct(r.share)})</span>
-          </div>
-          <div class="v2-bar-track"><div class="v2-bar-fill ${tone}" style="width:${Math.round(r.share * 100)}%"></div></div>
-        </div>`
-      )
-      .join('')}</div>`;
-
-  const funnelHtml =
-    realPreauth.length || realFailure.length
-      ? `<section class="panel">
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title">${esc(t('funnelTitle'))}</h2>
-              <p class="panel-sub">${esc(t('funnelSub'))}</p>
-            </div>
-          </div>
-          <div class="v2-two-col" style="margin-top:0">
-            <div>
-              <div class="v2-bar-sub" style="margin-bottom:8px;font-weight:600">${esc(t('preauthHeading'))}</div>
-              ${renderShareList(realPreauth, 'preauth_status', 'warn')}
-            </div>
-            <div>
-              <div class="v2-bar-sub" style="margin-bottom:8px;font-weight:600">${esc(t('failureHeading'))}</div>
-              ${renderShareList(realFailure, 'failure_stage', 'bad')}
-            </div>
-          </div>
-        </section>`
-      : '';
+  const mythsHtml = renderMythsAccordion();
 
   els.viewContainer.innerHTML = `
+    ${kpiTrioHtml}
     ${quickPicksHtml}
     ${recentFeedHtml}
-    ${rulesHtml}
     ${breakdownHtml}
     ${trendHtml}
-    ${funnelHtml}
+    ${mythsHtml}
   `;
 
   requestAnimationFrame(updatePicksSegIndicator);
@@ -1537,14 +1336,6 @@ function renderOverview() {
     });
   });
 
-  els.viewContainer.querySelectorAll('[data-event-id]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-event-id');
-      state.selectedEventId = state.selectedEventId === id ? null : id;
-      renderOverview();
-    });
-  });
-
   els.viewContainer.querySelectorAll('[data-trend-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = btn.getAttribute('data-trend-mode');
@@ -1568,20 +1359,18 @@ function renderProvCellHtml(cell) {
   }
   return `<div class="v2-prov-cell-inner">
     ${provStatusBadge(cell.status)}
-    <span class="v2-prov-cell-cnt">${esc(t('bootCellCnt')(cell.success, cell.out))}</span>
+    <span class="v2-prov-cell-cnt">${cell.success}/${cell.total}</span>
   </div>`;
 }
 
 function renderBoot() {
   const mod5 = state.insights?.module5_provisions || {
-    overall: { total: 0, instant: 0, script: 0, out: 0 },
     tier_comparison: { free: { total: 0, success_rate: null }, payg: { total: 0, success_rate: null } },
     scarce_regions: [],
     available_regions: [],
     regions: [],
   };
 
-  const ov = mod5.overall || {};
   const freeTier = mod5.tier_comparison?.free || {};
   const paygTier = mod5.tier_comparison?.payg || {};
   const bf = state.bootFilters;
@@ -1598,16 +1387,13 @@ function renderBoot() {
   const provRegions = [...new Set(state.provisions.map((p) => p.region).filter((r) => r && r !== 'unknown'))].sort();
   const opt = (val, label, cur) => `<option value="${esc(val)}" ${val === cur ? 'selected' : ''}>${esc(label)}</option>`;
 
-  const easyText = (mod5.available_regions || []).length > 0 ? mod5.available_regions.join(', ') : '—';
-  const hardText = (mod5.scarce_regions || []).length > 0 ? mod5.scarce_regions.join(', ') : '—';
+  const easyList = mod5.available_regions || [];
+  const hardList = mod5.scarce_regions || [];
 
   els.viewContainer.innerHTML = `
     <section class="panel v2-section">
       <div class="panel-header">
-        <div>
-          <h2 class="panel-title">${esc(t('bootTitle'))}</h2>
-          <p class="panel-sub">${esc(t('bootSub'))}</p>
-        </div>
+        <h2 class="panel-title">${esc(t('bootTitle'))}</h2>
         ${
           bf.region !== 'all'
             ? `<button id="bootClearRegBtn" type="button" class="v2-link-action t-press">${esc(t('bootClearRegion')(bf.region))}</button>`
@@ -1615,19 +1401,10 @@ function renderBoot() {
         }
       </div>
 
-      <div class="v2-prov-summary-grid">
+      <div class="v2-prov-duo">
         <div class="v2-pick-card">
-          <div class="v2-pick-kicker"><span>${esc(t('bootTile1Label'))}</span></div>
-          <div class="v2-pick-num">${state.provisions.length}</div>
-          <div class="v2-pick-foot">${esc(t('bootTile1Foot')(ov.instant || 0, ov.script || 0, (ov.out || 0) + (mod5.ticket_records || 0)))}</div>
-        </div>
-
-        <div class="v2-pick-card">
-          <div class="v2-pick-kicker">
-            <span>${esc(t('bootTile2Label'))}</span>
-            <span>${freeTier.total ? `n=${freeTier.total}+${paygTier.total || 0}` : ''}</span>
-          </div>
-          <div class="v2-mini-compare" style="margin-top:4px">
+          <div class="v2-pick-kicker"><span>${esc(t('bootTile2Label'))}</span></div>
+          <div class="v2-mini-compare" style="margin-top:2px">
             <div class="v2-cmp-row">
               <span class="v2-cmp-lbl">${esc(t('bootCmpFree'))}</span>
               <div class="v2-cmp-track"><div class="v2-cmp-fill warn" style="width:${Math.round((freeTier.success_rate || 0) * 100)}%"></div></div>
@@ -1644,16 +1421,38 @@ function renderBoot() {
 
         <div class="v2-pick-card">
           <div class="v2-pick-kicker"><span>${esc(t('bootTile3Label'))}</span></div>
-          <div style="font-size:13px;line-height:1.65;color:var(--text)">
-            <div><span class="v2-bar-sub">${esc(t('bootEasyPrefix'))}</span><strong>${esc(easyText)}</strong></div>
-            <div><span class="v2-bar-sub">${esc(t('bootHardPrefix'))}</span><strong>${esc(hardText)}</strong></div>
+          <div class="v2-boot-picks">
+            <div class="v2-boot-pick-row">
+              <span class="v2-boot-pick-lbl">${esc(t('bootEasyPrefix'))}</span>
+              ${
+                easyList.length
+                  ? easyList
+                      .map(
+                        (reg) => `<button type="button" class="v2-pick-chip is-good-chip ${bf.region === reg ? 'is-active' : ''}" data-boot-row-region="${esc(reg)}">${esc(reg)}</button>`
+                      )
+                      .join('')
+                  : '<span class="v2-bar-sub">—</span>'
+              }
+            </div>
+            <div class="v2-boot-pick-row">
+              <span class="v2-boot-pick-lbl">${esc(t('bootHardPrefix'))}</span>
+              ${
+                hardList.length
+                  ? hardList
+                      .map(
+                        (reg) => `<button type="button" class="v2-pick-chip is-bad-chip ${bf.region === reg ? 'is-active' : ''}" data-boot-row-region="${esc(reg)}">${esc(reg)}</button>`
+                      )
+                      .join('')
+                  : '<span class="v2-bar-sub">—</span>'
+              }
+            </div>
           </div>
         </div>
       </div>
 
       ${
         (mod5.regions || []).length > 0
-          ? `<div class="v2-prov-table-wrap" style="margin-top:16px">
+          ? `<div class="v2-prov-table-wrap" style="margin-top:14px">
               <table class="v2-prov-table">
                 <thead>
                   <tr>
@@ -1685,7 +1484,7 @@ function renderBoot() {
 
     <section class="v2-case-filters">
       <div class="v2-filter-row">
-        <strong style="font-size:13.5px;margin-right:6px">${esc(t('bootFeedTitle'))}</strong>
+        <strong style="font-size:13.5px;margin-right:4px">${esc(t('bootFeedTitle'))}</strong>
         <select id="bootRegSelect">
           ${opt('all', t('bootAllRegions'), bf.region)}
           ${provRegions.map((r) => opt(r, r, bf.region)).join('')}
@@ -1707,26 +1506,35 @@ function renderBoot() {
         filteredProvs.length === 0
           ? `<div class="v2-empty">${esc(t('bootEmpty'))}</div>`
           : filteredProvs
-              .map(
-                (p) => `<article class="v2-case-row" data-prov-id="${esc(p.id)}">
+              .map((p) => {
+                const comboSpec = [
+                  p.account_tier && p.account_tier !== 'unknown' ? taxLabel('account_tier', p.account_tier) : '',
+                  p.shape_family && p.shape_family !== 'unknown' ? taxLabel('shape_family', p.shape_family) : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+                const metaParts = [
+                  p.spec_label && p.spec_label !== 'unknown' ? p.spec_label : '',
+                  p.wait_bucket && p.wait_bucket !== 'unknown' ? taxLabel('wait_bucket', p.wait_bucket) : '',
+                  p.method === 'script' ? t('bootMethodScript') : p.method === 'manual' ? t('bootMethodManual') : '',
+                ].filter(Boolean);
+
+                return `<article class="v2-case-row" data-prov-id="${esc(p.id)}">
                   <div class="v2-case-top">
                     <div class="v2-case-tags">
                       ${provOutcomeBadge(p.provision_outcome)}
                       ${p.region && p.region !== 'unknown' ? `<span class="v2-badge">${esc(p.region)}</span>` : ''}
-                      ${p.account_tier && p.account_tier !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('account_tier', p.account_tier))}</span>` : ''}
-                      ${p.shape_family && p.shape_family !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('shape_family', p.shape_family))}</span>` : ''}
-                      ${p.spec_label && p.spec_label !== 'unknown' ? `<span class="v2-badge">${esc(p.spec_label)}</span>` : ''}
-                      ${p.wait_bucket && p.wait_bucket !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('wait_bucket', p.wait_bucket))}</span>` : ''}
+                      ${comboSpec ? `<span class="v2-badge">${esc(comboSpec)}</span>` : ''}
                     </div>
                     <span class="v2-bar-sub">${esc(p.source_platform)} · ${esc(String(p.posted_at || '').slice(0, 10))}</span>
                   </div>
                   <div class="v2-case-summary">${esc(p.raw_summary)}</div>
                   <div class="v2-case-meta">
-                    <span>${esc(p.method === 'script' ? t('bootMethodScript') : p.method === 'manual' ? t('bootMethodManual') : taxLabel('shape_family', p.shape_family))}</span>
+                    <span>${esc(metaParts.join(' · ') || '—')}</span>
                     <a href="${esc(p.source_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(t('openSource'))} ↗</a>
                   </div>
-                </article>`
-              )
+                </article>`;
+              })
               .join('')
       }
     </section>
@@ -1736,9 +1544,9 @@ function renderBoot() {
     state.bootFilters.region = 'all';
     renderBoot();
   });
-  els.viewContainer.querySelectorAll('[data-boot-row-region]').forEach((tr) => {
-    tr.addEventListener('click', () => {
-      const reg = tr.getAttribute('data-boot-row-region');
+  els.viewContainer.querySelectorAll('[data-boot-row-region]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const reg = el.getAttribute('data-boot-row-region');
       state.bootFilters.region = state.bootFilters.region === reg ? 'all' : reg;
       renderBoot();
     });
@@ -1766,15 +1574,12 @@ function renderBoot() {
 function renderReports() {
   const months = state.insights?.module1_radar?.monthly_trend || [];
   const events = state.insights?.module1_radar?.event_studies || [];
-  const eventsById = new Map(events.map((e) => [e.id, e]));
 
   const monthlyHtml = `
     <section class="panel v2-section">
       <div class="panel-header">
-        <div>
-          <h2 class="panel-title">${esc(t('monthlyTitle'))}</h2>
-          <p class="panel-sub">${esc(t('monthlySub'))}</p>
-        </div>
+        <h2 class="panel-title">${esc(t('monthlyTitle'))}</h2>
+        <span class="v2-inline-legend"><span class="v2-month-dot" aria-hidden="true"></span>${esc(t('monthlyEventLegend'))}</span>
       </div>
       <div class="v2-month-grid">
         ${months
@@ -1785,12 +1590,11 @@ function renderReports() {
               <span class="v2-month-rate">${fmtPct(m.rate)}</span>
               <div class="v2-month-track"><div class="v2-month-bar ${esc(m.wave)}" style="height:${hPct}%"></div></div>
               <span class="v2-month-label">${esc(m.month.slice(5))}${hasEv ? '<span class="v2-month-dot" aria-hidden="true"></span>' : ''}</span>
-              <span class="v2-bar-sub">n=${m.total}</span>
             </div>`;
           })
           .join('')}
       </div>
-      ${renderEventChipsAndDetail(events, state.selectedReportEventId, 'data-report-event-id')}
+      ${renderEventChipsAndDetail(events, state.selectedReportEventId, 'data-report-event-id', state.showAllReportEvents)}
     </section>
   `;
 
@@ -1798,22 +1602,17 @@ function renderReports() {
     state.reports.length > 0
       ? state.reports
           .map((r) => {
-            const linked = (r.linked_event_ids || [])
-              .map((id) => eventsById.get(id))
-              .filter(Boolean)
-              .map((ev) => `<span class="v2-badge">${esc(ev.date)} · ${esc(taxLabel('event_type', ev.type))}</span>`)
-              .join('');
-
+            const typeLbl = r.period_type === 'monthly' ? t('reportTypeMonthly') : t('reportTypeWeekly');
+            const outlookTxt = state.lang === 'zh' ? r.outlook_zh : r.outlook_en;
             return `<article class="v2-report-card">
               <div class="v2-case-tags">
-                <span class="v2-badge">${esc(r.period_type?.toUpperCase() || 'REPORT')}</span>
+                <span class="v2-badge">${esc(typeLbl)}</span>
                 ${r.month_wave ? waveBadge(r.month_wave) : ''}
-                <span class="v2-bar-sub">${esc(r.period_label)} · ${esc(r.published_at?.slice(0, 10))}</span>
-                ${linked}
+                <span class="v2-bar-sub">${esc(r.period_label)}</span>
               </div>
               <h3>${esc(state.lang === 'zh' ? r.title_zh || r.period_label : r.title_en || r.period_label)}</h3>
               <p>${esc(state.lang === 'zh' ? r.summary_zh : r.summary_en)}</p>
-              ${r.outlook_zh || r.outlook_en ? `<div class="v2-bar-sub">→ ${esc(state.lang === 'zh' ? r.outlook_zh : r.outlook_en)}</div>` : ''}
+              ${outlookTxt ? `<div class="v2-report-outlook"><strong>${esc(t('reportOutlookLabel'))}</strong>${esc(outlookTxt)}</div>` : ''}
             </article>`;
           })
           .join('')
@@ -1835,6 +1634,11 @@ function renderReports() {
       state.selectedReportEventId = state.selectedReportEventId === id ? null : id;
       renderReports();
     });
+  });
+
+  document.getElementById('toggleReportEventsBtn')?.addEventListener('click', () => {
+    state.showAllReportEvents = !state.showAllReportEvents;
+    renderReports();
   });
 }
 
@@ -1874,55 +1678,81 @@ function getFilteredCases() {
 }
 
 function renderCases() {
+  const f = state.filters;
   const commentTotal = state.cases.filter((c) => c.sample_tier === 'comment').length;
-  const poolCount = state.filters.includeComments ? state.cases.length : state.cases.length - commentTotal;
+  const poolCount = f.includeComments ? state.cases.length : state.cases.length - commentTotal;
   const regions = [...new Set(state.cases.map((c) => c.home_region).filter((r) => r && r !== 'unknown'))].sort();
   const issuers = [...new Set(state.cases.map((c) => c.card_issuer).filter((r) => r && r !== 'unknown'))].sort();
   const filtered = getFilteredCases();
+
+  const advCount =
+    (f.geo !== 'all' ? 1 : 0) +
+    (f.preauth !== 'all' ? 1 : 0) +
+    (f.window !== 'all' ? 1 : 0) +
+    (f.highComp ? 1 : 0);
+  const showMoreRow = state.moreFiltersOpen || advCount > 0;
+  const anyActive =
+    Boolean(f.search.trim()) ||
+    f.outcome !== 'all' ||
+    f.region !== 'all' ||
+    f.issuer !== 'all' ||
+    f.cleanOnly ||
+    advCount > 0;
 
   const opt = (val, label, cur) => `<option value="${esc(val)}" ${val === cur ? 'selected' : ''}>${esc(label)}</option>`;
 
   els.viewContainer.innerHTML = `
     <section class="v2-case-filters">
       <div class="v2-filter-row">
-        <input id="v2Search" type="search" value="${esc(state.filters.search)}" placeholder="${esc(t('searchPlaceholder'))}" />
+        <input id="v2Search" type="search" value="${esc(f.search)}" placeholder="${esc(t('searchPlaceholder'))}" />
         <select id="v2Outcome">
-          ${opt('all', t('allOutcome'), state.filters.outcome)}
-          ${['approved', 'rejected', 'upgraded_payg', 'unknown'].map((k) => opt(k, taxLabel('outcome', k), state.filters.outcome)).join('')}
+          ${opt('all', t('allOutcome'), f.outcome)}
+          ${['approved', 'rejected', 'upgraded_payg', 'unknown'].map((k) => opt(k, taxLabel('outcome', k), f.outcome)).join('')}
         </select>
         <select id="v2Region">
-          ${opt('all', t('allRegion'), state.filters.region)}
-          ${regions.map((r) => opt(r, r, state.filters.region)).join('')}
+          ${opt('all', t('allRegion'), f.region)}
+          ${regions.map((r) => opt(r, r, f.region)).join('')}
         </select>
         <select id="v2Issuer">
-          ${opt('all', t('allIssuer'), state.filters.issuer)}
-          ${issuers.map((i) => opt(i, taxLabel('card_issuer', i), state.filters.issuer)).join('')}
-        </select>
-        <select id="v2Geo">
-          ${opt('all', t('allGeo'), state.filters.geo)}
-          ${['full_match', 'partial', 'mismatch', 'unknown'].map((k) => opt(k, taxLabel('geo_match', k), state.filters.geo)).join('')}
-        </select>
-        <select id="v2Preauth">
-          ${opt('all', t('allPreauth'), state.filters.preauth)}
-          ${['passed_refunded', 'charged_then_abc', 'no_charge_abc', 'bank_declined', 'unknown'].map((k) => opt(k, taxLabel('preauth_status', k), state.filters.preauth)).join('')}
-        </select>
-        <select id="v2Window">
-          ${opt('all', t('allWindow'), state.filters.window)}
-          ${opt('7', t('win7'), state.filters.window)}
-          ${opt('30', t('win30'), state.filters.window)}
-          ${opt('90', t('win90'), state.filters.window)}
+          ${opt('all', t('allIssuer'), f.issuer)}
+          ${issuers.map((i) => opt(i, taxLabel('card_issuer', i), f.issuer)).join('')}
         </select>
       </div>
       <div class="v2-filter-row">
-        <button id="v2CleanToggle" type="button" class="v2-toggle-pill ${state.filters.cleanOnly ? 'is-active' : ''}">${esc(t('cleanOnly'))}</button>
-        <button id="v2CompToggle" type="button" class="v2-toggle-pill ${state.filters.highComp ? 'is-active' : ''}">${esc(t('highComp'))}</button>
+        <button id="v2CleanToggle" type="button" class="v2-toggle-pill ${f.cleanOnly ? 'is-active' : ''}">${esc(t('cleanOnly'))}</button>
         ${
           commentTotal > 0
-            ? `<button id="v2CommentsToggle" type="button" class="v2-toggle-pill ${state.filters.includeComments ? 'is-active' : ''}">${esc(t('includeCommentsToggle')(commentTotal))}</button>`
+            ? `<button id="v2CommentsToggle" type="button" class="v2-toggle-pill ${f.includeComments ? 'is-active' : ''}">${esc(t('includeCommentsToggle')(commentTotal))}</button>`
             : ''
         }
+        <button id="v2MoreToggle" type="button" class="v2-toggle-pill ${showMoreRow ? 'is-active' : ''}">
+          <span>${esc(t('moreFilters'))}</span>
+          ${advCount > 0 ? `<span class="v2-more-badge">${advCount}</span>` : ''}
+        </button>
+        ${anyActive ? `<button id="v2ResetBtn" type="button" class="v2-toggle-pill">${esc(t('resetFilters'))}</button>` : ''}
         <span class="v2-bar-sub" style="margin-left:auto">${filtered.length} / ${poolCount}</span>
       </div>
+      ${
+        showMoreRow
+          ? `<div class="v2-filter-row v2-filter-more">
+              <select id="v2Geo">
+                ${opt('all', t('allGeo'), f.geo)}
+                ${['full_match', 'partial', 'mismatch', 'unknown'].map((k) => opt(k, taxLabel('geo_match', k), f.geo)).join('')}
+              </select>
+              <select id="v2Preauth">
+                ${opt('all', t('allPreauth'), f.preauth)}
+                ${['passed_refunded', 'charged_then_abc', 'no_charge_abc', 'bank_declined', 'unknown'].map((k) => opt(k, taxLabel('preauth_status', k), f.preauth)).join('')}
+              </select>
+              <select id="v2Window">
+                ${opt('all', t('allWindow'), f.window)}
+                ${opt('7', t('win7'), f.window)}
+                ${opt('30', t('win30'), f.window)}
+                ${opt('90', t('win90'), f.window)}
+              </select>
+              <button id="v2CompToggle" type="button" class="v2-toggle-pill ${f.highComp ? 'is-active' : ''}">${esc(t('highComp'))}</button>
+            </div>`
+          : ''
+      }
     </section>
 
     <section class="v2-cases-list">
@@ -1932,21 +1762,31 @@ function renderCases() {
           : filtered
               .map((c) => {
                 const badgeTone = isPassed(c) ? 'good' : c.outcome === 'rejected' ? 'bad' : 'warn';
+                const extraTags = [
+                  c.sample_tier === 'comment' ? taxLabel('sample_tier', 'comment') : null,
+                  c.home_region && c.home_region !== 'unknown' ? c.home_region : null,
+                  c.card_issuer && c.card_issuer !== 'unknown' ? taxLabel('card_issuer', c.card_issuer) : null,
+                ]
+                  .filter(Boolean)
+                  .slice(0, 2);
+
+                const metaParts = [
+                  c.card_type && c.card_type !== 'unknown' ? taxLabel('card_type', c.card_type) : '',
+                  c.proxy_used === false ? t('netDirect') : c.proxy_used === true ? t('netProxy') : '',
+                  c.cooldown_mentioned && c.cooldown_mentioned !== 'unknown' ? taxLabel('cooldown_mentioned', c.cooldown_mentioned) : '',
+                ].filter(Boolean);
+
                 return `<article class="v2-case-row" data-case-id="${esc(c.id)}">
                   <div class="v2-case-top">
                     <div class="v2-case-tags">
                       <span class="v2-badge ${badgeTone}">${esc(taxLabel('outcome', c.outcome))}</span>
-                      ${c.sample_tier === 'comment' ? `<span class="v2-badge">${esc(taxLabel('sample_tier', 'comment'))}</span>` : ''}
-                      ${c.home_region && c.home_region !== 'unknown' ? `<span class="v2-badge">${esc(c.home_region)}</span>` : ''}
-                      ${c.card_issuer && c.card_issuer !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('card_issuer', c.card_issuer))}</span>` : ''}
-                      ${c.attempt_bucket && c.attempt_bucket !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('attempt_bucket', c.attempt_bucket))}</span>` : ''}
-                      ${c.cooldown_mentioned && c.cooldown_mentioned !== 'unknown' ? `<span class="v2-badge">${esc(taxLabel('cooldown_mentioned', c.cooldown_mentioned))}</span>` : ''}
+                      ${extraTags.map((tag) => `<span class="v2-badge">${esc(tag)}</span>`).join('')}
                     </div>
                     <span class="v2-bar-sub">${esc(c.source_platform)} · ${esc(String(c.posted_at || '').slice(0, 10))}</span>
                   </div>
                   <div class="v2-case-summary">${esc(c.raw_summary || c.key_tips)}</div>
                   <div class="v2-case-meta">
-                    <span>${esc(taxLabel('card_type', c.card_type))} · ${esc(c.proxy_used === false ? t('netDirect') : c.proxy_used === true ? t('netProxy') : taxLabel('ip_type', c.ip_type))}</span>
+                    <span>${esc(metaParts.join(' · ') || '—')}</span>
                     <a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(t('openSource'))} ↗</a>
                   </div>
                 </article>`;
@@ -1990,7 +1830,28 @@ function renderCases() {
   });
   document.getElementById('v2CommentsToggle')?.addEventListener('click', () => {
     state.filters.includeComments = !state.filters.includeComments;
-    renderKPIs();
+    renderChromeMeta();
+    renderCases();
+  });
+  document.getElementById('v2MoreToggle')?.addEventListener('click', () => {
+    state.moreFiltersOpen = !state.moreFiltersOpen;
+    renderCases();
+  });
+  document.getElementById('v2ResetBtn')?.addEventListener('click', () => {
+    const keepComments = state.filters.includeComments;
+    state.moreFiltersOpen = false;
+    state.filters = {
+      search: '',
+      outcome: 'all',
+      region: 'all',
+      issuer: 'all',
+      geo: 'all',
+      preauth: 'all',
+      window: 'all',
+      cleanOnly: false,
+      highComp: false,
+      includeComments: keepComments,
+    };
     renderCases();
   });
   els.viewContainer.querySelectorAll('[data-case-id]').forEach((row) => {
@@ -2005,7 +1866,7 @@ function renderResources() {
   const items = Array.isArray(state.resources.items)
     ? state.resources.items
     : [...(state.resources.tools || []), ...(state.resources.guides || [])];
-  if (items.length === 0) {
+  if (state.activeTab !== 'overview' || items.length === 0) {
     els.resourcesSection.hidden = true;
     return;
   }
@@ -2134,7 +1995,7 @@ function renderActiveView() {
 
 function renderAll() {
   syncStaticChrome();
-  renderKPIs();
+  renderChromeMeta();
   renderActiveView();
   renderResources();
   requestAnimationFrame(updateTabIndicator);

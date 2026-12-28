@@ -1280,6 +1280,191 @@
   white-space: nowrap;
 }
 
+/* Compact Hero Override */
+.hero-section.hero-compact {
+  padding: 2px 0 20px;
+  margin-bottom: 18px;
+}
+.hero-section.hero-compact .hero-desc {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+/* Overview-only 3-column summary strip */
+.v2-kpi-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+.v2-kpi-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 18px;
+  border-right: 1px solid var(--card-border);
+  transition: background-color 140ms ease;
+}
+.v2-kpi-cell:last-child {
+  border-right: none;
+}
+.v2-kpi-cell.is-clickable {
+  cursor: pointer;
+}
+.v2-kpi-cell.is-clickable:hover {
+  background: var(--stage-bg);
+}
+.v2-kpi-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.v2-kpi-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.v2-kpi-val.is-surge { color: var(--good); }
+.v2-kpi-val.is-tight { color: var(--bad); }
+.v2-kpi-val .radar-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+}
+.v2-kpi-val.is-surge .radar-dot {
+  background: var(--good);
+  box-shadow: 0 0 0 4px var(--good-bg);
+}
+.v2-kpi-val.is-tight .radar-dot {
+  background: var(--bad);
+  box-shadow: 0 0 0 4px var(--bad-bg);
+}
+.v2-kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Subtle 1-line notice only shown if a rule recently shifted */
+.v2-shift-note {
+  margin: -4px 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Compact 2-column summary for Boot Tab ("各区开机") */
+.v2-prov-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 11px;
+  margin-top: 12px;
+}
+.v2-boot-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v2-boot-pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.v2-boot-pick-lbl {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+.v2-pick-chip.is-active {
+  background: var(--ink-primary);
+  color: var(--ink-on-primary);
+  border-color: var(--ink-primary);
+}
+.v2-pick-chip.is-good-chip {
+  border-color: var(--good-border);
+  color: var(--good);
+  background: var(--good-bg);
+}
+.v2-pick-chip.is-good-chip.is-active {
+  background: var(--good);
+  color: #fff;
+  border-color: var(--good);
+}
+.v2-pick-chip.is-bad-chip {
+  border-color: var(--bad-border);
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.v2-pick-chip.is-bad-chip.is-active {
+  background: var(--bad);
+  color: #fff;
+  border-color: var(--bad);
+}
+
+/* Cleaner report outlook callout */
+.v2-report-outlook {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-left: 2px solid var(--card-border-strong);
+  background: var(--stage-bg);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.v2-report-outlook strong {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-right: 6px;
+}
+
+/* Collapsible secondary filters row in Cases tab */
+.v2-filter-more {
+  padding-top: 10px;
+  border-top: 1px solid var(--card-border);
+}
+.v2-more-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-primary);
+  color: var(--ink-on-primary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.v2-toggle-pill.is-active .v2-more-badge {
+  background: var(--ink-on-primary);
+  color: var(--ink-primary);
+}
+
+/* Legend inline note for monthly wave */
+.v2-inline-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
 /* ============================================================
    V2.3 Region VM Launch View ("各区开机") & Region Link Pills
    ============================================================ */
@@ -1411,10 +1596,19 @@
 
 @media (max-width: 900px) {
   .v2-three-col,
+  .v2-kpi-trio,
+  .v2-prov-duo,
   .v2-prov-summary-grid,
   .v2-res-strip,
   .v2-myth-list {
     grid-template-columns: 1fr;
+  }
+  .v2-kpi-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .v2-kpi-cell:last-child {
+    border-bottom: none;
   }
   .v2-period-grid,
   .v2-time-grid {

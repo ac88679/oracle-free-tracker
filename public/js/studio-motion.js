@@ -40,35 +40,27 @@ function collectPageTargets() {
 
   let delay = 0;
 
-  // 1. Hero copy + status pill
-  push(document.getElementById('heroEyebrow'), { variant: 'small-text', delay: 0, duration: 520 });
-  push(document.getElementById('heroTitle'), { variant: 'small-text', delay: 30, duration: 680 });
-  push(document.getElementById('heroDesc'), { variant: 'small-text', delay: 70, duration: 680 });
-  push(document.getElementById('heroRadarPill'), { variant: 'ui', mode: 'skeleton', delay: 90, duration: 650 });
+  // 1. Compact Hero copy
+  push(document.getElementById('heroTitle'), { variant: 'small-text', delay: 0, duration: 600 });
+  push(document.getElementById('heroDesc'), { variant: 'small-text', delay: 40, duration: 620 });
 
-  // 2. Toolbar (tabs + status)
-  push(document.querySelector('.toolbar'), { variant: 'ui', mode: 'skeleton', delay: 120, duration: 680 });
+  // 2. Toolbar (tabs + freshness)
+  push(document.querySelector('.toolbar'), { variant: 'ui', mode: 'skeleton', delay: 80, duration: 640 });
 
-  // 3. All 4 KPI cards staggered
-  delay = 150;
-  document.querySelectorAll('#kpiGrid .kpi-card').forEach((card) => {
-    push(card, { variant: 'generation', mode: 'skeleton', delay, duration: 820 });
-    delay += 55;
-  });
-
-  // 4. All visible cards/panels inside main viewContainer (recent feed, 3-col breakdowns, combos, trend chart, diagnostics, note)
+  // 3. Visible cards/panels inside main viewContainer (including overview 3-col strip)
+  delay = 120;
   const view = document.getElementById('viewContainer');
   if (view) {
     const viewChildren = [...view.children];
     for (const child of viewChildren) {
-      if (child.matches('.v2-three-col, .v2-trio-grid, .v2-two-col')) {
+      if (child.matches('.v2-three-col, .v2-kpi-trio, .v2-trio-grid, .v2-two-col')) {
         [...child.children].forEach((subCard) => {
-          push(subCard, { variant: 'ui', mode: 'skeleton', delay, duration: 860 });
-          delay += 60;
+          push(subCard, { variant: 'ui', mode: 'skeleton', delay, duration: 820 });
+          delay += 55;
         });
       } else {
-        push(child, { variant: 'ui', mode: 'skeleton', delay, duration: 900 });
-        delay += 75;
+        push(child, { variant: 'ui', mode: 'skeleton', delay, duration: 860 });
+        delay += 65;
       }
     }
   }
