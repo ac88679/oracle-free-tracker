@@ -75,7 +75,7 @@
     "proxy_used": false,
     "proxy_region": "unknown",
     "ip_type": "direct",
-    "card_type": "unknown",
+    "card_type": "credit",
     "card_brand": "Mastercard",
     "card_region": "CN",
     "preauth_note": "未提",
