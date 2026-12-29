@@ -22,7 +22,8 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_INBOX_POSTS = 220;
 const MAX_INBOX_EVENTS = 100;
 const MAX_TG_PAGES = 6;
-const EXA_UTC_HOUR = 6;
+const EXA_EVENT_UTC_HOUR = 2; // 10:00 BJT
+const EXA_COMMUNITY_UTC_HOURS = [2, 14]; // 10:00 & 22:00 BJT (morning + evening)
 const LIKE_IP_COOLDOWN_MS = 3000;
 const likeRateMap = new Map();
 
@@ -117,25 +118,32 @@ function escapeRegex(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export function compileTermRegex(term, maxShortLen = 4) {
-  const escaped = escapeRegex(term.trim());
-  const isShortAscii = /^[a-z0-9]+$/i.test(term.trim()) && term.trim().length <= maxShortLen;
-  const pattern = isShortAscii ? `(?<![a-z0-9])${escaped}(?![a-z0-9])` : escaped;
+const TRADE_CHU_EXCLUDE_RE = /^出(?:号|龟壳|甲骨文|乌龟|一个|个)$/;
+
+export function compileTermRegex(term, maxShortLen = 4, { isExclude = false } = {}) {
+  const trimmed = term.trim();
+  const escaped = escapeRegex(trimmed);
+  const isShortAscii = /^[a-z0-9]+$/i.test(trimmed) && trimmed.length <= maxShortLen;
+  let pattern = isShortAscii ? `(?<![a-z0-9])${escaped}(?![a-z0-9])` : escaped;
+  // Prevent verb-complement phrases like "开出甲骨文" / "开不出龟壳" / "刷出号" from colliding with trade terms "出甲骨文" / "出号"
+  if (isExclude && TRADE_CHU_EXCLUDE_RE.test(trimmed)) {
+    pattern = `(?<![开不没刷抢撬翘敲搞弄])${pattern}`;
+  }
   return new RegExp(pattern, 'i');
 }
 
 export function compileKeywordMatchers(cfg = keywordsConfig) {
   const maxShortLen = cfg?.matching?.short_ascii_max_len ?? 4;
-  const compileList = (arr) => (arr || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen) }));
+  const compileList = (arr, opts) => (arr || []).map((t) => ({ term: t, re: compileTermRegex(t, maxShortLen, opts) }));
   return {
     entities: compileList(cfg.entities),
     positive: compileList(cfg.positive_actions),
     negative: compileList(cfg.negative_actions),
-    exclude: compileList(cfg.exclude_noise),
+    exclude: compileList(cfg.exclude_noise, { isExclude: true }),
     provPositive: compileList(cfg.provision_positive),
     provNegative: compileList(cfg.provision_negative),
     provContext: compileList(cfg.provision_context),
-    provExclude: compileList(cfg.provision_exclude),
+    provExclude: compileList(cfg.provision_exclude, { isExclude: true }),
   };
 }
 
@@ -429,7 +437,7 @@ async function enrichSinglePost(env, post, exaRecord, nowIso) {
       !opRaw.card_type ||
       opRaw.card_type === 'unknown');
   const provNeedsImg = rawProvs.some(
-    (p) => normalizeRegionName(p.region) === 'unknown' || !p.shape_family || p.shape_family === 'unknown'
+    (p) => (Number(p.floor) || 1) === 1 && (normalizeRegionName(p.region) === 'unknown' || !p.shape_family || p.shape_family === 'unknown')
   );
 
   if (imgUrls.length > 0 && (opNeedsImg || provNeedsImg || post.category !== 'signup')) {
@@ -485,18 +493,26 @@ async function enrichSinglePost(env, post, exaRecord, nowIso) {
         opRaw.outcome = 'upgraded_payg';
         usedThisImg = true;
       }
-      // Backfill provision record from grab-script / error screenshot
+      // Backfill Floor-1 (OP) provision record ONLY from OP's grab-script / error screenshot
       if (vlm.provision_status === 'success' || vlm.provision_status === 'out_of_capacity') {
         const shapeFam = /A1\.Flex/i.test(vlm.provision_shape || '')
           ? 'arm_a1'
           : /E2\.1/i.test(vlm.provision_shape || '')
             ? 'amd_micro'
             : 'unknown';
-        if (rawProvs.length > 0) {
-          for (const p of rawProvs) {
+        const floor1Provs = rawProvs.filter((p) => (Number(p.floor) || 1) === 1);
+        if (floor1Provs.length > 0) {
+          for (const p of floor1Provs) {
             if (normalizeRegionName(p.region) === 'unknown' && vRegion !== 'unknown') p.region = vRegion;
             if ((!p.shape_family || p.shape_family === 'unknown') && shapeFam !== 'unknown') p.shape_family = shapeFam;
-            if ((!p.spec_label || p.spec_label === 'unknown') && vlm.provision_spec && vlm.provision_spec !== 'unknown') {
+            const shapeCompatible =
+              shapeFam === 'unknown' || !p.shape_family || p.shape_family === 'unknown' || p.shape_family === shapeFam;
+            if (
+              shapeCompatible &&
+              (!p.spec_label || p.spec_label === 'unknown') &&
+              vlm.provision_spec &&
+              vlm.provision_spec !== 'unknown'
+            ) {
               p.spec_label = vlm.provision_spec.replace(/\s+/g, '');
             }
           }
@@ -992,16 +1008,17 @@ async function fetchExaCommunityPosts(apiKey, now, matchers) {
   const queries = keywordsConfig.exa_community_queries || [];
   if (!apiKey || queries.length === 0) return [];
 
-  const startDate = new Date(now.getTime() - 48 * 3600 * 1000).toISOString();
   const collected = [];
   for (const cfg of queries) {
+    const lookbackHours = Number(cfg.lookbackHours) > 0 ? Number(cfg.lookbackHours) : 48;
+    const startDate = new Date(now.getTime() - lookbackHours * 3600 * 1000).toISOString();
     const payload = {
       query: cfg.query,
-      type: 'fast',
+      type: cfg.type || 'fast',
       numResults: cfg.numResults || 5,
       startPublishedDate: startDate,
       contents: {
-        highlights: { numSentences: 2 },
+        highlights: { numSentences: cfg.highlightSentences || 2 },
       },
     };
     if (Array.isArray(cfg.includeDomains) && cfg.includeDomains.length > 0) {
@@ -1163,11 +1180,16 @@ async function runScheduledIngest(env, now = new Date()) {
     await env.INBOX_KV.put(KV_KEYS.TG_CURSOR, JSON.stringify(cursors));
   }
 
-  // Daily Exa external-event + cross-community (V2EX/Reddit/LowEndTalk) fetch at 06:00 UTC window
+  // Exa scheduled fetch: official events once daily (02:00 UTC / 10:00 BJT), community fallback twice daily (02:00 & 14:00 UTC / 10:00 & 22:00 BJT)
   let eventsAdded = 0;
   let newOfficialEventDrafts = [];
-  const isExaWindow = now.getUTCHours() === EXA_UTC_HOUR && now.getUTCMinutes() < 30;
-  if (isExaWindow && env.EXA_API_KEY) {
+  const utcHour = now.getUTCHours();
+  const isFirstHalfHour = now.getUTCMinutes() < 30;
+  const isExaEventWindow = utcHour === EXA_EVENT_UTC_HOUR && isFirstHalfHour;
+  const isExaCommunityWindow = EXA_COMMUNITY_UTC_HOURS.includes(utcHour) && isFirstHalfHour;
+  const isExaWindow = isExaEventWindow || isExaCommunityWindow;
+
+  if (isExaEventWindow && env.EXA_API_KEY) {
     try {
       const incomingEvents = await fetchExaEvents(env.EXA_API_KEY, now);
       if (incomingEvents.length > 0) {
@@ -1182,7 +1204,9 @@ async function runScheduledIngest(env, now = new Date()) {
     } catch {
       // Keep cron resilient if Exa temporarily errors
     }
+  }
 
+  if (isExaCommunityWindow && env.EXA_API_KEY) {
     try {
       const exaCommPosts = await fetchExaCommunityPosts(env.EXA_API_KEY, now, matchers);
       if (exaCommPosts.length > 0) {

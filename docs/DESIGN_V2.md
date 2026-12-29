@@ -21,7 +21,8 @@
 │    │                  1) 合并楼主自回 + 筛评论跟风 + 抽开机反馈          │
 │    │                  2) 核心字段缺失时按需 VLM 看图补全                 │
 │    │                  └─ 写入标准草稿 INBOX_KV (inbox:drafts)           │
-│    └─ 每日 06:00 UTC：Exa Search 补扫 V2EX/Reddit/LET 社区帖与官方动态   │
+│    └─ 每日早晚 02:00 / 14:00 UTC（10:00 / 22:00 BJT）：Exa Search 补扫  │
+│       L站/NS 隐性正文帖、V2EX/Reddit/LET 社区帖与官方动态（02:00 UTC）  │
 │                                                                         │
 │  [只读接口] /api/health · /api/cases · /api/provisions · /api/inbox     │
 │  [互动接口] /api/likes（同源校验 + 单 IP 冷却）                         │
@@ -31,7 +32,7 @@
           ┌─────────────────────────┴─────────────────────────┐
           ▼                                                   ▼
 ┌───────────────────────────────────────┐   ┌───────────────────────────────────┐
-│ Public 免费 GitHub Actions（每 4 小时）│   │   外部 Gemini 周/月复盘定时任务    │
+│ Public 免费 GitHub Actions（每 2 小时）│   │   外部 Gemini 周/月复盘定时任务    │
 │ .github/workflows/sync-inbox.yml      │   │                                   │
 │  ├─ 拉取 /api/inbox?drafts=1（0 LLM） │   │  ├─ 每周/每月读取 insights.json   │
 │  ├─ scripts/ingest-drafts.mjs         │   │  │  （双口径过审率 + 月度波段 +    │

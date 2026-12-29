@@ -53,9 +53,9 @@ People often call Oracle Cloud Infrastructure (OCI) Always Free signups pure luc
   <img src="./docs/architecture-en.jpg" alt="NoABC V2.3 Architecture Diagram (Cloudflare Workers Free + Workers AI + GitHub Actions)" width="100%" />
 </p>
 
-- **Edge Ingestion & Free VLM Extraction (Cloudflare Workers Free + Workers AI)**: A single `*/30m` Cron Trigger runs dual-track Telegram filtering (signups + VM capacity, excluding account-trading & ban/ops noise) plus daily 06:00 UTC Exa lookups across V2EX, NodeLoc, Reddit `r/oraclecloud`, LowEndTalk, and Oracle official news. After a 2h maturity delay, Exa `/contents` + free `@cf/google/gemma-4-26b-a4b-it` (`enable_thinking: false`, ~9 Neurons/image, ~26 Neurons/thread) backfill author replies, read screenshots, deduplicate follow-up tries, and stage drafts in `INBOX_KV` (`/api/inbox?drafts=1`).
+- **Edge Ingestion & Free VLM Extraction (Cloudflare Workers Free + Workers AI)**: A single `*/30m` Cron Trigger runs dual-track Telegram filtering (signups + VM capacity, excluding account-trading, benchmark archives & ban/ops noise) plus twice-daily (02:00 & 14:00 UTC) Exa lookups across Linux.do, NodeSeek, V2EX, NodeLoc, Reddit `r/oraclecloud`, LowEndTalk, and daily (02:00 UTC) Oracle official news. After a 2h maturity delay, Exa `/contents` + free `@cf/google/gemma-4-26b-a4b-it` (`enable_thinking: false`, ~9 Neurons/image, ~26 Neurons/thread) backfill author replies, read screenshots, deduplicate follow-up tries, and stage drafts in `INBOX_KV` (`/api/inbox?drafts=1`).
 - **Automated Repo Merge & Reviews**:
-  - **Automated Sync (Free Public GitHub Actions, 0 LLM)**: `.github/workflows/sync-inbox.yml` runs `scripts/ingest-drafts.mjs` every 4 hours to backfill existing posts, apply 24h user-day comment deduplication, merge VM launch logs & official events, and push after `npm run check` passes (no-op when no new drafts arrive).
+  - **Automated Sync (Free Public GitHub Actions, 0 LLM)**: `.github/workflows/sync-inbox.yml` runs `scripts/ingest-drafts.mjs` every 2 hours to backfill existing posts, apply 24h user-day comment deduplication, merge VM launch logs & official events, and push after `npm run check` passes (no-op when no new drafts arrive).
   - **Weekly / Monthly Reviews (Gemini Agent)**: Reads precomputed `insights.json` (dual pass rates, monthly waves, official events, and VM launch summaries) to publish bilingual reviews into `data/reports.json`.
 - **Zero-DB Build & Security Posture**: GitHub commits trigger `npm run build` to merge shards and deploy static Edge Assets (0 Worker calls). The Worker never stores a `GITHUB_TOKEN`, and `POST /api/likes` enforces same-origin `Origin` checks plus per-IP cooldown throttling.
 
@@ -108,7 +108,7 @@ npm run dev
 3. Connect your forked repo in **Cloudflare Dashboard → Workers & Pages → Create**:
    - **Build command**: `npm run build`
    - **Deploy command**: `npx wrangler deploy`
-4. *(Recommended)* Add an encrypted Worker Secret named `EXA_API_KEY` to enable delayed thread/screenshot enrichment (paired with the built-in free `[ai] binding = "AI"` in `wrangler.toml`) plus the daily 06:00 UTC cross-community and official Oracle event fetcher.
+4. *(Recommended)* Add an encrypted Worker Secret named `EXA_API_KEY` to enable delayed thread/screenshot enrichment (paired with the built-in free `[ai] binding = "AI"` in `wrangler.toml`) plus twice-daily (02:00 & 14:00 UTC) community fallback and daily official Oracle event fetching.
 
 ---
 
