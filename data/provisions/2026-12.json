@@ -1,5 +1,22 @@
 [
   {
+    "id": "prov-ld-3446119-20261228",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3446119/1",
+    "posted_at": "2026-12-28T17:34:19+00:00",
+    "collected_at": "2026-12-28T20:00:30.000Z",
+    "related_case_id": null,
+    "region": "unknown",
+    "account_tier": "unknown",
+    "shape_family": "unknown",
+    "spec_label": "unknown",
+    "provision_outcome": "script_success",
+    "wait_bucket": "unknown",
+    "method": "script",
+    "author_key": "linuxdo:littlesheepquq",
+    "raw_summary": "楼主通过muse脚本抢到了两台甲骨文实例。"
+  },
+  {
     "id": "prov-ld-3445209-20261228#c4",
     "source_platform": "linuxdo",
     "source_url": "https://linux.do/t/topic/3445209/1",
@@ -49,6 +66,23 @@
     "method": "manual",
     "author_key": "linuxdo:cheng71",
     "raw_summary": "楼主升级PAYG后立即成功开出4核24G ARM实例。"
+  },
+  {
+    "id": "prov-ld-3443811-20261228#c7",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3443811/1",
+    "posted_at": "2026-12-28T08:36:01+00:00",
+    "collected_at": "2026-12-28T23:30:30.000Z",
+    "related_case_id": null,
+    "region": "Osaka",
+    "account_tier": "unknown",
+    "shape_family": "unknown",
+    "spec_label": "unknown",
+    "provision_outcome": "out_of_capacity",
+    "wait_bucket": "hours",
+    "method": "unknown",
+    "author_key": "linuxdo:piz.liu",
+    "raw_summary": "用户反馈在大阪区域尝试一天仍未抢到机器。"
   },
   {
     "id": "prov-ld-3443784-20261228",
@@ -134,6 +168,23 @@
     "method": "script",
     "author_key": "linuxdo:hellom",
     "raw_summary": "用户使用自动化脚本尝试开第二台机器但失败。"
+  },
+  {
+    "id": "prov-ld-3442459-20261228",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3442459/1",
+    "posted_at": "2026-12-28T05:23:36+00:00",
+    "collected_at": "2026-12-28T19:30:30.000Z",
+    "related_case_id": "ld-3442459-20261228",
+    "region": "Singapore",
+    "account_tier": "unknown",
+    "shape_family": "unknown",
+    "spec_label": "unknown",
+    "provision_outcome": "instant_success",
+    "wait_bucket": "instant",
+    "method": "manual",
+    "author_key": "linuxdo:user1182",
+    "raw_summary": "楼主成功开出了一台新加坡区域的实例。"
   },
   {
     "id": "prov-ld-3442078-20261228",

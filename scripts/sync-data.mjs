@@ -45,9 +45,9 @@ const REGION_RULES = [
   [/ap-osaka|osaka|大阪|大版/i, 'Osaka'],
   [/ap-seoul|seoul|首尔/i, 'Seoul'],
   [/ap-chuncheon|chuncheon|春川/i, 'Chuncheon'],
-  [/ap-singapore-2|singapore\s*west|新加坡西/i, 'Singapore West'],
+  [/ap-singapore-2|singapore[\s-]*west|新加坡西/i, 'Singapore West'],
   [/ap-singapore|singapore|新加坡/i, 'Singapore'],
-  [/us-sanjose|us-sj|san\s*jose|sanjose|圣何塞/i, 'San Jose'],
+  [/us-sanjose|us-sj|san[\s-]*jose|sanjose|圣何塞/i, 'San Jose'],
   [/us-phoenix|phoenix|凤凰城/i, 'Phoenix'],
   [/us-ashburn|ashburn|阿什本/i, 'Ashburn'],
   [/us-chicago|chicago|芝加哥/i, 'Chicago'],
@@ -60,7 +60,7 @@ const REGION_RULES = [
   [/ap-hyderabad|hyderabad|海得拉巴/i, 'Hyderabad'],
   [/ap-sydney|sydney|悉尼/i, 'Sydney'],
   [/ap-melbourne|melbourne|墨尔本/i, 'Melbourne'],
-  [/sa-saopaulo|s[aã]o\s*paulo|圣保罗/i, 'Sao Paulo'],
+  [/sa-saopaulo|s[aã]o[\s-]*paulo|圣保罗/i, 'Sao Paulo'],
   [/sa-vinhedo|vinhedo/i, 'Vinhedo'],
   [/ca-toronto|toronto|多伦多/i, 'Toronto'],
   [/ca-montreal|montreal|蒙特利尔/i, 'Montreal'],
@@ -76,7 +76,7 @@ const REGION_RULES = [
   [/sa-bogota|bogota|波哥大/i, 'Bogota'],
   [/af-johannesburg|johannesburg|约翰内斯堡/i, 'Johannesburg'],
   [/ap-batam|batam|巴淡/i, 'Batam'],
-  [/ap-kul|kuala\s*lumpur|吉隆坡/i, 'Kuala Lumpur'],
+  [/ap-kul|kuala[\s-]*lumpur|吉隆坡/i, 'Kuala Lumpur'],
 ];
 
 export function normalizeRegion(raw) {

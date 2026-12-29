@@ -123,12 +123,25 @@ for (const rawCase of drafts.cases || []) {
   addedCases += 1;
 }
 
+// Build provision dedup index early so a single reply floor classified as vm_launch is never double-ingested as a signup comment
+const existingProvIds = new Set();
+const existingProvThreads = new Set();
+for (const arr of provShards.values()) {
+  for (const p of arr) {
+    existingProvIds.add(p.id);
+    if (!String(p.id).includes('#') && p.source_url) {
+      existingProvThreads.add(canonicalThreadKey(p.source_url));
+    }
+  }
+}
+
 // 2. Comment follow-up samples (strict 24h User-Day deduplication)
 for (const rawComment of drafts.comments || []) {
   const [clean] = validateAndNormalizeCases([{ ...rawComment, sample_tier: 'comment' }], taxonomy, { warnNewTerms: false });
   if (!clean) continue;
   const { completeness: _c, ...toStore } = clean;
   if (existingById.has(toStore.id)) continue;
+  if (existingProvIds.has(`prov-${toStore.id}`)) continue;
 
   const ts = Date.parse(toStore.posted_at) || 0;
   if (toStore.author_key) {
@@ -147,17 +160,6 @@ for (const rawComment of drafts.comments || []) {
 }
 
 // 3. Provisioning / VM launch records
-const existingProvIds = new Set();
-const existingProvThreads = new Set();
-for (const arr of provShards.values()) {
-  for (const p of arr) {
-    existingProvIds.add(p.id);
-    if (!String(p.id).includes('#') && p.source_url) {
-      existingProvThreads.add(canonicalThreadKey(p.source_url));
-    }
-  }
-}
-
 for (const rawProv of drafts.provisions || []) {
   const [clean] = validateAndNormalizeProvisions([rawProv]);
   if (!clean) continue;
