@@ -2,8 +2,8 @@ name: Sync Enriched Inbox Drafts
 
 on:
   schedule:
-    # Every 4h on odd UTC hours at :43 (01:43, 05:43, 09:43, 13:43, 17:43, 21:43 BJT) — avoids UTC :00/:15/:30 peak queue & runs 13m after Worker's :30 cron
-    - cron: '43 1,5,9,13,17,21 * * *'
+    # Every 2 hours at :23 (off-peak minute) — skips commit/deploy when no new drafts exist, resilient if GitHub drops a tick
+    - cron: '23 */2 * * *'
   workflow_dispatch:
 
 permissions:

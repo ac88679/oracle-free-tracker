@@ -28,12 +28,12 @@ const likeRateMap = new Map();
 
 const REGION_ALIASES = [
   [/ap-tokyo|tokyo|东京/i, 'Tokyo'],
-  [/ap-osaka|osaka|大阪|大版/i, 'Osaka'],
+  [/ap-osaka|osaka|大阪|大版|大坂/i, 'Osaka'],
   [/ap-seoul|seoul|首尔/i, 'Seoul'],
   [/ap-chuncheon|chuncheon|春川/i, 'Chuncheon'],
   [/ap-singapore-2|singapore[\s-]*west|新加坡西/i, 'Singapore West'],
   [/ap-singapore|singapore|新加坡/i, 'Singapore'],
-  [/us-sanjose|us-sj|san[\s-]*jose|sanjose|圣何塞/i, 'San Jose'],
+  [/us-sanjose|us-sj|san[\s-]*jose|sanjose|圣何塞|圣何赛/i, 'San Jose'],
   [/us-phoenix|phoenix|凤凰城/i, 'Phoenix'],
   [/us-ashburn|ashburn|阿什本/i, 'Ashburn'],
   [/us-chicago|chicago|芝加哥/i, 'Chicago'],
@@ -318,20 +318,19 @@ export function isConcreteProvisionRecord(p) {
   return isOut || hasShape || hasSpec || quoteCue;
 }
 
-const THREAD_EXTRACT_PROMPT = `你是严格的数据提取器。请分析下方甲骨文云(OCI)论坛帖子全文（含楼主1楼与评论区），输出纯 JSON（不要 markdown 代码块）。
+const THREAD_EXTRACT_PROMPT = `你是严格的数据提取器。请分析下方甲骨文云(OCI)论坛帖子全文（含楼主1楼与评论区），输出紧凑单行纯 JSON（不要换行缩进，不要 markdown 代码块）。
 严格区分两类事，先判类型再提取字段：
-1) 账号注册过审（op_case 与 kind="signup_try"）：提交注册表单、绑卡预授权、通过下号或触发 ABC/多账号被拒。纯讨论开机/无资源的老号帖 op_case.is_signup_case 填 false。
+1) 账号注册过审（op_case 与 kind="signup_try"）：提交注册表单、绑卡预授权、通过下号或触发 ABC/多账号被拒。纯讨论开机/无资源的老号帖 op_case.is_signup_case 填 false（此时 op_case 只留 is_signup_case/author/outcome/home_region/raw_summary 即可）。
 2) 开机开实例（kind="vm_launch"）：账号已过审后，创建 VPS 实例（ARM A1.Flex / 2C12G / 4C24G 或 AMD E2.1.Micro / 1C1G）成功开出、挂脚本抢到、或报容量不足无资源。严禁把单纯“注册成功/第一台甲骨文”标成 vm_launch，也严禁把“老号/已过审号抢机失败”标成 signup_try！
 
 提取规则：
 - op_case：合并【楼主1楼 + 楼主在评论区的所有后续自回】补全字段。未提及一律填 "unknown" 或 null，绝不脑补。
-- floor_events：按楼层扫描所有有实测价值的楼层（含1楼开机实测与评论区楼层），每条必须先判定 kind：
-  * "signup_try"：仅限【非楼主】且【明确最近/今日/刚刚亲自尝试注册并有通过或失败结果】的跟风评论（识别反话如“又浪费5分钟”= rejected/ABC；剔除陈年旧事与已过审号讨论抢机）。
-  * "vm_launch"：1楼或评论区中明确提到创建/抢购机器实例或无容量的记录。明确未升级/免费填 "free"，明确已升级/按量/PAYG填 "payg"，未提才填 "unknown"；脚本抢到填 "script_success"，手动直接开出填 "instant_success"，开不出/没容量填 "out_of_capacity"。
-  * "other"：纯提问、羡慕、玩梗、未给出具体结果，直接忽略或标 "other"。
+- floor_events：只输出有明确结果的楼层（跳过纯提问/羡慕/玩梗/无结果楼层，绝不输出 kind="other"），最多 15 条；每条只保留该 kind 所需字段（省略无关或 unknown 字段以节省长度）：
+  * kind="signup_try"（仅非楼主且近期/今日亲自尝试注册并有通过或失败结果，识别反话如“又浪费5分钟”=rejected/ABC；剔除已过审号讨论抢机）：{"floor":2,"author":"","kind":"signup_try","signup_outcome":"approved|rejected","error_code":"ABC|multi_account|无","card_issuer":"...","proxy_used":null,"cooldown_mentioned":"...","raw_summary":"30字内摘要"}
+  * kind="vm_launch"（1楼或评论明确创建/抢购实例成功或无容量；明确未升级填"free"，明确已升级/PAYG填"payg"，未提省略）：{"floor":1,"author":"","kind":"vm_launch","region":"英文区域名","account_tier":"free|payg","shape_family":"arm_a1|amd_micro|both","spec_label":"4C24G|2C12G|1C1G","provision_outcome":"instant_success|script_success|out_of_capacity","wait_bucket":"instant|hours|1_to_3d|4_to_7d|over_7d","method":"manual|script","raw_summary":"30字内摘要"}
 
-JSON Schema:
-{"op_case":{"is_signup_case":true,"author":"","outcome":"approved|upgraded_payg|rejected|unknown","home_region":"英文区域名或unknown","proxy_used":null,"ip_type":"direct|mobile|residential|datacenter|unknown","card_type":"credit|debit|virtual|unknown","card_brand":"Visa|Mastercard|Amex|UnionPay|JCB|unknown","card_region":"CN|US|HK|SG|UK|unknown","card_issuer":"银行名或unknown","card_product":"如boc_2233/cmb_allcurrency/hsbc_hk_blue或unknown","email_type":"qq|163|gmail|outlook|icloud|custom|edu|unknown","geo_match":"full_match|partial|mismatch|unknown","preauth_status":"passed_refunded|charged_then_abc|no_charge_abc|bank_declined|unknown","preauth_note":"未提","failure_stage":"none|email_or_form|card_verify|final_abc|unknown","error_code":"ABC|transaction_declined|multi_account|无|未提","attempt_bucket":"first|2_to_3|4_plus|multiple_unspecified|unknown","cooldown_mentioned":"none_rapid|within_24h|1_to_3d|4_to_7d|over_7d|unknown","is_realtime_post":true,"used_op_reply":false,"arm_a1_note":"未提","info_fill_notes":"未提","key_tips":"未提","raw_summary":"一句话客观中文摘要"},"floor_events":[{"floor":1,"author":"","kind":"signup_try|vm_launch|other","signup_outcome":"approved|rejected|unknown","error_code":"ABC|multi_account|无|未提","card_issuer":"unknown","proxy_used":null,"cooldown_mentioned":"unknown","region":"英文区域名或unknown","account_tier":"free|payg|unknown","shape_family":"arm_a1|amd_micro|both|unknown","spec_label":"4C24G|2C12G|1C1G|unknown","provision_outcome":"instant_success|script_success|out_of_capacity|unknown","wait_bucket":"instant|hours|1_to_3d|4_to_7d|over_7d|unknown","method":"manual|script|unknown","quote":"原文短句","raw_summary":"一句话客观中文摘要"}]}
+op_case Schema:
+{"op_case":{"is_signup_case":true,"author":"","outcome":"approved|upgraded_payg|rejected|unknown","home_region":"英文区域名或unknown","proxy_used":null,"ip_type":"direct|mobile|residential|datacenter|unknown","card_type":"credit|debit|virtual|unknown","card_brand":"Visa|Mastercard|Amex|UnionPay|JCB|unknown","card_region":"CN|US|HK|SG|UK|unknown","card_issuer":"银行名或unknown","card_product":"如boc_2233/cmb_allcurrency/hsbc_hk_blue或unknown","email_type":"qq|163|gmail|outlook|icloud|custom|edu|unknown","geo_match":"full_match|partial|mismatch|unknown","preauth_status":"passed_refunded|charged_then_abc|no_charge_abc|bank_declined|unknown","preauth_note":"未提","failure_stage":"none|email_or_form|card_verify|final_abc|unknown","error_code":"ABC|transaction_declined|multi_account|无|未提","attempt_bucket":"first|2_to_3|4_plus|multiple_unspecified|unknown","cooldown_mentioned":"none_rapid|within_24h|1_to_3d|4_to_7d|over_7d|unknown","is_realtime_post":true,"used_op_reply":false,"arm_a1_note":"未提","info_fill_notes":"未提","key_tips":"未提","raw_summary":"一句话客观中文摘要"},"floor_events":[]}
 
 帖子全文：
 `;
@@ -407,7 +406,7 @@ async function enrichSinglePost(env, post, exaRecord, nowIso) {
   const parsed = await runGemmaJson(
     env,
     [{ role: 'user', content: `${THREAD_EXTRACT_PROMPT}标题：${post.title}\n发布时间：${post.published_at}\n链接：${post.url}\n\n${text}` }],
-    1300
+    2600
   );
   if (!parsed) return null;
 
@@ -622,7 +621,7 @@ async function enrichSinglePost(env, post, exaRecord, nowIso) {
     const pAuthor = normalizeAuthorKey(post.platform, p.author) || `floor:${floor}`;
     if (seenProvAuthors.has(pAuthor)) continue;
     seenProvAuthors.add(pAuthor);
-    const pRegion = normalizeRegionName(p.region !== 'unknown' ? p.region : floor === 1 ? opRegion : 'unknown');
+    const pRegion = normalizeRegionName(p.region && p.region !== 'unknown' ? p.region : floor === 1 ? opRegion : 'unknown');
     const pOut = ['instant_success', 'script_success', 'out_of_capacity'].includes(p.provision_outcome)
       ? p.provision_outcome
       : 'out_of_capacity';
@@ -1233,7 +1232,12 @@ async function runScheduledIngest(env, now = new Date()) {
             postsDirty = true;
             continue;
           }
-          const enriched = await enrichSinglePost(env, post, exaRec, nowIso);
+          let enriched = null;
+          try {
+            enriched = await enrichSinglePost(env, post, exaRec, nowIso);
+          } catch {
+            enriched = null;
+          }
           if (enriched) {
             batchResults.push(enriched);
             post.reply_count = enriched.replyCount;
@@ -1241,6 +1245,15 @@ async function runScheduledIngest(env, now = new Date()) {
             post.enrich_state = pass === 1 && enriched.needsFollowup ? 'enriched_1' : 'done';
             post.enriched_at = nowIso;
             enrichedCount += 1;
+            postsDirty = true;
+          } else {
+            // Prevent a single malformed/oversized thread from blocking the queue forever
+            post.enrich_failures = (Number(post.enrich_failures) || 0) + 1;
+            if (post.enrich_failures >= 2) {
+              post.enrich_state = pass === 1 ? 'enriched_1' : 'done';
+              post.needs_followup = false;
+              post.enriched_at = nowIso;
+            }
             postsDirty = true;
           }
         }

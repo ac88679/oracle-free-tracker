@@ -20,7 +20,7 @@
     "key_tips": "即便保持隔几周尝试一次的较长冷却周期并轮换多张信用卡，仍可能连续多次遭遇 ABC",
     "raw_summary": "Linux.do 用户 @langbai 于 2026-12-27 发帖反馈隔几周尝试一次仍多次触发 ABC，手里信用卡均已用过，咨询同一张 2233 卡或其他卡冷却后是否还有机会。",
     "geo_match": "unknown",
-    "card_issuer": "unknown",
+    "card_issuer": "boc",
     "card_product": "bilibili_2233",
     "email_type": "unknown",
     "preauth_status": "unknown",
