@@ -243,7 +243,7 @@
     "card_issuer": "cmb",
     "card_product": "unknown",
     "email_type": "unknown",
-    "preauth_status": "unknown",
+    "preauth_status": "no_charge_abc",
     "failure_stage": "final_abc",
     "attempt_bucket": "first",
     "cooldown_mentioned": "unknown",
