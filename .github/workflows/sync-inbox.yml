@@ -2,8 +2,8 @@ name: Sync Enriched Inbox Drafts
 
 on:
   schedule:
-    # Every 2 hours at :23 (off-peak minute) — skips commit/deploy when no new drafts exist, resilient if GitHub drops a tick
-    - cron: '23 */2 * * *'
+    # Every 30 minutes at off-peak :17 / :47 (right after Worker :00 / :30 enrichment) — no-op when no new drafts exist
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 
 permissions:

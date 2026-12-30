@@ -32,7 +32,7 @@
           ┌─────────────────────────┴─────────────────────────┐
           ▼                                                   ▼
 ┌───────────────────────────────────────┐   ┌───────────────────────────────────┐
-│ Public 免费 GitHub Actions（每 2 小时）│   │   外部 Gemini 周/月复盘定时任务    │
+│ Public 免费 GitHub Actions（每30分钟） │   │   外部 Gemini 周/月复盘定时任务    │
 │ .github/workflows/sync-inbox.yml      │   │                                   │
 │  ├─ 拉取 /api/inbox?drafts=1（0 LLM） │   │  ├─ 每周/每月读取 insights.json   │
 │  ├─ scripts/ingest-drafts.mjs         │   │  │  （双口径过审率 + 月度波段 +    │
