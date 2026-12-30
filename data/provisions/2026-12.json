@@ -17,6 +17,23 @@
     "raw_summary": "新加坡升级号开不出机器"
   },
   {
+    "id": "prov-ns-1166346-20261229",
+    "source_platform": "nodeseek",
+    "source_url": "https://www.nodeseek.com/post-1166346-1",
+    "posted_at": "2026-12-29T11:37:11.000Z",
+    "collected_at": "2026-12-30T02:30:30.000Z",
+    "related_case_id": null,
+    "region": "unknown",
+    "account_tier": "free",
+    "shape_family": "amd_micro",
+    "spec_label": "unknown",
+    "provision_outcome": "out_of_capacity",
+    "wait_bucket": "over_7d",
+    "method": "manual",
+    "author_key": "nodeseek:scaxon",
+    "raw_summary": "升级号也抢不到ARM，已持续半个月"
+  },
+  {
     "id": "prov-ns-1166219-20261229",
     "source_platform": "nodeseek",
     "source_url": "https://www.nodeseek.com/post-1166219-1",
