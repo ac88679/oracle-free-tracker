@@ -245,11 +245,16 @@ for (const rawCase of drafts.cases || []) {
 // Build provision dedup index early so a single reply floor classified as vm_launch is never double-ingested as a signup comment
 const existingProvIds = new Set();
 const existingProvThreads = new Set();
+const existingProvThreadAuthors = new Set();
 for (const arr of provShards.values()) {
   for (const p of arr) {
     existingProvIds.add(p.id);
-    if (!String(p.id).includes('#') && p.source_url) {
-      existingProvThreads.add(canonicalThreadKey(p.source_url));
+    const tk = p.source_url ? canonicalThreadKey(p.source_url) : '';
+    if (!String(p.id).includes('#') && tk) {
+      existingProvThreads.add(tk);
+    }
+    if (tk && p.author_key) {
+      existingProvThreadAuthors.add(`${tk}|${String(p.author_key).toLowerCase()}`);
     }
   }
 }
@@ -287,12 +292,15 @@ for (const rawProv of drafts.provisions || []) {
   const isSplit = String(clean.id).includes('#');
   const tKey = canonicalThreadKey(clean.source_url);
   if (!isSplit && tKey && existingProvThreads.has(tKey)) continue;
+  const taKey = tKey && clean.author_key ? `${tKey}|${String(clean.author_key).toLowerCase()}` : null;
+  if (taKey && existingProvThreadAuthors.has(taKey)) continue;
 
   const shardFile = monthShardName(clean.posted_at);
   if (!provShards.has(shardFile)) provShards.set(shardFile, []);
   provShards.get(shardFile).push(clean);
   existingProvIds.add(clean.id);
   if (!isSplit && tKey) existingProvThreads.add(tKey);
+  if (taKey) existingProvThreadAuthors.add(taKey);
   dirtyProvShards.add(shardFile);
   addedProvisions += 1;
 }

@@ -1,9 +1,8 @@
 name: Sync Enriched Inbox Drafts
 
 on:
-  schedule:
-    # Every 30 minutes at off-peak :17 / :47 (right after Worker :00 / :30 enrichment) — no-op when no new drafts exist
-    - cron: '17,47 * * * *'
+  # Triggered on demand by the external Gemini scheduled task (or manual Run workflow);
+  # GitHub Free `schedule` cron is disabled due to unreliable 12h+ drops.
   workflow_dispatch:
 
 permissions:
