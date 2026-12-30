@@ -29,6 +29,26 @@ const PROV_EXCLUDE_TERMS = (keywordsCfg.provision_exclude || []).map((t) => {
   return new RegExp(pattern, 'i');
 });
 
+function isCleanCaseDraft(c, postByThread) {
+  const summary = String(c.raw_summary || '');
+  const isApproved = c.outcome === 'approved' || c.outcome === 'upgraded_payg';
+  // Oracle Cloud Always Free never uses student-ID verification; catch cross-platform misattribution (e.g. Gemini/GitHub student verify)
+  if (isApproved && /(学生证|学生认证|github|gemini|claude|cursor|openai|aws).{0,24}(通过|过了|审核|认证)/i.test(summary)) {
+    return false;
+  }
+  const tKey = canonicalThreadKey(c.source_url);
+  const srcPost = tKey ? postByThread.get(tKey) : null;
+  if (srcPost && !String(c.id || '').includes('#')) {
+    const title = String(srcPost.title || '');
+    const titleMentionsOtherPlatform = /(学生认证|学生证|claude|gemini|chatgpt|openai|github|cursor|aws)/i.test(title);
+    const titleMentionsOracle = /(甲骨|龟壳|乌龟|撬龟|翘龟|撬壳|翘壳|oracle|\boci\b|🐢)/i.test(title);
+    if (titleMentionsOtherPlatform && !titleMentionsOracle) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function isCleanProvisionDraft(p, postByThread) {
   const outcome = p.provision_outcome;
   const summary = String(p.raw_summary || '');
@@ -191,6 +211,7 @@ let addedEvents = 0;
 for (const rawCase of drafts.cases || []) {
   const [clean] = validateAndNormalizeCases([rawCase], taxonomy, { warnNewTerms: false });
   if (!clean) continue;
+  if (!isCleanCaseDraft(clean, postByThread)) continue;
   const { completeness: _c, ingested: _i, ...toStore } = clean;
   const tKey = canonicalThreadKey(toStore.source_url);
   const match = existingById.get(toStore.id) || (tKey ? existingByThread.get(tKey) : null);

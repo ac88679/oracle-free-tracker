@@ -44,8 +44,10 @@ function confidenceTier(n) {
   return 'low';
 }
 
+const BJT_OFFSET_MS = 8 * 60 * 60 * 1000;
+
 function weekKey(ts) {
-  const d = new Date(ts);
+  const d = new Date(ts + BJT_OFFSET_MS);
   const day = d.getUTCDay() || 7;
   d.setUTCDate(d.getUTCDate() - day + 1);
   return d.toISOString().slice(0, 10);
@@ -183,13 +185,13 @@ function computeModule1(communityPosts, communityComments, events, anchorMs, now
     comment_rate: dual_rates.comment_only.all_rate,
   };
 
-  // Weekly trend series (with exact week_end / latest_date & parallel combined_rate)
-  const capDateIso = new Date(nowMs).toISOString().slice(0, 10);
+  // Weekly trend series (with exact week_end / latest_date in UTC+8 & parallel combined_rate)
+  const capDateIso = new Date(nowMs + BJT_OFFSET_MS).toISOString().slice(0, 10);
   const byWeek = new Map();
   for (const c of sortedPosts) {
     const ts = parseTs(c.posted_at);
     const wk = weekKey(ts);
-    const dayIso = new Date(ts).toISOString().slice(0, 10);
+    const dayIso = new Date(ts + BJT_OFFSET_MS).toISOString().slice(0, 10);
     const cur = byWeek.get(wk) || {
       week: wk,
       week_end: weekEndFromStart(wk, capDateIso),
@@ -209,7 +211,7 @@ function computeModule1(communityPosts, communityComments, events, anchorMs, now
   for (const cm of sortedComments) {
     const ts = parseTs(cm.posted_at);
     const wk = weekKey(ts);
-    const dayIso = new Date(ts).toISOString().slice(0, 10);
+    const dayIso = new Date(ts + BJT_OFFSET_MS).toISOString().slice(0, 10);
     const cur = byWeek.get(wk);
     if (!cur) continue;
     cur.comment_total += 1;

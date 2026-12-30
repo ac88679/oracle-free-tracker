@@ -354,7 +354,7 @@ export function isConcreteProvisionRecord(p) {
 
 const THREAD_EXTRACT_PROMPT = `你是严格的数据提取器。请分析下方甲骨文云(OCI)论坛帖子全文（含楼主1楼与评论区），输出紧凑单行纯 JSON（不要换行缩进，不要 markdown 代码块）。
 严格区分两类事，先判类型再提取字段：
-1) 账号注册过审（op_case 与 kind="signup_try"）：提交注册表单、绑卡预授权、通过下号或触发 ABC/多账号被拒。纯讨论开机/无资源的老号帖 op_case.is_signup_case 填 false（此时 op_case 只留 is_signup_case/author/outcome/home_region/raw_summary 即可）。
+1) 账号注册过审（op_case 与 kind="signup_try"）：仅记录针对 Oracle Cloud（OCI / 甲骨文云）本身的注册表单、绑卡预授权、通过下号或触发 ABC/多账号被拒。严禁把其他平台（如学生认证/学生证、GitHub、Gemini、Claude、AWS 等）的通过或失败张冠李戴为甲骨文结果；若原帖主题是其他平台仅顺嘴吐槽甲骨文，op_case.is_signup_case 填 false。纯讨论开机/无资源的老号帖 op_case.is_signup_case 也填 false（此时 op_case 只留 is_signup_case/author/outcome/home_region/raw_summary 即可）。
 2) 开机开实例（kind="vm_launch"）：仅记录本次实际创建/直开/挂脚本抢购 VPS 实例（ARM A1.Flex / 2C12G / 4C24G 或 AMD E2.1.Micro / 1C1G）成功或报容量不足无资源。严禁把以下情况标成 vm_launch：① 单纯注册过审或下第二台账号；② 账号升级 PAYG 成功或预授权扣款退款；③ 早已持有旧机器仅询问用途/测速留档/探针玩法。同时严禁把已过审号抢机失败标成 signup_try！
 
 提取规则：

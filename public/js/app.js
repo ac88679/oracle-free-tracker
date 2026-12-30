@@ -606,10 +606,31 @@ function switchTab(tabName) {
   renderResources();
 }
 
+const BJT_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+function formatRecordDate(isoStr) {
+  const s = String(isoStr || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const ms = Date.parse(s);
+  if (!Number.isFinite(ms)) return s.slice(0, 10);
+  return new Date(ms + BJT_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function formatRecordDateTime(isoStr) {
+  const s = String(isoStr || '').trim();
+  if (!s) return '—';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const ms = Date.parse(s);
+  if (!Number.isFinite(ms)) return s.replace('T', ' ').slice(0, 19);
+  const bjt = new Date(ms + BJT_OFFSET_MS).toISOString().slice(0, 16).replace('T', ' ');
+  return state.lang === 'zh' ? `${bjt} (北京时间)` : `${bjt} (UTC+8)`;
+}
+
 function getLatestRecordDate() {
   let latest = '';
   for (const item of [...state.cases, ...state.provisions]) {
-    const d = String(item?.posted_at || '').slice(0, 10);
+    const d = formatRecordDate(item?.posted_at);
     if (d && d > latest) latest = d;
   }
   return latest ? latest.slice(5) : '';
@@ -1224,7 +1245,7 @@ function renderOverview() {
                       <span class="v2-badge ${tone}">${esc(taxLabel('outcome', c.outcome))}</span>
                       ${extraTags}
                     </div>
-                    <span class="v2-feed-meta">${esc(c.source_platform)} · ${esc(String(c.posted_at || '').slice(0, 10))}</span>
+                    <span class="v2-feed-meta">${esc(c.source_platform)} · ${esc(formatRecordDate(c.posted_at))}</span>
                   </div>
                   <div class="v2-feed-summary">${esc(c.raw_summary || c.key_tips)}</div>
                 </div>`;
@@ -1497,7 +1518,7 @@ function renderBoot() {
                       ${p.region && p.region !== 'unknown' ? `<span class="v2-badge">${esc(p.region)}</span>` : ''}
                       ${comboSpec ? `<span class="v2-badge">${esc(comboSpec)}</span>` : ''}
                     </div>
-                    <span class="v2-bar-sub">${esc(p.source_platform)} · ${esc(String(p.posted_at || '').slice(0, 10))}</span>
+                    <span class="v2-bar-sub">${esc(p.source_platform)} · ${esc(formatRecordDate(p.posted_at))}</span>
                   </div>
                   <div class="v2-case-summary">${esc(p.raw_summary)}</div>
                   <div class="v2-case-meta">
@@ -1785,7 +1806,7 @@ function renderCases() {
                       <span class="v2-badge ${badgeTone}">${esc(taxLabel('outcome', c.outcome))}</span>
                       ${extraTags.map((tag) => `<span class="v2-badge">${esc(tag)}</span>`).join('')}
                     </div>
-                    <span class="v2-bar-sub">${esc(c.source_platform)} · ${esc(String(c.posted_at || '').slice(0, 10))}</span>
+                    <span class="v2-bar-sub">${esc(c.source_platform)} · ${esc(formatRecordDate(c.posted_at))}</span>
                   </div>
                   <div class="v2-case-summary">${esc(c.raw_summary || c.key_tips)}</div>
                   <div class="v2-case-meta">
@@ -1903,7 +1924,7 @@ function openDrawer(c) {
   els.drawerLink.href = c.source_url || '#';
 
   const f = t('drawerFields');
-  const postedFmt = String(c.posted_at || '—').replace('T', ' ').replace(/(\.\d+)?Z$/, ' UTC').slice(0, 20);
+  const postedFmt = formatRecordDateTime(c.posted_at);
   const enrichNotes = (Array.isArray(c.enrichment_sources) ? c.enrichment_sources : [])
     .map((s) => (s === 'op_reply' ? t('enrichedOpReply') : s === 'vlm_image' ? t('enrichedVlm') : ''))
     .filter(Boolean)
@@ -1947,7 +1968,7 @@ function openProvisionDrawer(p) {
   els.drawerLink.href = p.source_url || '#';
 
   const f = t('drawerFields');
-  const postedFmt = String(p.posted_at || '—').replace('T', ' ').replace(/(\.\d+)?Z$/, ' UTC').slice(0, 20);
+  const postedFmt = formatRecordDateTime(p.posted_at);
   const shapeTxt = [
     taxLabel('shape_family', p.shape_family),
     p.spec_label && p.spec_label !== 'unknown' ? p.spec_label : '',
