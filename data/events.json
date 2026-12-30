@@ -1,15 +1,5 @@
 [
   {
-    "id": "ora-183487-20261228",
-    "date": "2026-12-28",
-    "type": "region_expansion",
-    "title_zh": "NTT数据将“OpenCanvas Type-Oracle Alloy”主权云扩展至西日本",
-    "title_en": "NTT DATA expands sovereign cloud 'OpenCanvas Type-Oracle Alloy' to Western Japan",
-    "summary_zh": "NTT数据通过扩展Oracle Alloy服务，实现主权云在西日本地区的覆盖，构建东西日本多区域容灾能力。",
-    "summary_en": "NTT DATA is expanding its sovereign cloud service based on Oracle Alloy to Western Japan to enable multi-region disaster recovery.",
-    "source_url": "https://naonews.jp/183487"
-  },
-  {
     "id": "nttdata-oracle-alloy-west-japan-20261224",
     "date": "2026-12-24",
     "type": "region_expansion",

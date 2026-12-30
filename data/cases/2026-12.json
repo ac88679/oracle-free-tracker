@@ -32,8 +32,7 @@
     "author_key": "linuxdo:fake-bin",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1166743-20261229",
@@ -68,8 +67,7 @@
     "author_key": "nodeseek:zhu0823",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3451272-20261229",
@@ -104,8 +102,7 @@
     "author_key": "linuxdo:haor",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3451154-20261229",
@@ -114,12 +111,12 @@
     "posted_at": "2026-12-29T13:08:59+00:00",
     "collected_at": "2026-12-29T15:30:30.000Z",
     "outcome": "approved",
-    "home_region": "Tokyo",
-    "proxy_used": null,
+    "home_region": "Osaka",
+    "proxy_used": false,
     "proxy_region": "unknown",
     "ip_type": "mobile",
-    "card_type": "credit",
-    "card_brand": "unknown",
+    "card_type": "debit",
+    "card_brand": "Mastercard",
     "card_region": "CN",
     "preauth_note": "立马收到扣款提醒",
     "info_fill_notes": "安卓5G，双窗口操作，姓名地址用中文，城市省份用大写英文",
@@ -138,8 +135,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "linuxdo:qiwuqi",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ns-1166360-20261229",
@@ -174,8 +170,7 @@
     "author_key": "nodeseek:nodeqwq",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3450490-20261229",
@@ -208,8 +203,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "linuxdo:oscartyo",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ld-3450490-20261229#c3",
@@ -244,8 +238,7 @@
     "author_key": "linuxdo:runner",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3450490-20261229#c5",
@@ -280,8 +273,7 @@
     "author_key": "linuxdo:floatingdream",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3449979-20261229",
@@ -314,8 +306,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "linuxdo:d13",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ld-3449979-20261229#c6",
@@ -350,8 +341,7 @@
     "author_key": "linuxdo:yoritayoshino1991",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3449979-20261229#c9",
@@ -386,8 +376,7 @@
     "author_key": "linuxdo:hal",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3449908-20261229",
@@ -422,8 +411,7 @@
     "author_key": "linuxdo:lwei",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3449908-20261229#c20",
@@ -458,8 +446,7 @@
     "author_key": "linuxdo:james_cruise",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3449661-20261229",
@@ -492,8 +479,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "linuxdo:goant",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ns-1165571-20261229",
@@ -526,8 +512,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "nodeseek:iuk7",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ns-1165571-20261229#c8",
@@ -562,8 +547,7 @@
     "author_key": "nodeseek:llkit",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1165398-20261229",
@@ -668,8 +652,7 @@
     "author_key": "linuxdo:enoch1",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3447888-20261229",
@@ -1084,8 +1067,7 @@
     "author_key": "linuxdo:canvasjoe",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3445479-20261228#c9",
@@ -1120,8 +1102,7 @@
     "author_key": "linuxdo:yixplive",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1164123-20261228",
@@ -1259,8 +1240,7 @@
     "author_key": "linuxdo:kk233",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3445209-20261228#c5",
@@ -1295,8 +1275,7 @@
     "author_key": "linuxdo:tonyjowy",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3444267-20261228",
@@ -1329,8 +1308,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "linuxdo:androidmantou",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ld-3444255-20261228",
@@ -1365,8 +1343,7 @@
     "author_key": "linuxdo:chaosm",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3444255-20261228#c2",
@@ -1401,8 +1378,7 @@
     "author_key": "linuxdo:ximilo",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3444255-20261228#c9",
@@ -1437,8 +1413,7 @@
     "author_key": "linuxdo:itsaphantasy",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3444255-20261228#c12",
@@ -1473,8 +1448,7 @@
     "author_key": "linuxdo:awangyes",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3444199-20261228",
@@ -1509,8 +1483,7 @@
     "author_key": "linuxdo:dpxdpx",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3444199-20261228#c6",
@@ -1545,8 +1518,7 @@
     "author_key": "linuxdo:xxll110",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1163489-20261228",
@@ -1617,8 +1589,7 @@
     "enrichment_sources": [
       "op_reply",
       "vlm_image"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3443824-20261228",
@@ -1653,8 +1624,7 @@
     "author_key": "linuxdo:skyea",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3443811-20261228",
@@ -1689,8 +1659,7 @@
     "author_key": "linuxdo:cheng71",
     "enrichment_sources": [
       "op_reply"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3443811-20261228#c10",
@@ -1725,8 +1694,7 @@
     "author_key": "linuxdo:android_kitkat",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1163221-20261228",
@@ -1759,8 +1727,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "nodeseek:藤原智仁",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ns-1163158-20261228",
@@ -1793,8 +1760,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "nodeseek:xzlrf",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ns-1163158-20261228#c7",
@@ -1829,8 +1795,7 @@
     "author_key": "nodeseek:sonderdu",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1163158-20261228#c11",
@@ -1865,8 +1830,7 @@
     "author_key": "nodeseek:bearfish",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3442779-20261228",
@@ -1899,8 +1863,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "linuxdo:leokon",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ld-3442581-20261228",
@@ -1933,8 +1896,7 @@
     "is_realtime_post": true,
     "sample_tier": "post",
     "author_key": "linuxdo:momo9754",
-    "enrichment_sources": [],
-    "ingested": false
+    "enrichment_sources": []
   },
   {
     "id": "ld-3442459-20261228",
@@ -1970,8 +1932,7 @@
     "enrichment_sources": [
       "op_reply",
       "vlm_image"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3442459-20261228#c15",
@@ -2006,8 +1967,7 @@
     "author_key": "linuxdo:yhx1",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3442459-20261228#c8",
@@ -2042,8 +2002,7 @@
     "author_key": "linuxdo:xu1213",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1162741-20261228#c1",
@@ -2078,8 +2037,7 @@
     "author_key": "nodeseek:youarenothack",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1162741-20261228#c3",
@@ -2114,8 +2072,7 @@
     "author_key": "nodeseek:sun-qaq",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1162741-20261228#c4",
@@ -2150,8 +2107,7 @@
     "author_key": "nodeseek:白可可a",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1162741-20261228#c5",
@@ -2186,8 +2142,7 @@
     "author_key": "nodeseek:chenhy1127",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1162741-20261228#c7",
@@ -2222,8 +2177,7 @@
     "author_key": "nodeseek:nova-c",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1162741-20261228#c9",
@@ -2258,8 +2212,7 @@
     "author_key": "nodeseek:hankq",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ns-1162741-20261228#c11",
@@ -2294,8 +2247,7 @@
     "author_key": "nodeseek:saroin",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3440068-20261227#c6",
@@ -2820,8 +2772,7 @@
     "author_key": "linuxdo:slobcc",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3438347-20261227#c3",
@@ -3031,8 +2982,7 @@
     "author_key": "linuxdo:yhshzh",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3436729-20261227#c10",
@@ -3627,8 +3577,7 @@
     "author_key": "linuxdo:jhnno",
     "enrichment_sources": [
       "comment_followup"
-    ],
-    "ingested": false
+    ]
   },
   {
     "id": "ld-3434349-20261226#c3",

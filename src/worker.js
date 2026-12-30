@@ -314,25 +314,51 @@ export function normalizeAuthorKey(platform, rawAuthor) {
 
 export function isConcreteProvisionRecord(p) {
   if (!p || typeof p !== 'object') return false;
-  if (!['instant_success', 'script_success', 'out_of_capacity'].includes(p.provision_outcome || p.outcome)) {
+  const outcome = p.provision_outcome || p.outcome;
+  if (!['instant_success', 'script_success', 'out_of_capacity'].includes(outcome)) {
     return false;
   }
+  const summary = `${p.quote || ''} ${p.raw_summary || ''}`;
+  const isOut = outcome === 'out_of_capacity';
+  const hasRegion = Boolean(p.region && normalizeRegionName(p.region) !== 'unknown');
   const hasShape = p.shape_family === 'arm_a1' || p.shape_family === 'amd_micro' || p.shape_family === 'both';
   const hasSpec = Boolean(p.spec_label && p.spec_label !== 'unknown' && /\d+\s*[cuh+-]\s*\d+/i.test(p.spec_label));
-  const isOut = (p.provision_outcome || p.outcome) === 'out_of_capacity';
-  const quoteCue = /(抢到|抢机|枪机|没抢到|抢不到|开不出|开不了|无资源|没资源|容量不足|没容量|out of.*capacity|a1\.flex|e2\.1|arm|amd|1c1g|1h1g|1u1g|2c12g|4c24g|2\+12|4-24|实例)/i.test(
-    `${p.quote || ''} ${p.raw_summary || ''}`
-  );
-  return isOut || hasShape || hasSpec || quoteCue;
+
+  // Reject pure account-upgrade / preauth / usage-Q&A summaries that mention no VM launch or capacity event
+  const hasLaunchOrCapVerb =
+    /(抢到|抢机|枪机|没抢到|抢不到|开机|开出|开出来|开不了|开不出|直开|秒开|手开|蹲到|刷到|刷出|无资源|没资源|容量不足|没容量|无容量|没机器|没货|无货|补货|放货|out of.*capacity|no capacity|snagged|launched|provisioned)/i.test(
+      summary
+    );
+  const looksLikeAccountUpgradeOnly =
+    /(账号升级|升级成功|预授权|扣款|退回|秒退|注册第二台|成功注册)/i.test(summary) && !hasLaunchOrCapVerb;
+  const looksLikeUsageQuestion = /(已有.*询问用途|拿来干啥|干什么用|做什么用|怎么玩|吃灰)/i.test(summary) && !hasLaunchOrCapVerb;
+  if (looksLikeAccountUpgradeOnly || looksLikeUsageQuestion) {
+    return false;
+  }
+
+  // Empty-attribute instant_success (unknown region/shape/spec AND no concrete VM launch verb) is usually a misclassified signup
+  if (
+    !isOut &&
+    outcome !== 'script_success' &&
+    p.method !== 'script' &&
+    !hasRegion &&
+    !hasShape &&
+    !hasSpec &&
+    !hasLaunchOrCapVerb
+  ) {
+    return false;
+  }
+
+  return isOut || hasShape || hasSpec || hasLaunchOrCapVerb;
 }
 
 const THREAD_EXTRACT_PROMPT = `你是严格的数据提取器。请分析下方甲骨文云(OCI)论坛帖子全文（含楼主1楼与评论区），输出紧凑单行纯 JSON（不要换行缩进，不要 markdown 代码块）。
 严格区分两类事，先判类型再提取字段：
 1) 账号注册过审（op_case 与 kind="signup_try"）：提交注册表单、绑卡预授权、通过下号或触发 ABC/多账号被拒。纯讨论开机/无资源的老号帖 op_case.is_signup_case 填 false（此时 op_case 只留 is_signup_case/author/outcome/home_region/raw_summary 即可）。
-2) 开机开实例（kind="vm_launch"）：账号已过审后，创建 VPS 实例（ARM A1.Flex / 2C12G / 4C24G 或 AMD E2.1.Micro / 1C1G）成功开出、挂脚本抢到、或报容量不足无资源。严禁把单纯“注册成功/第一台甲骨文”标成 vm_launch，也严禁把“老号/已过审号抢机失败”标成 signup_try！
+2) 开机开实例（kind="vm_launch"）：仅记录本次实际创建/直开/挂脚本抢购 VPS 实例（ARM A1.Flex / 2C12G / 4C24G 或 AMD E2.1.Micro / 1C1G）成功或报容量不足无资源。严禁把以下情况标成 vm_launch：① 单纯注册过审或下第二台账号；② 账号升级 PAYG 成功或预授权扣款退款；③ 早已持有旧机器仅询问用途/测速留档/探针玩法。同时严禁把已过审号抢机失败标成 signup_try！
 
 提取规则：
-- op_case：合并【楼主1楼 + 楼主在评论区的所有后续自回】补全字段。未提及一律填 "unknown" 或 null，绝不脑补。
+- op_case：合并【楼主1楼 + 楼主在评论区的所有后续自回】补全字段。home_region 必须与正文明确写出的主区域严格一致（如“大阪”填 Osaka、“东京”填 Tokyo，绝不张冠李戴）；未提及一律填 "unknown" 或 null，绝不脑补。
 - floor_events：只输出有明确结果的楼层（跳过纯提问/羡慕/玩梗/无结果楼层，绝不输出 kind="other"），最多 15 条；每条只保留该 kind 所需字段（省略无关或 unknown 字段以节省长度）：
   * kind="signup_try"（仅非楼主且近期/今日亲自尝试注册并有通过或失败结果，识别反话如“又浪费5分钟”=rejected/ABC；剔除已过审号讨论抢机）：{"floor":2,"author":"","kind":"signup_try","signup_outcome":"approved|rejected","error_code":"ABC|multi_account|无","card_issuer":"...","proxy_used":null,"cooldown_mentioned":"...","raw_summary":"30字内摘要"}
   * kind="vm_launch"（1楼或评论明确创建/抢购实例成功或无容量；明确未升级填"free"，明确已升级/PAYG填"payg"，未提省略）：{"floor":1,"author":"","kind":"vm_launch","region":"英文区域名","account_tier":"free|payg","shape_family":"arm_a1|amd_micro|both","spec_label":"4C24G|2C12G|1C1G","provision_outcome":"instant_success|script_success|out_of_capacity","wait_bucket":"instant|hours|1_to_3d|4_to_7d|over_7d","method":"manual|script","raw_summary":"30字内摘要"}
@@ -711,7 +737,7 @@ async function fetchExaThreadContents(apiKey, urls) {
 
 async function extractOfficialEventDrafts(env, incomingEvents) {
   if (!env.AI || !Array.isArray(incomingEvents) || incomingEvents.length === 0) return [];
-  const prompt = `筛选下方候选链接，只保留真正与 Oracle 官方财报(earnings_quarter)、Oracle Cloud Always Free 政策/配额调整(policy_change)、OCI/Oracle Alloy 新区域上线扩容(region_expansion)、或官方免费促销(promo_campaign)直接相关的官方大事（剔除无关水文、普通博客教程、第三方无关新闻）。
+  const prompt = `筛选下方候选链接，只保留真正与 Oracle 官方财报(earnings_quarter)、Oracle Cloud Always Free 政策/配额调整(policy_change)、OCI/Oracle Alloy 新区域上线扩容(region_expansion)、或官方免费促销(promo_campaign)直接相关的官方一手大事（优先 oracle.com / 合作方官方新闻稿 / 主流一手通稿，剔除第三方博客、日/英文小站二次转载水文与普通教程）。
 若无合格事件，输出 {"events":[]}。若有，输出纯 JSON：
 {"events":[{"date":"YYYY-MM-DD","type":"earnings_quarter|policy_change|region_expansion|promo_campaign","title_zh":"","title_en":"","summary_zh":"50字内客观中文摘要","summary_en":"1-sentence objective summary","source_url":""}]}
 

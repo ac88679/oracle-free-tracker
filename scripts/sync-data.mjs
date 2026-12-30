@@ -321,8 +321,9 @@ export function validateAndNormalizeCases(casesOrTagged, taxonomy, { warnNewTerm
       ? [...new Set(item.enrichment_sources.filter((x) => typeof x === 'string' && x.trim()))]
       : [];
 
+    const { ingested: _ingested, ...cleanItem } = item;
     const next = {
-      ...item,
+      ...cleanItem,
       home_region,
       geo_match,
       card_issuer,
