@@ -1,0 +1,19 @@
+[
+  {
+    "id": "prov-ld-3462563-20261231",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3462563/1",
+    "posted_at": "2026-12-31T16:10:11+00:00",
+    "collected_at": "2026-12-31T18:30:30.000Z",
+    "related_case_id": null,
+    "region": "US",
+    "account_tier": "free",
+    "shape_family": "unknown",
+    "spec_label": "unknown",
+    "provision_outcome": "instant_success",
+    "wait_bucket": "instant",
+    "method": "manual",
+    "author_key": "linuxdo:enoch1",
+    "raw_summary": "楼主反馈美区实例可以秒开"
+  }
+]
