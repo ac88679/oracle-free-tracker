@@ -1,0 +1,36 @@
+[
+  {
+    "id": "prov-ld-3457379-20261230",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3457379/1",
+    "posted_at": "2026-12-30T15:45:49+00:00",
+    "collected_at": "2026-12-30T18:00:30.000Z",
+    "related_case_id": "ld-3457379-20261230",
+    "region": "Osaka",
+    "account_tier": "payg",
+    "shape_family": "both",
+    "spec_label": "unknown",
+    "provision_outcome": "out_of_capacity",
+    "wait_bucket": "unknown",
+    "method": "manual",
+    "author_key": "linuxdo:zingzheng",
+    "raw_summary": "尝试升级PAYG后开机A1无货，预授权成功后被declined"
+  },
+  {
+    "id": "prov-ld-3453833-20261230#c20",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3453833/1",
+    "posted_at": "2026-12-30T03:42:25+00:00",
+    "collected_at": "2026-12-30T18:30:30.000Z",
+    "related_case_id": null,
+    "region": "Singapore",
+    "account_tier": "unknown",
+    "shape_family": "arm_a1",
+    "spec_label": "4C24G",
+    "provision_outcome": "out_of_capacity",
+    "wait_bucket": "1_to_3d",
+    "method": "unknown",
+    "author_key": "linuxdo:dasein",
+    "raw_summary": "坡西4C24G抢了三天没成功"
+  }
+]
