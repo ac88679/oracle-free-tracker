@@ -1,0 +1,19 @@
+[
+  {
+    "id": "prov-nodeloc-www-nodeloc-com-t-124793-20261229",
+    "source_platform": "nodeloc",
+    "source_url": "https://www.nodeloc.com/t/124793",
+    "posted_at": "2026-12-29T03:05:29.000Z",
+    "collected_at": "2026-12-31T03:00:30.000Z",
+    "related_case_id": null,
+    "region": "unknown",
+    "account_tier": "free",
+    "shape_family": "both",
+    "spec_label": "unknown",
+    "provision_outcome": "script_success",
+    "wait_bucket": "instant",
+    "method": "script",
+    "author_key": "nodeloc:逆行小电驴 u/rmbee",
+    "raw_summary": "使用Muse辅助自动化排队，约40分钟成功开机"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "ns-1169759-20261231#c2",
+    "source_platform": "nodeseek",
+    "source_url": "https://www.nodeseek.com/post-1169759-1",
+    "posted_at": "2026-12-31T00:07:37.000Z",
+    "collected_at": "2026-12-31T02:30:30.000Z",
+    "outcome": "rejected",
+    "home_region": "unknown",
+    "proxy_used": null,
+    "proxy_region": "unknown",
+    "ip_type": "unknown",
+    "card_type": "unknown",
+    "card_brand": "unknown",
+    "card_region": "unknown",
+    "preauth_note": "未提",
+    "info_fill_notes": "评论区跟风实测",
+    "error_code": "无",
+    "arm_a1_note": "未提",
+    "key_tips": "未提",
+    "raw_summary": "招商Visa卡预授权未退回",
+    "geo_match": "unknown",
+    "card_issuer": "招商银行",
+    "card_product": "unknown",
+    "email_type": "unknown",
+    "preauth_status": "unknown",
+    "failure_stage": "final_abc",
+    "attempt_bucket": "unknown",
+    "cooldown_mentioned": "unknown",
+    "is_realtime_post": true,
+    "sample_tier": "comment",
+    "author_key": "nodeseek:666-666",
+    "enrichment_sources": [
+      "comment_followup"
+    ]
+  }
+]
