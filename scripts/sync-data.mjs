@@ -511,6 +511,7 @@ if (isDirectRun) {
           posted_at: c.posted_at,
           sample_tier: c.sample_tier,
           completeness: c.completeness,
+          author_key: c.author_key || null,
         })),
         null,
         2
@@ -525,6 +526,7 @@ if (isDirectRun) {
           source_url: p.source_url,
           posted_at: p.posted_at,
           region: p.region,
+          author_key: p.author_key || null,
         })),
         null,
         2

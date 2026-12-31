@@ -38,7 +38,7 @@ function isCleanCaseDraft(c, postByThread) {
   }
   const tKey = canonicalThreadKey(c.source_url);
   const srcPost = tKey ? postByThread.get(tKey) : null;
-  if (srcPost && !String(c.id || '').includes('#')) {
+  if (srcPost) {
     const title = String(srcPost.title || '');
     const titleMentionsOtherPlatform = /(学生认证|学生证|claude|gemini|chatgpt|openai|github|cursor|aws)/i.test(title);
     const titleMentionsOracle = /(甲骨|龟壳|乌龟|撬龟|翘龟|撬壳|翘壳|oracle|\boci\b|🐢)/i.test(title);
@@ -263,6 +263,7 @@ for (const arr of provShards.values()) {
 for (const rawComment of drafts.comments || []) {
   const [clean] = validateAndNormalizeCases([{ ...rawComment, sample_tier: 'comment' }], taxonomy, { warnNewTerms: false });
   if (!clean) continue;
+  if (!isCleanCaseDraft(clean, postByThread)) continue;
   const { completeness: _c, ingested: _i, ...toStore } = clean;
   if (existingById.has(toStore.id)) continue;
   if (existingProvIds.has(`prov-${toStore.id}`)) continue;

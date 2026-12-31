@@ -55,7 +55,7 @@
 
 - **边缘采集与免费多模态抽取（Cloudflare Workers Free + Workers AI）**：单一 Cron（每 30 分钟）双轨扫描 Telegram 频道（注册帖 + 开机帖，自动拦截交易倒号、测速留档与封号运维噪音），每日早晚（北京时间 10:00 / 22:00，即 02:00 & 14:00 UTC）用 Exa 补扫 Linux.do / NodeSeek 隐性正文帖及 V2EX / NodeLoc / Reddit `r/oraclecloud` / LowEndTalk，并在 10:00 BJT 顺带抓取 Oracle 官方动态；发帖满 2 小时后调 Exa `/contents` 拉取前 20 楼评论与过滤后截图，调用免费 `@cf/google/gemma-4-26b-a4b-it`（`enable_thinking: false`）完成楼主自回补全、跟风去重、截图硬信息提取与开机/官方事件抽取，标准草稿存入 `INBOX_KV` 并通过 `/api/inbox?drafts=1` 暴露。
 - **全自动合库与复盘分工**：
-  - **日常自动合库（Gemini 轻量定时 + GitHub Actions `workflow_dispatch`，0 AI 抽取）**：由外部轻量定时任务（北京时间 06:15–22:15 每 2 小时一次）触发 `.github/workflows/sync-inbox.yml` 运行纯 Node 脚本 `scripts/ingest-drafts.mjs`，拉取草稿执行字段回填、同人 24h 去重与全量 `npm run check` 校验后自动提交 `data/cases/`、`data/provisions/` 与 `data/events.json`（无新草稿时自动跳过）。
+  - **日常自动合库（Gemini 轻量定时 + `/api/pending-drafts`，0 AI 抽取）**：Worker 边缘端已完成去重、乌龙过滤与按日分片分组并通过 `/api/pending-drafts` 暴露；外部轻量定时任务（北京时间 06:15–22:15 每 2 小时一次）仅需读取该接口，有新草稿时通过 GitHub 文件接口写入当日小分片 `data/cases/YYYY-MM-DD.json`、`data/provisions/YYYY-MM-DD.json` 或 `data/events.json` 并推送 `main`（无新数据时立即退出），随后自动触发 Cloudflare Workers Builds 全量校验并上线。
   - **周/月复盘（Gemini Agent 定时任务）**：读取离线构建好的 `insights.json`（双口径过审率、月度波段、官方事件与各区开机小结），撰写中英双语复盘提交 `data/reports.json`。
 - **构建与安全边界**：GitHub 仓库作为唯一真源，提交后自动触发 `npm run build` 离线合并分片并部署边缘静态站点（0 Worker 请求消耗）；Worker 全程不持有 `GITHUB_TOKEN`，`POST /api/likes` 启用同源 `Origin` 校验与单 IP 冷却节流。
 
@@ -85,7 +85,7 @@
 | Cron Triggers | 5 个/账号 | **仅占 1 个**（`*/30 * * * *` 复用 TG 抓取、延迟富化与早晚 10:00/22:00 BJT Exa 检索） |
 | Workers AI | 10,000 Neurons/天 | Gemma 4 关思考：看图 ~9 / 抽全楼 ~26 Neurons，日耗 `< 800`（`< 8%`） |
 | Workers KV | 读 100,000 / 写 1,000 次/天 | 约 20–40 次写/天（`< 4%` 免费额度） |
-| GitHub Actions | Public 仓库无限免费 | 仅保留 `workflow_dispatch` 按需触发纯 Node 合库（`< 15s`，无新草稿自动跳过，0 AI） |
+| 自动合库 | 0 Actions 依赖 | Worker `/api/pending-drafts` 预处理 + Gemini 定时直接提交当日小分片至 GitHub |
 | 数据库成本 | — | **\$0**（纯 Git 分片 JSON + 构建期离线计算） |
 
 ---

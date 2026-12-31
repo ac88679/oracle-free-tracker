@@ -1088,16 +1088,232 @@ async function fetchExaCommunityPosts(apiKey, now, matchers) {
   return collected;
 }
 
+const GENERIC_EVENT_TOKENS = new Set([
+  'oracle', 'cloud', 'oci', 'the', 'and', 'for', 'with', 'from', 'into', 'new', 'service', 'services', 'region', 'regions',
+]);
+
+function extractEventTokens(ev) {
+  const en = `${ev.title_en || ''} ${ev.summary_en || ''}`.toLowerCase();
+  const enTokens = (en.match(/[a-z0-9]{2,}/g) || []).filter((t) => !GENERIC_EVENT_TOKENS.has(t));
+  const zh = `${ev.title_zh || ''}`.replace(/[^\u4e00-\u9fa5a-z0-9]/gi, '').toLowerCase();
+  const zhBigrams = [];
+  for (let i = 0; i < zh.length - 1; i += 1) {
+    const bg = zh.slice(i, i + 2);
+    if (!/甲骨|官网|官方|发布|宣布|公告/.test(bg)) zhBigrams.push(bg);
+  }
+  return { en: new Set(enTokens), zh: new Set(zhBigrams) };
+}
+
+export function isDuplicateEventDraft(candidate, existingEvents) {
+  const candTs = Date.parse(candidate.date || '') || 0;
+  const candTok = extractEventTokens(candidate);
+  for (const ex of existingEvents || []) {
+    if (ex.type !== candidate.type) continue;
+    const exTs = Date.parse(ex.date || '') || 0;
+    if (candTs && exTs && Math.abs(candTs - exTs) > 14 * 86400000) continue;
+    const exTok = extractEventTokens(ex);
+    let sharedEn = 0;
+    for (const t of candTok.en) {
+      if (exTok.en.has(t)) sharedEn += 1;
+    }
+    const minEn = Math.min(candTok.en.size, exTok.en.size);
+    if (minEn >= 2 && (sharedEn / minEn >= 0.45 || sharedEn >= 3)) return true;
+
+    let sharedZh = 0;
+    for (const b of candTok.zh) {
+      if (exTok.zh.has(b)) sharedZh += 1;
+    }
+    const minZh = Math.min(candTok.zh.size, exTok.zh.size);
+    if (minZh >= 4 && sharedZh / minZh >= 0.45) return true;
+  }
+  return false;
+}
+
+export function isCleanCaseDraft(c, postByThread) {
+  if (!c || !c.id || !c.source_url) return false;
+  const summary = String(c.raw_summary || '');
+  const isApproved = c.outcome === 'approved' || c.outcome === 'upgraded_payg';
+  if (isApproved && /(学生证|学生认证|github|gemini|claude|cursor|openai|aws).{0,24}(通过|过了|审核|认证)/i.test(summary)) {
+    return false;
+  }
+  const tk = canonicalThreadKey(c.source_url);
+  const srcPost = tk ? postByThread.get(tk) : null;
+  if (srcPost) {
+    const title = String(srcPost.title || '');
+    const titleMentionsOtherPlatform = /(学生认证|学生证|claude|gemini|chatgpt|openai|github|cursor|aws)/i.test(title);
+    const titleMentionsOracle = /(甲骨|龟壳|乌龟|撬龟|翘龟|撬壳|翘壳|oracle|\boci\b|🐢)/i.test(title);
+    if (titleMentionsOtherPlatform && !titleMentionsOracle) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function bjtDayShard(postedAt) {
+  const ms = Date.parse(postedAt || '');
+  const dt = Number.isFinite(ms) ? new Date(ms + 8 * 3600000) : new Date(Date.now() + 8 * 3600000);
+  return dt.toISOString().slice(0, 10);
+}
+
+export function buildPendingDraftsPayload(postsRaw, draftsRaw, ingested, matchers = compileKeywordMatchers(keywordsConfig)) {
+  const dStore = draftsRaw && typeof draftsRaw === 'object' ? draftsRaw : {};
+  const postByThread = new Map();
+  for (const p of Array.isArray(postsRaw) ? postsRaw : []) {
+    const tk = canonicalThreadKey(p?.url || p?.external_url || '');
+    if (tk && !postByThread.has(tk)) postByThread.set(tk, p);
+  }
+
+  const caseIds = new Set(ingested.caseIds || []);
+  const caseThreads = new Set(ingested.caseThreads || []);
+  const provIds = new Set(ingested.provIds || []);
+  const provThreads = new Set(ingested.provThreads || []);
+  const provThreadAuthors = new Set(ingested.provThreadAuthors || []);
+  const eventIds = new Set(ingested.eventIds || []);
+  const eventUrls = new Set(ingested.eventUrls || []);
+  const eventsList = [...(ingested.eventsList || [])];
+  const authorWindows = [...(ingested.authorWindows || [])];
+
+  const files = {};
+  const pushFileItem = (relPath, item) => {
+    if (!files[relPath]) files[relPath] = [];
+    files[relPath].push(item);
+  };
+
+  let pendingCases = 0;
+  let pendingComments = 0;
+  let pendingProvs = 0;
+  let pendingEvents = 0;
+
+  // 1. Main post cases
+  for (const raw of dStore.cases || []) {
+    if (!isCleanCaseDraft(raw, postByThread)) continue;
+    const tk = canonicalThreadKey(raw.source_url);
+    if (caseIds.has(raw.id) || (tk && caseThreads.has(tk))) continue;
+    const { ingested: _i, completeness: _c, ...clean } = raw;
+    clean.home_region = normalizeRegionName(clean.home_region);
+    clean.sample_tier = 'post';
+    pushFileItem(`data/cases/${bjtDayShard(clean.posted_at)}.json`, clean);
+    caseIds.add(clean.id);
+    if (tk) caseThreads.add(tk);
+    if (clean.author_key) {
+      authorWindows.push({ author_key: String(clean.author_key).toLowerCase(), ts: Date.parse(clean.posted_at) || 0 });
+    }
+    pendingCases += 1;
+  }
+
+  // 2. Provisions (run before comments so cross-table floor guard sees newly pending provisions too)
+  const pendingProvList = [];
+  for (const raw of dStore.provisions || []) {
+    if (!raw?.id || !raw?.source_url) continue;
+    if (!isConcreteProvisionRecord(raw)) continue;
+    const isSplit = String(raw.id).includes('#');
+    const tk = canonicalThreadKey(raw.source_url);
+    const srcPost = tk ? postByThread.get(tk) : null;
+    if (srcPost && !isSplit) {
+      const title = String(srcPost.title || '');
+      if (matchers.provExclude.some((m) => m.re.test(title))) continue;
+      if (/(拿来干啥|干什么用|做什么用|怎么玩)/i.test(title)) continue;
+    }
+    if (provIds.has(raw.id)) continue;
+    if (!isSplit && tk && provThreads.has(tk)) continue;
+    const taKey = tk && raw.author_key ? `${tk}|${String(raw.author_key).toLowerCase()}` : null;
+    if (taKey && provThreadAuthors.has(taKey)) continue;
+
+    const { ingested: _i, ...clean } = raw;
+    clean.region = normalizeRegionName(clean.region);
+    pendingProvList.push(clean);
+    provIds.add(clean.id);
+    if (!isSplit && tk) provThreads.add(tk);
+    if (taKey) provThreadAuthors.add(taKey);
+  }
+  for (const p of pendingProvList) {
+    pushFileItem(`data/provisions/${bjtDayShard(p.posted_at)}.json`, p);
+    pendingProvs += 1;
+  }
+
+  // 3. Comment follow-up samples (24h User-Day dedup + cross-table floor guard)
+  for (const raw of dStore.comments || []) {
+    if (!isCleanCaseDraft(raw, postByThread)) continue;
+    if (caseIds.has(raw.id)) continue;
+    if (provIds.has(`prov-${raw.id}`)) continue;
+    const ts = Date.parse(raw.posted_at) || 0;
+    const aKey = raw.author_key ? String(raw.author_key).toLowerCase() : null;
+    if (aKey) {
+      const dup = authorWindows.some((w) => w.author_key === aKey && Math.abs(w.ts - ts) <= 86400000);
+      if (dup) continue;
+      authorWindows.push({ author_key: aKey, ts });
+    }
+    const { ingested: _i, completeness: _c, ...clean } = raw;
+    clean.home_region = normalizeRegionName(clean.home_region);
+    clean.sample_tier = 'comment';
+    pushFileItem(`data/cases/${bjtDayShard(clean.posted_at)}.json`, clean);
+    caseIds.add(clean.id);
+    pendingComments += 1;
+  }
+
+  // 4. Official Oracle events
+  for (const raw of dStore.events || []) {
+    if (!raw?.id || !raw?.source_url) continue;
+    const uKey = normUrlKey(raw.source_url);
+    if (eventIds.has(raw.id) || eventUrls.has(uKey)) continue;
+    if (isDuplicateEventDraft(raw, eventsList)) continue;
+    const clean = {
+      id: raw.id,
+      date: raw.date,
+      type: raw.type,
+      title_zh: raw.title_zh,
+      title_en: raw.title_en,
+      summary_zh: raw.summary_zh || '',
+      summary_en: raw.summary_en || '',
+      source_url: raw.source_url,
+    };
+    pushFileItem('data/events.json', clean);
+    eventIds.add(clean.id);
+    eventUrls.add(uKey);
+    eventsList.push(clean);
+    pendingEvents += 1;
+  }
+
+  const totalPending = pendingCases + pendingComments + pendingProvs + pendingEvents;
+  return {
+    ok: true,
+    has_pending: totalPending > 0,
+    drafts_updated_at: dStore.updated_at || null,
+    counts: {
+      cases: pendingCases,
+      comments: pendingComments,
+      provisions: pendingProvs,
+      events: pendingEvents,
+    },
+    files,
+  };
+}
+
 async function loadIngestedSets(env, origin) {
   const caseIds = new Set();
   const caseUrls = new Set();
   const caseThreads = new Set();
   const caseCompByThread = new Map();
+  const authorWindows = [];
   const provIds = new Set();
   const provThreads = new Set();
+  const provThreadAuthors = new Set();
+  const eventIds = new Set();
   const eventUrls = new Set();
   if (!env.ASSETS) {
-    return { caseIds, caseUrls, caseThreads, caseCompByThread, provIds, provThreads, eventUrls };
+    return {
+      caseIds,
+      caseUrls,
+      caseThreads,
+      caseCompByThread,
+      authorWindows,
+      provIds,
+      provThreads,
+      provThreadAuthors,
+      eventIds,
+      eventUrls,
+      eventsList: [],
+    };
   }
 
   const readAssetJson = async (assetPath) => {
@@ -1119,6 +1335,9 @@ async function loadIngestedSets(env, origin) {
 
   for (const c of caseIndex) {
     if (c?.id) caseIds.add(c.id);
+    if (c?.author_key) {
+      authorWindows.push({ author_key: String(c.author_key).toLowerCase(), ts: Date.parse(c.posted_at) || 0 });
+    }
     if (!c?.source_url) continue;
     caseUrls.add(normUrlKey(c.source_url));
     const tk = canonicalThreadKey(c.source_url);
@@ -1129,15 +1348,32 @@ async function loadIngestedSets(env, origin) {
   }
   for (const p of provIndex) {
     if (p?.id) provIds.add(p.id);
-    if (p?.source_url && !String(p.id || '').includes('#')) {
-      provThreads.add(canonicalThreadKey(p.source_url));
+    const tk = p?.source_url ? canonicalThreadKey(p.source_url) : '';
+    if (tk && !String(p.id || '').includes('#')) {
+      provThreads.add(tk);
+    }
+    if (tk && p?.author_key) {
+      provThreadAuthors.add(`${tk}|${String(p.author_key).toLowerCase()}`);
     }
   }
   for (const e of eventsList) {
+    if (e?.id) eventIds.add(e.id);
     if (!e?.source_url) continue;
     eventUrls.add(normUrlKey(e.source_url));
   }
-  return { caseIds, caseUrls, caseThreads, caseCompByThread, provIds, provThreads, eventUrls };
+  return {
+    caseIds,
+    caseUrls,
+    caseThreads,
+    caseCompByThread,
+    authorWindows,
+    provIds,
+    provThreads,
+    provThreadAuthors,
+    eventIds,
+    eventUrls,
+    eventsList,
+  };
 }
 
 function mergeAndTrim(existing, incoming, retentionMs, maxItems, nowMs) {
@@ -1468,6 +1704,26 @@ export default {
         return jsonResponse({ ok: true, kv_bound: true, added: delta, count: next }, 200, 'no-store');
       }
       return jsonResponse({ error: 'Method Not Allowed' }, 405, 'no-store');
+    }
+
+    if (url.pathname === '/api/pending-drafts') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return jsonResponse({ error: 'Method Not Allowed' }, 405, 'no-store');
+      }
+      if (!env.INBOX_KV) {
+        return jsonResponse(
+          { ok: true, has_pending: false, counts: { cases: 0, comments: 0, provisions: 0, events: 0 }, files: {} },
+          200,
+          'no-store'
+        );
+      }
+      const [postsRaw, draftsRaw, ingested] = await Promise.all([
+        env.INBOX_KV.get(KV_KEYS.POSTS, 'json'),
+        env.INBOX_KV.get(KV_KEYS.DRAFTS, 'json'),
+        loadIngestedSets(env, url.origin),
+      ]);
+      const result = buildPendingDraftsPayload(postsRaw, draftsRaw, ingested);
+      return jsonResponse(result, 200, 'no-store');
     }
 
     if (url.pathname === '/api/inbox') {
