@@ -1,0 +1,37 @@
+[
+  {
+    "id": "ld-3456796-20261230#c6",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3456796/1",
+    "posted_at": "2026-12-30T13:26:39+00:00",
+    "collected_at": "2026-12-31T03:30:30.000Z",
+    "outcome": "rejected",
+    "home_region": "unknown",
+    "proxy_used": null,
+    "proxy_region": "unknown",
+    "ip_type": "unknown",
+    "card_type": "unknown",
+    "card_brand": "unknown",
+    "card_region": "unknown",
+    "preauth_note": "未提",
+    "info_fill_notes": "评论区跟风实测",
+    "error_code": "ABC",
+    "arm_a1_note": "未提",
+    "key_tips": "未提",
+    "raw_summary": "用户吐槽注册浪费时间（指失败）",
+    "geo_match": "unknown",
+    "card_issuer": "unknown",
+    "card_product": "unknown",
+    "email_type": "unknown",
+    "preauth_status": "unknown",
+    "failure_stage": "final_abc",
+    "attempt_bucket": "unknown",
+    "cooldown_mentioned": "unknown",
+    "is_realtime_post": true,
+    "sample_tier": "comment",
+    "author_key": "linuxdo:gunshi",
+    "enrichment_sources": [
+      "comment_followup"
+    ]
+  }
+]
