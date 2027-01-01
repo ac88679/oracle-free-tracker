@@ -1,0 +1,19 @@
+[
+  {
+    "id": "prov-ld-3464014-20270101#c3",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3464014/1",
+    "posted_at": "2027-01-01T04:20:47+00:00",
+    "collected_at": "2027-01-01T06:30:30.000Z",
+    "related_case_id": null,
+    "region": "Osaka",
+    "account_tier": "free",
+    "shape_family": "arm_a1",
+    "spec_label": "unknown",
+    "provision_outcome": "out_of_capacity",
+    "wait_bucket": "4_to_7d",
+    "method": "manual",
+    "author_key": "linuxdo:winslowkin",
+    "raw_summary": "大阪区域开机四天仍无资源"
+  }
+]
