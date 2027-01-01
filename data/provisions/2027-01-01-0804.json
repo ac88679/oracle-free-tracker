@@ -1,0 +1,19 @@
+[
+  {
+    "id": "prov-ns-1173079-20270101",
+    "source_platform": "nodeseek",
+    "source_url": "https://www.nodeseek.com/post-1173079-1",
+    "posted_at": "2027-01-01T05:39:11+00:00",
+    "collected_at": "2027-01-01T08:00:30.000Z",
+    "related_case_id": "ns-1173079-20270101",
+    "region": "Tokyo",
+    "account_tier": "free",
+    "shape_family": "arm_a1",
+    "spec_label": "unknown",
+    "provision_outcome": "out_of_capacity",
+    "wait_bucket": "unknown",
+    "method": "unknown",
+    "author_key": "nodeseek:cnhawk",
+    "raw_summary": "注册成功但东京区域无ARM实例"
+  }
+]
