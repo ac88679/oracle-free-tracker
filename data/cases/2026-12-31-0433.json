@@ -1,0 +1,37 @@
+[
+  {
+    "id": "ld-3461954-20261231#c18",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3461954/1",
+    "posted_at": "2026-12-31T13:46:04+00:00",
+    "collected_at": "2027-01-01T04:00:30.000Z",
+    "outcome": "approved",
+    "home_region": "unknown",
+    "proxy_used": null,
+    "proxy_region": "unknown",
+    "ip_type": "unknown",
+    "card_type": "unknown",
+    "card_brand": "unknown",
+    "card_region": "unknown",
+    "preauth_note": "未提",
+    "info_fill_notes": "评论区跟风实测",
+    "error_code": "无",
+    "arm_a1_note": "未提",
+    "key_tips": "未提",
+    "raw_summary": "使用招行Visa卡成功注册",
+    "geo_match": "unknown",
+    "card_issuer": "招行",
+    "card_product": "unknown",
+    "email_type": "unknown",
+    "preauth_status": "unknown",
+    "failure_stage": "none",
+    "attempt_bucket": "unknown",
+    "cooldown_mentioned": "unknown",
+    "is_realtime_post": true,
+    "sample_tier": "comment",
+    "author_key": "linuxdo:huluma",
+    "enrichment_sources": [
+      "comment_followup"
+    ]
+  }
+]
