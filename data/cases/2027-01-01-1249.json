@@ -1,0 +1,37 @@
+[
+  {
+    "id": "ld-3464891-20270101",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3464891/1",
+    "posted_at": "2027-01-01T09:02:09+00:00",
+    "collected_at": "2027-01-01T11:30:30.000Z",
+    "outcome": "approved",
+    "home_region": "Tokyo",
+    "proxy_used": null,
+    "proxy_region": "unknown",
+    "ip_type": "unknown",
+    "card_type": "unknown",
+    "card_brand": "unknown",
+    "card_region": "unknown",
+    "preauth_note": "未提",
+    "info_fill_notes": "未提",
+    "error_code": "无",
+    "arm_a1_note": "未提",
+    "key_tips": "未提",
+    "raw_summary": "楼主新注册东京区账号，尝试用脚本抢ARM 2C12G/1C6G均无果",
+    "geo_match": "unknown",
+    "card_issuer": "unknown",
+    "card_product": "unknown",
+    "email_type": "unknown",
+    "preauth_status": "unknown",
+    "failure_stage": "none",
+    "attempt_bucket": "first",
+    "cooldown_mentioned": "unknown",
+    "is_realtime_post": true,
+    "sample_tier": "post",
+    "author_key": "linuxdo:zbh19880",
+    "enrichment_sources": [
+      "vlm_image"
+    ]
+  }
+]
