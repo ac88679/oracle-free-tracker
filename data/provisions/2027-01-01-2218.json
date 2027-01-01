@@ -1,0 +1,36 @@
+[
+  {
+    "id": "prov-ld-3466347-20270101#c6",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3466347/1",
+    "posted_at": "2027-01-01T15:35:04+00:00",
+    "collected_at": "2027-01-01T18:00:30.000Z",
+    "related_case_id": null,
+    "region": "Singapore",
+    "account_tier": "payg",
+    "shape_family": "both",
+    "spec_label": "unknown",
+    "provision_outcome": "out_of_capacity",
+    "wait_bucket": "hours",
+    "method": "manual",
+    "author_key": "linuxdo:mrbook",
+    "raw_summary": "升级账户后抢机一天未果"
+  },
+  {
+    "id": "prov-ns-1174192-20270101",
+    "source_platform": "nodeseek",
+    "source_url": "https://www.nodeseek.com/post-1174192-1",
+    "posted_at": "2027-01-01T15:11:25+00:00",
+    "collected_at": "2027-01-01T17:30:30.000Z",
+    "related_case_id": null,
+    "region": "US",
+    "account_tier": "free",
+    "shape_family": "arm_a1",
+    "spec_label": "2C16G",
+    "provision_outcome": "out_of_capacity",
+    "wait_bucket": "over_7d",
+    "method": "manual",
+    "author_key": "nodeseek:nsjcz",
+    "raw_summary": "尝试抢购美国2C16G实例4个月未果"
+  }
+]
