@@ -1,0 +1,19 @@
+[
+  {
+    "id": "prov-ld-3467641-20270102",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3467641/1",
+    "posted_at": "2027-01-02T04:12:44+00:00",
+    "collected_at": "2027-01-02T06:30:30.000Z",
+    "related_case_id": "ld-3467641-20270102",
+    "region": "San Jose",
+    "account_tier": "free",
+    "shape_family": "both",
+    "spec_label": "unknown",
+    "provision_outcome": "instant_success",
+    "wait_bucket": "unknown",
+    "method": "manual",
+    "author_key": "linuxdo:user1333",
+    "raw_summary": "成功开出实例，尚未升级PAYG"
+  }
+]
