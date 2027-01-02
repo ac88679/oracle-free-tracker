@@ -1,0 +1,37 @@
+[
+  {
+    "id": "ns-1174375-20270101#c5",
+    "source_platform": "nodeseek",
+    "source_url": "https://www.nodeseek.com/post-1174375-1",
+    "posted_at": "2027-01-01T16:58:28.000Z",
+    "collected_at": "2027-01-02T02:00:30.000Z",
+    "outcome": "rejected",
+    "home_region": "unknown",
+    "proxy_used": null,
+    "proxy_region": "unknown",
+    "ip_type": "unknown",
+    "card_type": "unknown",
+    "card_brand": "unknown",
+    "card_region": "unknown",
+    "preauth_note": "未提",
+    "info_fill_notes": "评论区跟风实测",
+    "error_code": "ABC",
+    "arm_a1_note": "未提",
+    "key_tips": "未提",
+    "raw_summary": "看到他人发帖尝试注册但被ABC",
+    "geo_match": "unknown",
+    "card_issuer": "unknown",
+    "card_product": "unknown",
+    "email_type": "unknown",
+    "preauth_status": "unknown",
+    "failure_stage": "final_abc",
+    "attempt_bucket": "unknown",
+    "cooldown_mentioned": "unknown",
+    "is_realtime_post": true,
+    "sample_tier": "comment",
+    "author_key": "nodeseek:zcxxx",
+    "enrichment_sources": [
+      "comment_followup"
+    ]
+  }
+]
