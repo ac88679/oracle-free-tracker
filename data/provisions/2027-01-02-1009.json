@@ -1,0 +1,19 @@
+[
+  {
+    "id": "prov-ld-3468101-20270102",
+    "source_platform": "linuxdo",
+    "source_url": "https://linux.do/t/topic/3468101/1",
+    "posted_at": "2027-01-02T06:47:37+00:00",
+    "collected_at": "2027-01-02T09:00:30.000Z",
+    "related_case_id": null,
+    "region": "Osaka",
+    "account_tier": "free",
+    "shape_family": "both",
+    "spec_label": "unknown",
+    "provision_outcome": "instant_success",
+    "wait_bucket": "instant",
+    "method": "script",
+    "author_key": "linuxdo:kate_tseng",
+    "raw_summary": "大阪区域成功抢到2台AMD和1台ARM实例"
+  }
+]
